@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+starter_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+demo_app="${1:-$starter_root/.demo}"
+if [[ -e "$demo_app" ]]; then
+    printf 'Choose a new demo directory. Already exists: %s\n' "$demo_app" >&2
+    exit 1
+fi
+
+composer create-project laravel/laravel:^13.0 "$demo_app" --no-interaction
+cd "$demo_app"
+sed -i -e 's/^APP_NAME=.*/APP_NAME="Sela Rajut"/' \
+    -e 's/^APP_LOCALE=.*/APP_LOCALE=id/' \
+    -e 's/^CACHE_STORE=.*/CACHE_STORE=file/' \
+    -e 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/' \
+    -e 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' \
+    -e 's/^APP_URL=.*/APP_URL=http:\/\/127.0.0.1:8765/' .env
+printf '\nSUNRICE_LOCALES=id\nSELA_STOREFRONT=true\nSELA_DEMO=true\nSUNRICE_PASSWORD_UNCOMPROMISED=false\n' >> .env
+
+composer config repositories.sela path "$starter_root"
+composer require digital-citra-kreatif/sunrice-commerce-starter:@dev sunrice/commerce:@dev --no-interaction
+cp "$starter_root/demo/stubs/User.php" app/Models/User.php
+cp "$starter_root/demo/stubs/StorePanelProvider.php" app/Providers/StorePanelProvider.php
+cp "$starter_root/demo/stubs/web.php" routes/web.php
+cp "$starter_root/demo/stubs/providers.php" bootstrap/providers.php
+
+php artisan migrate --force
+php artisan sunrice:assets
+php artisan sunrice:roles
+php artisan account:install --no-interaction
+php artisan commerce:install --no-interaction
+php artisan vendor:publish --tag=sela-assets
+php artisan storage:link
+php artisan sela:sample --yes
+printf '\nTo serve the demo, run in %s: php artisan serve --host=127.0.0.1 --port=8765\n' "$PWD"

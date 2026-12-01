@@ -1,0 +1,10 @@
+{
+    "name": "sunrice-commerce-starter",
+    "private": true,
+    "scripts": {
+        "test:browser": "node --test tests/storefront.test.cjs"
+    },
+    "devDependencies": {
+        "playwright": "^1.61.0"
+    }
+}

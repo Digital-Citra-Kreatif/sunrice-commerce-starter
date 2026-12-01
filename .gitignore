@@ -1,0 +1,5 @@
+/.demo/
+/vendor/
+/node_modules
+/.env
+/test-results/

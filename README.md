@@ -53,4 +53,4 @@ npm run test:browser         # Start the Laravel server first
 
 The browser suite creates an account, verifies via the local mail log, and creates an order using only demo rates and local COD. It consumes a unit of demo stock and is intended for a disposable app. It also checks editorial links, collection and sale filters, search, gallery and variant availability, wishlist, cart, profile, checkout, order history and mobile overflow. It saves screenshots in ignored `test-results/`. For custom paths, set `SELA_APP`, `SELA_URL` and, optionally, `SELA_SCREENSHOTS`. Match the demo app’s `APP_URL` to `SELA_URL` for signed email links.
 
-See [upstream candidates](docs/upstream-candidates.md), [photography and fonts](docs/assets.md) and [reference notes](docs/reference.md).
+See [verification results](docs/verification.md), [upstream candidates](docs/upstream-candidates.md), [photography and fonts](docs/assets.md) and [reference notes](docs/reference.md).

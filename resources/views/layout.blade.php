@@ -16,6 +16,10 @@
         config('commerce.catalog.category_taxonomy'), config('commerce.catalog.brand_taxonomy'), config('commerce.catalog.tag_taxonomy'),
     ], true));
     $accountArea = request()->routeIs('sunrice.account.*', 'commerce.account.*');
+    $showDemoMail = config('sela.demo') && $accountArea && (
+        request()->routeIs('sunrice.account.verification.notice*', 'sunrice.account.password.request*')
+        || in_array(session('account.status'), [__('account::auth.register.check_email'), __('account::auth.verify.sent'), __('account::auth.reset.sent')], true)
+    );
     $hasDock = ! $productPage
         && ! request()->routeIs('commerce.checkout*', 'commerce.order*', 'commerce.confirm-payment*', 'commerce.quote*')
         && (! $accountArea || Account::user() !== null);
@@ -33,7 +37,7 @@
     <x-commerce::slot name="head" />
     <x-sunrice-cms::code place="head" />
 </head>
-<body @bodyClass([...commerce_body_classes(), ...($hasDock ? ['sela-has-dock'] : [])])>
+<body @bodyClass([...commerce_body_classes(), ...($hasDock ? ['sela-has-dock'] : []), ...($productPage ? ['sela-product-page'] : [])])>
     <x-sunrice-cms::code place="body-start" />
     <a class="commerce-skip" href="#content">Lewati ke isi</a>
     <header class="sela-header">
@@ -70,7 +74,13 @@
         @include('sela::shopping-navigation')
     @endif
     <main class="commerce-main commerce sela-main" id="content" tabindex="-1">
+        @if ($productPage)
+            @include('sela::product-navigation')
+        @endif
         @yield('content')
+        @if ($showDemoMail)
+            <p class="sela-auth-note">Toko demo. Lihat tautan di log email.</p>
+        @endif
     </main>
     <footer class="sela-footer">
         <div class="sela-footer__inner">
@@ -92,6 +102,9 @@
         <p class="sela-footer__note">© {{ now()->year }} {{ $storeName }} @if (config('sela.demo')) · Demo Sunrice Commerce @endif</p>
     </footer>
     @stack('scripts')
+    @if ($productPage && is_file($productScript = public_path('vendor/sela/product.js')))
+        <script src="{{ asset('vendor/sela/product.js') }}?v={{ filemtime($productScript) }}" defer></script>
+    @endif
     <x-sunrice-cms::code place="body-end" />
 </body>
 </html>

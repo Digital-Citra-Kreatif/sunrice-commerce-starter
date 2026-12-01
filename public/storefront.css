@@ -1,4 +1,10 @@
 @font-face {
+    font-family: Poppins;
+    src: url("fonts/poppins-latin-500-normal.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
     font-family: "Instrument Serif";
     src: url("fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
     font-display: swap;
@@ -28,6 +34,7 @@
     --sela-mist: #dfe6db;
     --sela-stone: #ced3c9;
     --sela-display: "Instrument Serif", Georgia, serif;
+    --sela-heading: Poppins, "DM Sans", Arial, sans-serif;
     --commerce-bg: var(--sela-linen);
     --commerce-fg: var(--sela-pine);
     --commerce-surface: #e8ebe2;
@@ -43,6 +50,7 @@
     --sela-safe-left: env(safe-area-inset-left, 0px);
     --sela-safe-right: env(safe-area-inset-right, 0px);
     --sela-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --sela-safe-top: env(safe-area-inset-top, 0px);
 }
 
 .sela-top {
@@ -99,15 +107,15 @@
 .sela-menu nav a { padding: 10px; text-decoration: none; border-bottom: 1px solid var(--sela-stone); }
 
 .sela-main { padding-top: clamp(16px, 2.4vw, 36px); padding-bottom: clamp(50px, 8vw, 100px); }
-.sela-site :is(.sela-main h1, .sela-section h2, .sela-editorial h2, .sela-footer .sela-wordmark) {
-    font-family: var(--sela-display);
+.sela-site .sela-main :is(h1, h2, h3) {
+    font-family: var(--sela-heading);
     color: var(--sela-pine);
-    font-weight: 400;
-    letter-spacing: -.025em;
+    font-weight: 500;
+    letter-spacing: -.035em;
     text-transform: none;
 }
-.sela-site .sela-main h1 { font-size: clamp(42px, 5vw, 68px); line-height: .99; }
-.sela-site .sela-main :is(.commerce-product__title, .account h1, .account-auth h1) { font-size: clamp(40px, 4vw, 58px); }
+.sela-site .sela-main h1 { font-size: clamp(30px, 4vw, 54px); line-height: 1.12; }
+.sela-site .sela-main :is(.commerce-product__title, .account h1, .account-auth h1) { font-size: clamp(28px, 3.2vw, 44px); }
 .sela-hero {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
@@ -122,9 +130,7 @@
     gap: clamp(12px, 2vw, 22px);
     padding: clamp(26px, 4.2vw, 67px);
 }
-.sela-edition { font-weight: 600; font-size: 13px; }
-.sela-edition span { padding-inline: 4px; opacity: .65; }
-.sela-site .sela-hero h1 { margin: 0; font-size: clamp(57px, 6.6vw, 98px); line-height: .88; }
+.sela-site .sela-hero h1 { margin: 0; max-width: 13ch; font-size: clamp(38px, 5.2vw, 68px); line-height: 1.05; }
 .sela-hero p { margin: 0; max-width: 33ch; font-size: clamp(15px, 1.4vw, 17px); }
 .sela-hero > img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 51% 50%; }
 .sela-site a.sela-cta {
@@ -143,7 +149,7 @@
 .sela-underlink { font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: .28em; }
 .sela-underlink:hover { text-decoration-thickness: 2px; }
 .sela-section { margin-top: clamp(48px, 7vw, 110px); }
-.sela-section h2 { margin: 0 0 8px; font-size: clamp(38px, 5vw, 65px); line-height: .98; }
+.sela-section h2 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 42px); line-height: 1.15; }
 .sela-section p { margin: 0 0 18px; max-width: 49ch; }
 .sela-section__heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }
 .sela-section__heading p { margin: 0; }
@@ -157,19 +163,21 @@
 .sela-material { display: grid; grid-template-columns: 1fr 1fr; background: var(--sela-pine); color: var(--sela-linen); }
 .sela-material > img { width: 100%; height: 100%; aspect-ratio: 5 / 3; object-fit: cover; }
 .sela-material > div { display: grid; align-content: center; justify-items: start; padding: clamp(26px, 6vw, 85px); }
-.sela-site .sela-material h2 { color: var(--sela-linen); }
+.sela-site .sela-main .sela-material h2 { color: var(--sela-linen); }
 .sela-studio { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--sela-stone); }
 .sela-studio > div { padding: clamp(24px, 5vw, 68px); }
 .sela-studio > div + div { background: var(--sela-mist); }
-.sela-studio h2 { font-size: clamp(35px, 4.1vw, 56px); }
+.sela-studio h2 { font-size: clamp(25px, 3.2vw, 40px); }
 
 .sela-editorial { max-width: 1000px; margin: 0 auto; }
 .sela-editorial header { padding-block: clamp(28px, 5vw, 70px); max-width: 780px; }
 .sela-editorial header p { font-size: clamp(17px, 2vw, 22px); color: var(--commerce-muted); }
 .sela-editorial > img { display: block; width: 100%; aspect-ratio: 2.2; object-fit: cover; }
 .sela-editorial__body { max-width: 68ch; margin: clamp(25px, 5vw, 54px) 0 0; font-size: 17px; }
-.sela-editorial h2 { font-size: clamp(29px, 4vw, 46px); margin: 1em 0 .25em; }
+.sela-editorial h2 { font-size: clamp(24px, 3vw, 37px); margin: 1em 0 .25em; }
 .sela-editorial p { margin: 0 0 1em; }
+.sela-auth-note { margin: 16px auto 0; max-width: 380px; text-align: center; color: var(--commerce-muted); font-size: .875rem; }
+.sela-checkout-note { margin: 0 0 16px; color: var(--commerce-muted); font-size: .875rem; }
 .sela-footer { background: var(--sela-mist); }
 .sela-footer__inner {
     display: grid;
@@ -182,7 +190,7 @@
 .sela-footer nav { display: grid; justify-items: start; align-content: start; gap: 10px; }
 .sela-footer nav a { text-decoration: none; }
 .sela-footer__note { border-top: 1px solid var(--sela-stone); padding: 15px; margin: 0; text-align: center; font-size: 13px; }
-.sela-dock { display: none; }
+.sela-dock, .sela-pdp-nav, .sela-gallery-index, .sela-pdp-cart { display: none; }
 
 @media (max-width: 820px) {
     .sela-header__inner { min-height: 64px; padding-inline: clamp(12px, 3vw, 35px); }
@@ -192,19 +200,23 @@
     .sela-hero { min-height: 395px; }
     .sela-site {
         --sela-dock-row: max(58px, 3.625rem);
-        --sela-dock-space: calc(var(--sela-dock-row) + 1px + var(--sela-safe-bottom));
+        --sela-float-gap: calc(10px + var(--sela-safe-bottom));
+        --sela-dock-space: calc(var(--sela-dock-row) + 2px + var(--sela-float-gap));
+        --sela-pdp-clearance: calc(var(--commerce-buy-bar-space, 0px) + var(--sela-float-gap));
     }
     html.sela-site:has(.sela-has-dock) { scroll-padding-bottom: calc(var(--sela-dock-space) + 8px); }
     .sela-site .sela-has-dock { padding-bottom: var(--sela-dock-space); }
     .sela-dock {
         position: fixed;
         z-index: 30;
-        inset: auto 0 0;
+        inset: auto max(12px, var(--sela-safe-right)) var(--sela-float-gap) max(12px, var(--sela-safe-left));
         display: grid;
         grid-auto-columns: minmax(0, 1fr);
         grid-auto-flow: column;
-        padding: 0 max(8px, var(--sela-safe-right)) var(--sela-safe-bottom) max(8px, var(--sela-safe-left));
-        border-top: 1px solid var(--sela-pine);
+        padding-inline: 4px;
+        border: 1px solid var(--sela-stone);
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgb(36 59 51 / .18);
         background: var(--sela-linen);
     }
     .sela-dock a {
@@ -222,7 +234,7 @@
     }
     .sela-dock a[aria-current] {
         background: var(--sela-mist);
-        box-shadow: inset 0 3px var(--sela-pine);
+        border-radius: 13px;
         font-weight: 700;
     }
     .sela-dock a:focus-visible { outline-offset: -5px; }
@@ -240,14 +252,105 @@
         line-height: 1.2;
     }
     .sela-has-dock .commerce-toast { bottom: calc(var(--sela-dock-space) + 12px); }
+
+    .sela-product-page .sela-header,
+    .sela-product-page .sela-main > .commerce-breadcrumbs { display: none; }
+    .sela-product-page .sela-main { position: relative; padding-top: 0; }
+    .sela-product-page .sela-main:not(:has(.commerce-gallery__stage)),
+    .sela-product-page .sela-main:has(> .commerce-message) { padding-top: calc(74px + var(--sela-safe-top)); }
+    .sela-pdp-nav {
+        position: absolute;
+        z-index: 5;
+        inset: calc(12px + var(--sela-safe-top)) max(14px, var(--sela-safe-right)) auto max(14px, var(--sela-safe-left));
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+    }
+    .sela-site .sela-pdp-nav a,
+    .sela-product-page .commerce-gallery__stage .commerce-gallery__arrow {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--sela-linen);
+        border-radius: 12px;
+        background: var(--sela-pine);
+        color: var(--sela-linen);
+        pointer-events: auto;
+    }
+    .sela-product-page .commerce-gallery__stage .commerce-gallery__arrow[hidden] { display: none; }
+    .sela-product-page .commerce-gallery__arrow--prev { inset-inline-start: max(12px, var(--sela-safe-left)); }
+    .sela-product-page .commerce-gallery__arrow--next { inset-inline-end: max(12px, var(--sela-safe-right)); }
+    .sela-pdp-nav a:focus-visible,
+    .sela-product-page .commerce-gallery__stage .commerce-gallery__arrow:focus-visible {
+        outline: 2px solid var(--sela-linen);
+        outline-offset: -6px;
+    }
+    .sela-product-page .commerce-gallery__slide:focus-visible {
+        outline: 3px solid var(--sela-linen);
+        outline-offset: -5px;
+    }
+    .sela-product-page .commerce-gallery__main img { aspect-ratio: 4 / 5; max-height: 66svh; object-fit: cover; }
+    .sela-product-page .commerce-product__gallery:has(.sela-gallery-index) .commerce-gallery__thumbs { display: none; }
+    .sela-gallery-index {
+        position: absolute;
+        inset: auto max(14px, var(--sela-safe-right)) 15px auto;
+        display: block;
+        padding: 6px 11px;
+        border-radius: 9px;
+        background: var(--sela-pine);
+        color: var(--sela-linen);
+        font-size: .75rem;
+        font-weight: 600;
+        pointer-events: none;
+    }
+    .sela-product-page .commerce-product__primary { gap: 20px; }
+    .sela-product-page .commerce-product__excerpt { margin-bottom: 8px; }
+    .sela-product-page .sela-size-guide { margin-bottom: 4px; }
+    .sela-product-page .sela-size-guide a { display: inline-flex; align-items: center; min-height: 44px; }
+    .sela-product-page .commerce-product__summary .commerce-buy { gap: 10px; }
+    .sela-site .sela-product-page:has(.commerce-buy-bar) { padding-bottom: var(--sela-pdp-clearance); }
+    html.sela-site:has(.sela-product-page .commerce-buy-bar) { scroll-padding-bottom: calc(var(--sela-pdp-clearance) + 8px); }
+    .sela-product-page .commerce-buy-bar {
+        inset: auto max(12px, var(--sela-safe-right)) var(--sela-float-gap) max(12px, var(--sela-safe-left));
+        padding: 7px;
+        border: 1px solid var(--sela-stone);
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgb(36 59 51 / .23);
+    }
+    .sela-product-page .sela-pdp-buy {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "cart add";
+        gap: 8px;
+        max-width: none;
+    }
+    .sela-product-page .sela-pdp-buy .commerce-add__qty { display: none; }
+    .sela-product-page .sela-pdp-cart {
+        grid-area: cart;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 46px;
+        padding-inline: 10px;
+        border-radius: 11px;
+        background: var(--sela-mist);
+        font-size: .8125rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .sela-pdp-cart .commerce-icon { width: 18px; height: 18px; }
+    .sela-product-page .commerce-buy-bar .commerce-add__button { border-radius: 11px; }
+    .sela-product-page:has(.commerce-product__summary input[name="quantity"]:focus) .commerce-buy-bar {
+        visibility: hidden;
+        pointer-events: none;
+    }
+    .sela-product-page .commerce-toast { bottom: calc(var(--sela-pdp-clearance) + 8px); }
 }
 @media (max-width: 600px) {
     .sela-hero { grid-template-columns: minmax(0, 1fr); }
     .sela-hero__content { grid-row: 2; gap: 14px; padding: 26px 21px 29px; }
-    .sela-site .sela-hero h1 { font-size: clamp(50px, 12vw, 70px); }
+    .sela-site .sela-hero h1 { font-size: clamp(34px, 8vw, 45px); }
     .sela-hero > img { grid-row: 1; aspect-ratio: 4 / 3; }
-    .sela-site .commerce-gallery__main img { aspect-ratio: 1; }
-    .sela-site .commerce-product__primary { gap: 16px; }
     .sela-site .commerce-product__gallery { gap: 6px; }
     .sela-site .commerce-gallery__thumbs a { width: 48px; }
     .sela-site .commerce-gallery__thumbs img { aspect-ratio: 1; }

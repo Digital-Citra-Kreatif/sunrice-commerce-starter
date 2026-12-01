@@ -18,4 +18,4 @@ All nine locally bundled photos in `public/photos/` are original illustrative pl
 
 ## Fonts
 
-The local WOFF2 files are [Instrument Serif](https://fontsource.org/fonts/instrument-serif) and [DM Sans](https://fontsource.org/fonts/dm-sans), redistributed under the SIL Open Font License. License notices live with the files in `public/fonts/`.
+The local WOFF2 files are [Poppins](https://fontsource.org/fonts/poppins) for headings (Latin weight 500), [Instrument Serif](https://fontsource.org/fonts/instrument-serif) for the wordmark, and [DM Sans](https://fontsource.org/fonts/dm-sans) for body copy. They come from Fontsource and are redistributed under the SIL Open Font License. License notices live with the files in `public/fonts/`.

@@ -6,6 +6,7 @@ namespace Sela\Storefront;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Sunrice\Account\Facades\Account;
 use Sunrice\Admin\Actions\Media\SaveMediaFolder;
 use Sunrice\Admin\Actions\Media\UploadMedia;
 use Sunrice\Admin\Media\Media;
@@ -41,6 +42,7 @@ final class SampleStore
             app(StructureImporter::class)->import($data['structure']);
             $this->catalog($data, $images);
             $this->editorial($data['pages'], $images);
+            $this->accounts();
             $this->checkout();
             $this->offers();
         });
@@ -132,6 +134,19 @@ final class SampleStore
         }
     }
 
+    private function accounts(): void
+    {
+        $accounts = Account::settings();
+        if ($accounts->loginCode || $accounts->googleLogin || $accounts->phone === 'optional' || $accounts->marketingConsent) {
+            $accounts->fill([
+                'loginCode' => false,
+                'googleLogin' => false,
+                'phone' => $accounts->phone === 'optional' ? 'off' : $accounts->phone,
+                'marketingConsent' => false,
+            ])->save();
+        }
+    }
+
     private function checkout(): void
     {
         if (! ShippingZone::query()->exists()) {
@@ -154,8 +169,8 @@ final class SampleStore
                     'cod' => [
                         'active' => true,
                         'title' => ['id' => 'Bayar di tempat (simulasi)'],
-                        'description' => ['id' => 'Gunakan cara ini untuk menguji pesanan. Tidak ada pembayaran atau pengiriman.'],
-                        'instructions' => ['id' => 'Pesanan ini hanya simulasi. Tidak perlu melakukan pembayaran.'],
+                        'description' => ['id' => 'Tidak perlu membayar.'],
+                        'instructions' => ['id' => 'Pesanan demo. Tidak ada tagihan.'],
                     ],
                 ],
             ]);

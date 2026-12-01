@@ -52,7 +52,9 @@ async function shoppingFlow(width) {
     page.on('pageerror', (error) => errors.push(error.message));
     try {
         await visit(page, '/');
-        await page.getByRole('heading', { name: 'Rajut untuk jeda dan perjalanan.' }).waitFor();
+        const homeTitle = page.getByRole('heading', { name: 'Rajut sehari-hari' });
+        await homeTitle.waitFor();
+        assert(await homeTitle.evaluate((heading) => getComputedStyle(heading).fontFamily.startsWith('Poppins')));
         await page.locator('.sela-hero img').evaluate((image) => image.decode());
         const dock = page.getByRole('navigation', { name: 'Navigasi belanja' });
         assert.equal(await dock.isVisible(), mobile);
@@ -72,14 +74,15 @@ async function shoppingFlow(width) {
         await page.getByRole('link', { name: /Sweater Teduh/ }).click();
         await page.getByRole('heading', { name: 'Sweater Teduh' }).waitFor();
         assert.equal(await dock.count(), 0);
+        const floating = page.locator('.commerce-buy-bar');
         if (mobile) {
-            const stickyBuy = page.locator('.commerce-buy-bar');
-            await stickyBuy.waitFor();
-            assert.equal(await stickyBuy.evaluate((bar) => document.elementFromPoint(innerWidth / 2, innerHeight - 16)?.closest('.commerce-buy-bar') === bar), true);
+            await floating.waitFor();
+            await floating.getByRole('link', { name: 'Keranjang' }).tap({ trial: true });
+            await page.getByRole('status').filter({ hasText: 'Foto 1 dari 2' }).waitFor();
         }
-        await capture(page, `${screen}-product`);
+        await capture(page, `${screen}-product-rest`);
         await page.getByRole('button', { name: 'Berikutnya' }).first().click();
-        await page.locator('.commerce-gallery__thumbs [data-commerce-thumb="1"][aria-current="true"]').waitFor();
+        await page.locator('.commerce-gallery__thumbs [data-commerce-thumb="1"][aria-current="true"]').waitFor({ state: 'attached' });
         await page.getByText('Panduan ukuran', { exact: true }).filter({ visible: true }).first().click();
         await page.getByRole('columnheader', { name: 'Lebar dada' }).waitFor();
         await page.locator('label[for="opt-1-color-kopi"]').click();
@@ -96,15 +99,22 @@ async function shoppingFlow(width) {
         await visit(page, '/products/sweater-teduh');
         await page.locator('label[for="opt-1-color-kopi"]').click();
         await page.locator('label[for="opt-1-size-m"]').click();
+        if (mobile) {
+            await page.getByRole('status').filter({ hasText: 'Foto 2 dari 2' }).waitFor();
+            await page.locator('.commerce-product__summary').scrollIntoViewIfNeeded();
+            await capture(page, `${screen}-product-options`);
+            await page.locator('footer').scrollIntoViewIfNeeded();
+            await floating.waitFor();
+        }
         const added = page.waitForResponse((response) => response.request().method() === 'POST' && /\/cart\/items$/.test(new URL(response.url()).pathname));
-        await buy.click();
+        await (mobile ? floating.getByRole('button', { name: 'Tambah ke keranjang' }) : buy).click();
         assert((await added).status() < 400);
         if (mobile) {
-            await visit(page, '/products');
+            await page.locator('.commerce-toast').first().waitFor();
+            await floating.getByRole('link', { name: 'Keranjang' }).tap();
+            await page.waitForURL('**/cart');
             const cartLink = dock.getByRole('link', { name: /Keranjang/ });
             assert.equal(await cartLink.locator('[data-commerce-cart-count]').textContent(), '1');
-            await cartLink.tap();
-            await page.waitForURL('**/cart');
             assert.equal(await cartLink.getAttribute('aria-current'), 'page');
         } else {
             await visit(page, '/cart');
@@ -115,10 +125,24 @@ async function shoppingFlow(width) {
         await page.waitForURL('**/account/login');
         assert.equal(new URL(page.url()).pathname, '/account/login');
         assert.equal(await dock.count(), 0);
+        await page.getByRole('heading', { name: 'Masuk', exact: true }).waitFor();
+        assert.equal(await page.getByRole('link', { name: 'Buat akun' }).count(), 1);
+        assert.equal(await page.locator('main [formaction$="/login/code"], main a[href*="/login/google"]').count(), 0);
+        await capture(page, `${screen}-login`);
+        await page.getByRole('link', { name: 'Lupa kata sandi?' }).click();
+        await page.getByRole('heading', { name: 'Lupa kata sandi?' }).waitFor();
+        await page.getByRole('link', { name: 'Kembali ke Masuk' }).click();
+        await page.getByRole('link', { name: 'Kirim ulang verifikasi' }).click();
+        await page.getByRole('heading', { name: 'Verifikasi email' }).waitFor();
+        await page.getByRole('link', { name: 'Kembali ke Masuk' }).click();
 
         const email = `sela-${Date.now()}@example.test`;
         const password = `Demo-${Date.now()}-Rajut!`;
         await page.getByRole('link', { name: 'Buat akun' }).click();
+        await page.getByRole('heading', { name: 'Buat akun' }).waitFor();
+        assert.equal(await page.getByRole('link', { name: 'Masuk', exact: true }).count(), 1);
+        assert.equal(await page.locator('main input[name="phone"], main input[name="accepts_marketing"]').count(), 0);
+        await capture(page, `${screen}-signup`);
         await page.locator('input[name="name"]').fill('Pembeli Sela');
         await page.locator('input[name="email"]').fill(email);
         await page.locator('input[name="password"]').fill(password);
@@ -127,9 +151,14 @@ async function shoppingFlow(width) {
         await delay(1100);
         await page.getByRole('button', { name: 'Buat akun' }).click();
         await page.getByRole('heading', { name: 'Masuk' }).waitFor();
+        await page.getByText('Cek email untuk melanjutkan.').waitFor();
+        await page.getByText('Toko demo. Lihat tautan di log email.').waitFor();
         const link = new URL(await verificationLink(email));
         const response = await page.goto(`${origin}${link.pathname}${link.search}`);
         assert.equal(response.status(), 200);
+        await page.waitForURL('**/checkout');
+        await page.getByText('Pesanan demo. Tidak ada tagihan atau pengiriman.').waitFor();
+        await page.locator('main').getByText(/Sweater Teduh/).first().waitFor();
         await visit(page, '/account/profile');
         await page.locator('main').getByText('Profil', { exact: true }).first().waitFor();
         assert.equal(await page.locator('input[name="name"]').inputValue(), 'Pembeli Sela');
@@ -158,6 +187,94 @@ async function shoppingFlow(width) {
 
 for (const width of [360, 390]) {
     test(`${width}px mobile safe area, touch targets, focus, filter overlay and editorial links`, { timeout: 45000 }, () => mobileNavigation(width));
+    test(`${width}px edge-to-edge product, back navigation, gallery and floating purchase clearance`, { timeout: 45000 }, () => mobileProduct(width));
+}
+
+async function mobileProduct(width) {
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+    page.setDefaultTimeout(9000);
+    try {
+        await visit(page, '/products/sweater-teduh');
+        const nav = page.getByRole('navigation', { name: 'Navigasi produk' });
+        const back = nav.getByRole('link', { name: 'Kembali ke koleksi' });
+        await back.tap();
+        await page.waitForURL('**/products');
+        await visit(page, '/products?sort=price');
+        await page.getByRole('link', { name: /Sweater Teduh/ }).tap();
+        await nav.getByRole('link', { name: 'Kembali', exact: true }).tap();
+        await page.waitForURL('**/products?sort=price');
+        await visit(page, '/products/sweater-teduh');
+
+        const stage = page.locator('.commerce-gallery__stage');
+        const bounds = await stage.boundingBox();
+        assert.equal(bounds.x, 0);
+        assert.equal(bounds.y, 0);
+        assert.equal(bounds.width, width);
+        assert(bounds.height >= 844 / 2);
+        assert.equal(await page.locator('.sela-header').isVisible(), false);
+        assert.equal(await page.locator('.commerce-breadcrumbs').isVisible(), false);
+        assert.equal(await page.locator('.sela-dock').count(), 0);
+        await page.addStyleTag({ content: 'html.sela-site { --sela-safe-left: 16px; --sela-safe-right: 22px; --sela-safe-top: 26px; --sela-safe-bottom: 24px; }' });
+        await back.focus();
+        assert(await back.evaluate((link) => link.matches(':focus-visible') && getComputedStyle(link).outlineStyle === 'solid'));
+        for (const control of await nav.getByRole('link').all()) {
+            const rect = await control.boundingBox();
+            assert(rect.width >= 44 && rect.height >= 44 && rect.y >= 38);
+            assert(rect.x >= 16 && rect.x + rect.width <= width - 22);
+        }
+        const floating = page.locator('.commerce-buy-bar.is-visible');
+        const floatingCart = floating.getByRole('link', { name: 'Keranjang' });
+        await floatingCart.tap({ trial: true });
+        const bar = await floating.boundingBox();
+        assert(bar.x >= 16 && bar.x + bar.width <= width - 22);
+        assert(bar.y + bar.height <= 810);
+        for (const control of [floatingCart, floating.getByRole('button', { name: 'Tambah ke keranjang' }), stage.getByRole('button', { name: 'Berikutnya' })]) {
+            const rect = await control.boundingBox();
+            assert(rect.width >= 44 && rect.height >= 44);
+        }
+
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: width * .85, y: 160 }] });
+        for (const offset of [.72, .55, .35, .15]) {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: width * offset, y: 160 }] });
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.getByRole('status').filter({ hasText: 'Foto 2 dari 2' }).waitFor();
+        const activeSlide = stage.locator('.commerce-gallery__slide[tabindex="0"]');
+        await activeSlide.focus();
+        await page.keyboard.press('ArrowLeft');
+        await page.getByRole('status').filter({ hasText: 'Foto 1 dari 2' }).waitFor();
+        await page.keyboard.press('Enter');
+        const dialog = page.getByRole('dialog');
+        await dialog.waitFor();
+        assert(await dialog.evaluate((element) => element.matches(':modal')));
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        assert(await activeSlide.evaluate((slide) => document.activeElement === slide));
+
+        const guide = page.getByRole('link', { name: 'Lihat panduan ukuran' });
+        await guide.tap();
+        await page.getByRole('columnheader', { name: 'Lebar dada' }).waitFor();
+        assert(await page.locator('#size-guide summary').evaluate((summary) => document.activeElement === summary));
+        const quantity = page.locator('.commerce-product__summary input[name="quantity"]');
+        await quantity.fill('0');
+        await quantity.blur();
+        await page.locator('footer').scrollIntoViewIfNeeded();
+        await floating.getByRole('button', { name: 'Tambah ke keranjang' }).tap();
+        assert(await quantity.evaluate((field) => document.activeElement === field && !field.validity.valid));
+        const footerLink = page.locator('footer nav a').last();
+        await footerLink.evaluate((link) => window.scrollBy(0, link.getBoundingClientRect().top - (innerHeight - 55)));
+        await footerLink.focus();
+        assert(await footerLink.evaluate((link) => {
+            const rect = link.getBoundingClientRect();
+            return rect.bottom < document.querySelector('.commerce-buy-bar').getBoundingClientRect().top
+                && link.contains(document.elementFromPoint(rect.left + 4, rect.top + 4));
+        }));
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    } finally {
+        await browser.close();
+    }
 }
 
 async function mobileNavigation(width) {

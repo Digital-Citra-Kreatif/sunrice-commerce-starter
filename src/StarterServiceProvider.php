@@ -31,12 +31,18 @@ final class StarterServiceProvider extends ServiceProvider
                 'sunrice-account.layout' => 'sela::layout',
             ]);
             Commerce::registerStorefrontSlot('product.after_summary', 'sela::size-guide-link');
+            $this->app->booted(function (): void {
+                $translator = $this->app['translator'];
+                $translator->get('account::auth.login.title', [], 'id');
+                $translator->addLines(require __DIR__.'/../resources/lang/id/account-copy.php', 'id', 'account');
+            });
             if (config('sela.demo')) {
+                Commerce::registerStorefrontSlot('checkout.before', 'sela::checkout-demo-note');
                 $this->app->booted(function (): void {
                     $translator = $this->app['translator'];
                     $translator->get('commerce::storefront.theme.ships_from', [], 'id');
                     $translator->addLines([
-                        'storefront.theme.ships_from' => 'Pengiriman hanya simulasi di toko demo.',
+                        'storefront.theme.ships_from' => 'Pengiriman demo',
                     ], 'id', 'commerce');
                 });
             }

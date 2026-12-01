@@ -30,7 +30,6 @@ php artisan sunrice:assets
 php artisan sunrice:roles
 php artisan account:install --no-interaction
 php artisan commerce:install --no-interaction
-php artisan vendor:publish --tag=sela-assets
 php artisan storage:link
-php artisan sela:sample --yes
+php artisan sela:import --demo
 printf '\nTo serve the demo, run in %s: php artisan serve --host=127.0.0.1 --port=8765\n' "$PWD"

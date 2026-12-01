@@ -1,6 +1,7 @@
 @extends('sela::layout')
 
 @php
+    use Sela\Storefront\CatalogLink;
     use Sunrice\Account\Facades\Account;
     use Sunrice\Account\Routing\AccountRoutes;
     use Sunrice\Cms\Models\Term;
@@ -10,7 +11,7 @@
 
     $fields = $entry->values();
     $hero = $fields['image'] ?? null;
-    $catalog = url(config('sela.catalog_path'));
+    $catalog = CatalogLink::url();
     $featured = commerce_feature('catalog') ? ProductQuery::make()->featured()->get(3) : collect();
     $taxonomy = app(StorefrontStructure::class)->taxonomy(config('commerce.catalog.category_taxonomy'));
     $categories = $taxonomy === null ? collect() : Term::query()->where('taxonomy_id', $taxonomy->id)

@@ -3,11 +3,13 @@
     use Sunrice\Account\Routing\AccountRoutes;
     use Sunrice\Cms\Site\Page;
     use Sunrice\Commerce\Storefront\Layout;
+    use Sela\Storefront\CatalogLink;
 
     $storeName = config('sela.name');
-    $catalog = url(config('sela.catalog_path'));
+    $catalog = CatalogLink::url();
     $account = AccountRoutes::url('sunrice.account.overview');
-    $links = ['Koleksi' => $catalog, 'Kisah' => url('/kisah'), 'Jurnal' => url('/jurnal'), 'Ruang Sela' => url('/toko')];
+    $editorial = config('sela.demo') ? ['Kisah' => '/kisah', 'Jurnal' => '/jurnal', 'Ruang Sela' => '/toko'] : [];
+    $links = ['Koleksi' => $catalog] + array_map(fn (string $path) => url($path), config('sela.editorial_links') + $editorial);
     $page = cms_page();
     $productCollection = in_array($page?->collection?->handle, config('commerce.catalog.collections', ['products']), true);
     $productPage = $productCollection && $page?->type === Page::ENTRY;
@@ -86,14 +88,15 @@
         <div class="sela-footer__inner">
             <div><a href="{{ url('/') }}" class="sela-wordmark">{{ $storeName }}</a><p>Lapisan ringan untuk hari-hari di Indonesia.</p></div>
             <nav aria-label="Tentang Sela">
-                <a href="{{ $catalog }}">Koleksi</a>
-                <a href="{{ url('/kisah') }}">Kisah Sela</a>
-                <a href="{{ url('/jurnal') }}">Jurnal</a>
-                <a href="{{ url('/toko') }}">Ruang Sela</a>
+                @foreach ($links as $label => $href)
+                    <a href="{{ $href }}">{{ $label }}</a>
+                @endforeach
             </nav>
             <nav aria-label="Bantuan">
-                <a href="{{ url('/panduan') }}">Panduan ukuran</a>
-                <a href="{{ url('/bantuan') }}">Bantuan belanja</a>
+                @if (config('sela.demo'))
+                    <a href="{{ url('/panduan') }}">Panduan ukuran</a>
+                    <a href="{{ url('/bantuan') }}">Bantuan belanja</a>
+                @endif
                 @if (commerce_feature('accounts') && commerce_feature('orders'))
                     <a href="{{ commerce_url('commerce.account.orders') }}">Pesanan saya</a>
                 @endif

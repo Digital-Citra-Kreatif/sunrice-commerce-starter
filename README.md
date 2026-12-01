@@ -7,33 +7,38 @@ Sela Rajut is an Indonesian knitwear demo storefront for Sunrice Commerce. It co
 Use Linux with PHP 8.4+, Composer 2, SQLite, and the Laravel and Sunrice PHP extensions, including PDO SQLite, GD and Fileinfo. A local install uses no API keys, Node build or external asset services.
 
 ```bash
-git clone git@github.com:Digital-Citra-Kreatif/sunrice-commerce-starter.git
+git clone https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git
 cd sunrice-commerce-starter
 bin/demo-install
 cd .demo
 php artisan serve --host=127.0.0.1 --port=8765
 ```
 
-Open [Sela Rajut](http://127.0.0.1:8765). The script accepts an optional path for a new Laravel app, such as `bin/demo-install /tmp/sela-demo`. It refuses to replace an existing directory. Use `php artisan sela:sample --yes` inside an already installed demo to add missing samples. The installer requires `APP_ENV=local` or `testing`, the two Sela flags, and Indonesian as the primary CMS language. It refuses a catalog with other SKUs and keeps existing entries, stock, media, vouchers, shipping settings and homepage assignments.
+Open [Sela Rajut](http://127.0.0.1:8765). The script accepts an optional path for a new Laravel app, such as `bin/demo-install /tmp/sela-demo`. It refuses to replace an existing directory. Use the in-place import below when Laravel and Sunrice Commerce are already installed.
 
 To try checkout, add any available size and color. On the sign-in screen, use **Buat akun** for a new account or **Masuk** if you already have one. The demo records verification emails in `.demo/storage/logs/laravel.log`. Open the signed link at the demo’s configured `APP_URL` to resume checkout with your cart. Use a sample Indonesian address and the simulated shipping and cash-on-delivery options. `SELA10` takes 10% off the first order. The resulting order appears in your account. The demo collects no payment and books no shipment.
 
 To use the admin in this isolated demo, create a local administrator with `php artisan sunrice:make-admin` and open `/admin`. The installer creates no fixed login credentials.
 
-## Use the package in a Sunrice app
+## Import into an existing Sunrice Commerce app
 
-Add the private VCS repository in the Laravel root and install the package with per-dependency development allowances.
+Run from the app’s Laravel root. Use this copy-paste command if `repositories.sunrice-starter` is available in the app’s Composer configuration.
 
 ```bash
-composer config repositories.sunrice-starter vcs git@github.com:Digital-Citra-Kreatif/sunrice-commerce-starter.git
-composer require digital-citra-kreatif/sunrice-commerce-starter:dev-main sunrice/commerce:@dev
-php artisan vendor:publish --tag=sela-config
-php artisan vendor:publish --tag=sela-assets
+composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}' && composer require digital-citra-kreatif/sunrice-commerce-starter:dev-main --no-interaction && php artisan sela:import
 ```
 
-The host needs its own Sunrice panel provider with CMS, Account and Commerce registered in that order, a user model with `HasRoles` and `Notifiable`, and the normal Sunrice install, asset and media setup. See [the demo provider](demo/stubs/StorePanelProvider.php), [user model](demo/stubs/User.php) and [installer](bin/demo-install). Set `SELA_STOREFRONT=true` to select Sela’s page layout. `SELA_DEMO=true` labels simulated storefront messaging and is only intended for the local sample.
+Use a reviewed checkout of this public repository if you want to check compatibility and the existing repository entry before Composer runs. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --dry-run`, then repeat without `--dry-run` to import. The bootstrap refuses a different repository already using that key. After the package is installed, run `php artisan sela:import --dry-run` to check the actual panel and database dependencies, or `php artisan sela:import` to stage missing files again.
 
-- Tune `config/sela.php` for the wordmark and catalog path. Sample links and copy assume Indonesian and the default Commerce product collection, category routes and site root.
+This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. It must already have the compatible Commerce revision installed and locked. The bootstrap does not upgrade Commerce or rewrite its root constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
+
+**Default import.** Composer adds the repository and the starter dependency to the host manifest and lockfile. Artisan publishes missing files to `config/sela.php` and `public/vendor/sela`. It keeps existing files, `.env`, application routes, the database, the homepage, and customer, shipping, payment, promotion and mail settings. It runs no migrations and creates no demo records.
+
+**Activate and revert.** Set `SELA_STOREFRONT=true` in the host environment and refresh Laravel’s configuration cache using its normal deployment process, or run `php artisan config:clear` during local development. Sela replaces the default Commerce and Account layout choice. An explicitly configured custom layout and app-level view overrides retain precedence. The CMS still owns the current homepage. Set `SELA_STOREFRONT=false` and refresh the configuration again to return to the host’s prior layout selection. The staged files and any explicitly seeded data will remain.
+
+**Optional demo data.** On a disposable local or testing app with Indonesian as its primary CMS language and the default Commerce catalog configuration, set `SELA_STOREFRONT=true` and `SELA_DEMO=true` yourself. Use the log mailer, refresh configuration, and run `php artisan sela:import --demo --dry-run`, then `php artisan sela:import --demo`. The first demo import refuses existing products, an assigned homepage, customer data, checkout setup, promotions, or conflicting page slugs. It creates the sample catalog and pages, assigns the demo homepage, and configures simulated checkout and the demo signup policy. A repeat can fill missing sample content while retaining existing sample entries, stock, homepage and checkout settings. To remove a seeded demo, use a disposable app or restore its prior database and media backup.
+
+- Tune `config/sela.php` for the wordmark, optional `catalog_path` override, or `editorial_links` as a label-to-path map. The default catalog link follows the installed CMS collection’s listing route. Links to sample editorial pages appear in demo mode.
 - Edit the `Sela Rajut` CMS collection to change homepage copy and photography, journal, story, store information and shopper help. Fresh demos use the short sample titles. Existing CMS entries keep their content on a reseed. Blade owns the home merchandising composition, navigation and shared layout. The package registers `cms.sela-home` and `cms.sela-editorial` as app-view fallbacks, so host views at those paths take precedence.
 - Manage products and categories in Sunrice, and checkout, shipping and vouchers in Commerce. Featured items use Commerce’s featured flag. The listing uses the native product query and facets. Product photos, color images, pricing, stock state and size tables are entered through the native Commerce product fields.
 - The home account section leads guests to the native sign-in page and signed-in shoppers to their overview. The local sample sets Sunrice Account to password sign-in with a single registration form. It disables emailed login codes and Google sign-in because each can create a second account entry path while registration is open. Password recovery and email verification stay with Account. For an existing host, use **Settings → Accounts** to turn off emailed login codes and Google sign-in if adopting the same flow. An existing passwordless shopper can set a password through **Lupa kata sandi?**. The starter leaves settings on an existing host under that host’s control unless its local sample installer is run.

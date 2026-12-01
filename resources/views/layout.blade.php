@@ -1,17 +1,36 @@
 @php
+    use Sunrice\Account\Facades\Account;
     use Sunrice\Account\Routing\AccountRoutes;
+    use Sunrice\Cms\Site\Page;
     use Sunrice\Commerce\Storefront\Layout;
+    use Sela\Storefront\CatalogLink;
 
     $storeName = config('sela.name');
-    $catalog = url(config('sela.catalog_path'));
+    $catalog = CatalogLink::url();
     $account = AccountRoutes::url('sunrice.account.overview');
-    $links = ['Koleksi' => $catalog, 'Kisah' => url('/kisah'), 'Jurnal' => url('/jurnal'), 'Ruang Sela' => url('/toko')];
+    $editorial = config('sela.demo') ? ['Kisah' => '/kisah', 'Jurnal' => '/jurnal', 'Ruang Sela' => '/toko'] : [];
+    $links = ['Koleksi' => $catalog] + array_map(fn (string $path) => url($path), config('sela.editorial_links') + $editorial);
+    $page = cms_page();
+    $productCollection = in_array($page?->collection?->handle, config('commerce.catalog.collections', ['products']), true);
+    $productPage = $productCollection && $page?->type === Page::ENTRY;
+    $taxonomyHandle = $page?->taxonomy?->handle ?? $page?->term?->term?->taxonomy?->handle;
+    $catalogArea = $productCollection || ($taxonomyHandle !== null && in_array($taxonomyHandle, [
+        config('commerce.catalog.category_taxonomy'), config('commerce.catalog.brand_taxonomy'), config('commerce.catalog.tag_taxonomy'),
+    ], true));
+    $accountArea = request()->routeIs('sunrice.account.*', 'commerce.account.*');
+    $showDemoMail = config('sela.demo') && $accountArea && (
+        request()->routeIs('sunrice.account.verification.notice*', 'sunrice.account.password.request*')
+        || in_array(session('account.status'), [__('account::auth.register.check_email'), __('account::auth.verify.sent'), __('account::auth.reset.sent')], true)
+    );
+    $hasDock = ! $productPage
+        && ! request()->routeIs('commerce.checkout*', 'commerce.order*', 'commerce.confirm-payment*', 'commerce.quote*')
+        && (! $accountArea || Account::user() !== null);
 @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ cms_dir() }}" class="commerce-site sela-site">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <script nonce="{{ cms_nonce() }}">document.documentElement.classList.add('js');</script>
     <x-sunrice-cms::seo :default-title="$seoTitle ?? $storeName" :noindex="(bool) (request()->attributes->get('commerce.noindex') || request()->attributes->get('sunrice.account.noindex'))" />
     @include(Layout::view('partials.assets'))
@@ -20,7 +39,7 @@
     <x-commerce::slot name="head" />
     <x-sunrice-cms::code place="head" />
 </head>
-<body @bodyClass(commerce_body_classes())>
+<body @bodyClass([...commerce_body_classes(), ...($hasDock ? ['sela-has-dock'] : []), ...($productPage ? ['sela-product-page'] : [])])>
     <x-sunrice-cms::code place="body-start" />
     <a class="commerce-skip" href="#content">Lewati ke isi</a>
     <header class="sela-header">
@@ -46,28 +65,38 @@
                 @if (commerce_feature('wishlist'))
                     <a class="sela-actions__wishlist" href="{{ commerce_url('commerce.wishlist') }}" aria-label="Favorit">@include(Layout::view('partials.icon'), ['name' => 'heart'])</a>
                 @endif
-                <a href="{{ $account }}" aria-label="Akun">@include(Layout::view('partials.icon'), ['name' => 'user'])</a>
+                <a class="sela-actions__dock-link" href="{{ $account }}" aria-label="Akun">@include(Layout::view('partials.icon'), ['name' => 'user'])</a>
                 @if (commerce_feature('cart'))
-                    <a href="{{ commerce_url('commerce.cart') }}" aria-label="Keranjang">@include(Layout::view('partials.icon'), ['name' => 'bag'])</a>
+                    <a class="sela-actions__dock-link" href="{{ commerce_url('commerce.cart') }}" aria-label="Keranjang">@include(Layout::view('partials.icon'), ['name' => 'bag'])</a>
                 @endif
             </nav>
         </div>
     </header>
+    @if ($hasDock)
+        @include('sela::shopping-navigation')
+    @endif
     <main class="commerce-main commerce sela-main" id="content" tabindex="-1">
+        @if ($productPage)
+            @include('sela::product-navigation')
+        @endif
         @yield('content')
+        @if ($showDemoMail)
+            <p class="sela-auth-note">Toko demo. Lihat tautan di log email.</p>
+        @endif
     </main>
     <footer class="sela-footer">
         <div class="sela-footer__inner">
             <div><a href="{{ url('/') }}" class="sela-wordmark">{{ $storeName }}</a><p>Lapisan ringan untuk hari-hari di Indonesia.</p></div>
             <nav aria-label="Tentang Sela">
-                <a href="{{ $catalog }}">Koleksi</a>
-                <a href="{{ url('/kisah') }}">Kisah Sela</a>
-                <a href="{{ url('/jurnal') }}">Jurnal</a>
-                <a href="{{ url('/toko') }}">Ruang Sela</a>
+                @foreach ($links as $label => $href)
+                    <a href="{{ $href }}">{{ $label }}</a>
+                @endforeach
             </nav>
             <nav aria-label="Bantuan">
-                <a href="{{ url('/panduan') }}">Panduan ukuran</a>
-                <a href="{{ url('/bantuan') }}">Bantuan belanja</a>
+                @if (config('sela.demo'))
+                    <a href="{{ url('/panduan') }}">Panduan ukuran</a>
+                    <a href="{{ url('/bantuan') }}">Bantuan belanja</a>
+                @endif
                 @if (commerce_feature('accounts') && commerce_feature('orders'))
                     <a href="{{ commerce_url('commerce.account.orders') }}">Pesanan saya</a>
                 @endif
@@ -76,6 +105,9 @@
         <p class="sela-footer__note">© {{ now()->year }} {{ $storeName }} @if (config('sela.demo')) · Demo Sunrice Commerce @endif</p>
     </footer>
     @stack('scripts')
+    @if ($productPage && is_file($productScript = public_path('vendor/sela/product.js')))
+        <script src="{{ asset('vendor/sela/product.js') }}?v={{ filemtime($productScript) }}" defer></script>
+    @endif
     <x-sunrice-cms::code place="body-end" />
 </body>
 </html>

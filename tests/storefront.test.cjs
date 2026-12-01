@@ -16,8 +16,15 @@ async function visit(page, route) {
 
 async function capture(page, name) {
     await mkdir(results, { recursive: true });
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: path.join(results, `${name}.png`) });
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+        const inViewport = [...document.images].filter((image) => {
+            const rect = image.getBoundingClientRect();
+            return rect.width && rect.bottom > 0 && rect.top < innerHeight;
+        });
+        await Promise.all(inViewport.map((image) => image.decode().catch(() => {})));
+    });
+    await page.screenshot({ path: path.join(results, `${name}.png`), animations: 'disabled' });
 }
 
 async function verificationLink(email) {
@@ -31,20 +38,30 @@ async function verificationLink(email) {
     return link[0];
 }
 
-test('desktop storefront, wishlist, cart, verified account, voucher and COD order', { timeout: 90000 }, async () => {
+for (const width of [1440, 360, 390]) {
+    test(`${width}px storefront, wishlist, cart, verified account, voucher and COD order`, { timeout: 90000 }, () => shoppingFlow(width));
+}
+
+async function shoppingFlow(width) {
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const mobile = width < 820;
+    const screen = mobile ? `mobile-${width}` : 'desktop';
+    const page = await browser.newPage({ viewport: { width, height: mobile ? 844 : 1000 }, isMobile: mobile, hasTouch: mobile });
     page.setDefaultTimeout(9000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     try {
         await visit(page, '/');
-        await page.getByRole('heading', { name: 'Rajut untuk jeda dan perjalanan.' }).waitFor();
+        const homeTitle = page.getByRole('heading', { name: 'Rajut sehari-hari' });
+        await homeTitle.waitFor();
+        assert(await homeTitle.evaluate((heading) => getComputedStyle(heading).fontFamily.startsWith('Poppins')));
         await page.locator('.sela-hero img').evaluate((image) => image.decode());
-        await capture(page, 'desktop-home');
-        await page.getByRole('link', { name: 'Jelajahi koleksi' }).click();
+        const dock = page.getByRole('navigation', { name: 'Navigasi belanja' });
+        assert.equal(await dock.isVisible(), mobile);
+        await capture(page, `${screen}-home`);
+        await (mobile ? dock.getByRole('link', { name: 'Koleksi', exact: true }) : page.getByRole('link', { name: 'Jelajahi koleksi' })).click();
         assert.equal(await page.locator('.commerce-card').count(), 3);
-        await capture(page, 'desktop-catalog');
+        await capture(page, `${screen}-catalog`);
 
         await page.locator('#commerce-shop-q').fill('Lajur');
         await page.getByRole('button', { name: 'Cari', exact: true }).click();
@@ -53,11 +70,19 @@ test('desktop storefront, wishlist, cart, verified account, voucher and COD orde
         assert.deepEqual(await page.locator('.commerce-card__title').allTextContents(), ['Polo Lajur']);
         await visit(page, '/products/category/sweater');
         assert.deepEqual(await page.locator('.commerce-card__title').allTextContents(), ['Sweater Teduh']);
+        if (mobile) assert.equal(await dock.getByRole('link', { name: 'Koleksi' }).getAttribute('aria-current'), 'location');
         await page.getByRole('link', { name: /Sweater Teduh/ }).click();
         await page.getByRole('heading', { name: 'Sweater Teduh' }).waitFor();
-        await capture(page, 'desktop-product');
+        assert.equal(await dock.count(), 0);
+        const floating = page.locator('.commerce-buy-bar');
+        if (mobile) {
+            await floating.waitFor();
+            await floating.getByRole('link', { name: 'Keranjang' }).tap({ trial: true });
+            await page.getByRole('status').filter({ hasText: 'Foto 1 dari 2' }).waitFor();
+        }
+        await capture(page, `${screen}-product-rest`);
         await page.getByRole('button', { name: 'Berikutnya' }).first().click();
-        await page.locator('.commerce-gallery__thumbs [data-commerce-thumb="1"][aria-current="true"]').waitFor();
+        await page.locator('.commerce-gallery__thumbs [data-commerce-thumb="1"][aria-current="true"]').waitFor({ state: 'attached' });
         await page.getByText('Panduan ukuran', { exact: true }).filter({ visible: true }).first().click();
         await page.getByRole('columnheader', { name: 'Lebar dada' }).waitFor();
         await page.locator('label[for="opt-1-color-kopi"]').click();
@@ -74,18 +99,50 @@ test('desktop storefront, wishlist, cart, verified account, voucher and COD orde
         await visit(page, '/products/sweater-teduh');
         await page.locator('label[for="opt-1-color-kopi"]').click();
         await page.locator('label[for="opt-1-size-m"]').click();
+        if (mobile) {
+            await page.getByRole('status').filter({ hasText: 'Foto 2 dari 2' }).waitFor();
+            await page.locator('.commerce-product__summary').scrollIntoViewIfNeeded();
+            await capture(page, `${screen}-product-options`);
+            await page.locator('footer').scrollIntoViewIfNeeded();
+            await floating.waitFor();
+        }
         const added = page.waitForResponse((response) => response.request().method() === 'POST' && /\/cart\/items$/.test(new URL(response.url()).pathname));
-        await buy.click();
+        await (mobile ? floating.getByRole('button', { name: 'Tambah ke keranjang' }) : buy).click();
         assert((await added).status() < 400);
-        await visit(page, '/cart');
+        if (mobile) {
+            await page.locator('.commerce-toast').first().waitFor();
+            await floating.getByRole('link', { name: 'Keranjang' }).tap();
+            await page.waitForURL('**/cart');
+            const cartLink = dock.getByRole('link', { name: /Keranjang/ });
+            assert.equal(await cartLink.locator('[data-commerce-cart-count]').textContent(), '1');
+            assert.equal(await cartLink.getAttribute('aria-current'), 'page');
+        } else {
+            await visit(page, '/cart');
+        }
         await page.locator('main').getByText('Sweater Teduh', { exact: true }).first().waitFor();
-        await capture(page, 'desktop-cart');
-        await visit(page, '/checkout');
+        await capture(page, `${screen}-cart`);
+        await page.locator('main a[href$="/checkout"]').first().click();
+        await page.waitForURL('**/account/login');
         assert.equal(new URL(page.url()).pathname, '/account/login');
+        assert.equal(await dock.count(), 0);
+        await page.getByRole('heading', { name: 'Masuk', exact: true }).waitFor();
+        assert.equal(await page.getByRole('link', { name: 'Buat akun' }).count(), 1);
+        assert.equal(await page.locator('main [formaction$="/login/code"], main a[href*="/login/google"]').count(), 0);
+        await capture(page, `${screen}-login`);
+        await page.getByRole('link', { name: 'Lupa kata sandi?' }).click();
+        await page.getByRole('heading', { name: 'Lupa kata sandi?' }).waitFor();
+        await page.getByRole('link', { name: 'Kembali ke Masuk' }).click();
+        await page.getByRole('link', { name: 'Kirim ulang verifikasi' }).click();
+        await page.getByRole('heading', { name: 'Verifikasi email' }).waitFor();
+        await page.getByRole('link', { name: 'Kembali ke Masuk' }).click();
 
         const email = `sela-${Date.now()}@example.test`;
         const password = `Demo-${Date.now()}-Rajut!`;
         await page.getByRole('link', { name: 'Buat akun' }).click();
+        await page.getByRole('heading', { name: 'Buat akun' }).waitFor();
+        assert.equal(await page.getByRole('link', { name: 'Masuk', exact: true }).count(), 1);
+        assert.equal(await page.locator('main input[name="phone"], main input[name="accepts_marketing"]').count(), 0);
+        await capture(page, `${screen}-signup`);
         await page.locator('input[name="name"]').fill('Pembeli Sela');
         await page.locator('input[name="email"]').fill(email);
         await page.locator('input[name="password"]').fill(password);
@@ -94,15 +151,22 @@ test('desktop storefront, wishlist, cart, verified account, voucher and COD orde
         await delay(1100);
         await page.getByRole('button', { name: 'Buat akun' }).click();
         await page.getByRole('heading', { name: 'Masuk' }).waitFor();
+        await page.getByText('Cek email untuk melanjutkan.').waitFor();
+        await page.getByText('Toko demo. Lihat tautan di log email.').waitFor();
         const link = new URL(await verificationLink(email));
         const response = await page.goto(`${origin}${link.pathname}${link.search}`);
         assert.equal(response.status(), 200);
+        await page.waitForURL('**/checkout');
+        await page.getByText('Pesanan demo. Tidak ada tagihan atau pengiriman.').waitFor();
+        await page.locator('main').getByText(/Sweater Teduh/).first().waitFor();
         await visit(page, '/account/profile');
         await page.locator('main').getByText('Profil', { exact: true }).first().waitFor();
         assert.equal(await page.locator('input[name="name"]').inputValue(), 'Pembeli Sela');
+        if (mobile) assert.equal(await dock.getByRole('link', { name: 'Akun' }).getAttribute('aria-current'), 'location');
 
         await visit(page, '/checkout');
-        const orderPath = await placeOrder(page);
+        assert.equal(await dock.count(), 0);
+        const orderPath = await placeOrder(page, screen);
         await visit(page, '/account/orders');
         await page.locator('main a[href*="/account/orders/"]').first().click();
         await page.waitForURL(/\/account\/orders\/\d+$/);
@@ -119,15 +183,130 @@ test('desktop storefront, wishlist, cart, verified account, voucher and COD orde
     } finally {
         await browser.close();
     }
-});
+}
 
-test('mobile editorial navigation, collection and product fit the viewport', { timeout: 45000 }, async () => {
+for (const width of [360, 390]) {
+    test(`${width}px mobile safe area, touch targets, focus, filter overlay and editorial links`, { timeout: 45000 }, () => mobileNavigation(width));
+    test(`${width}px edge-to-edge product, back navigation, gallery and floating purchase clearance`, { timeout: 45000 }, () => mobileProduct(width));
+}
+
+async function mobileProduct(width) {
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+    page.setDefaultTimeout(9000);
+    try {
+        await visit(page, '/products/sweater-teduh');
+        const nav = page.getByRole('navigation', { name: 'Navigasi produk' });
+        const back = nav.getByRole('link', { name: 'Kembali ke koleksi' });
+        await back.tap();
+        await page.waitForURL('**/products');
+        await visit(page, '/products?sort=price');
+        await page.getByRole('link', { name: /Sweater Teduh/ }).tap();
+        await nav.getByRole('link', { name: 'Kembali', exact: true }).tap();
+        await page.waitForURL('**/products?sort=price');
+        await visit(page, '/products/sweater-teduh');
+
+        const stage = page.locator('.commerce-gallery__stage');
+        const bounds = await stage.boundingBox();
+        assert.equal(bounds.x, 0);
+        assert.equal(bounds.y, 0);
+        assert.equal(bounds.width, width);
+        assert(bounds.height >= 844 / 2);
+        assert.equal(await page.locator('.sela-header').isVisible(), false);
+        assert.equal(await page.locator('.commerce-breadcrumbs').isVisible(), false);
+        assert.equal(await page.locator('.sela-dock').count(), 0);
+        await page.addStyleTag({ content: 'html.sela-site { --sela-safe-left: 16px; --sela-safe-right: 22px; --sela-safe-top: 26px; --sela-safe-bottom: 24px; }' });
+        await back.focus();
+        assert(await back.evaluate((link) => link.matches(':focus-visible') && getComputedStyle(link).outlineStyle === 'solid'));
+        for (const control of await nav.getByRole('link').all()) {
+            const rect = await control.boundingBox();
+            assert(rect.width >= 44 && rect.height >= 44 && rect.y >= 38);
+            assert(rect.x >= 16 && rect.x + rect.width <= width - 22);
+        }
+        const floating = page.locator('.commerce-buy-bar.is-visible');
+        const floatingCart = floating.getByRole('link', { name: 'Keranjang' });
+        await floatingCart.tap({ trial: true });
+        const bar = await floating.boundingBox();
+        assert(bar.x >= 16 && bar.x + bar.width <= width - 22);
+        assert(bar.y + bar.height <= 810);
+        for (const control of [floatingCart, floating.getByRole('button', { name: 'Tambah ke keranjang' }), stage.getByRole('button', { name: 'Berikutnya' })]) {
+            const rect = await control.boundingBox();
+            assert(rect.width >= 44 && rect.height >= 44);
+        }
+
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: width * .85, y: 160 }] });
+        for (const offset of [.72, .55, .35, .15]) {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: width * offset, y: 160 }] });
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.getByRole('status').filter({ hasText: 'Foto 2 dari 2' }).waitFor();
+        const activeSlide = stage.locator('.commerce-gallery__slide[tabindex="0"]');
+        await activeSlide.focus();
+        await page.keyboard.press('ArrowLeft');
+        await page.getByRole('status').filter({ hasText: 'Foto 1 dari 2' }).waitFor();
+        await page.keyboard.press('Enter');
+        const dialog = page.getByRole('dialog');
+        await dialog.waitFor();
+        assert(await dialog.evaluate((element) => element.matches(':modal')));
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        assert(await activeSlide.evaluate((slide) => document.activeElement === slide));
+
+        const guide = page.getByRole('link', { name: 'Lihat panduan ukuran' });
+        await guide.tap();
+        await page.getByRole('columnheader', { name: 'Lebar dada' }).waitFor();
+        assert(await page.locator('#size-guide summary').evaluate((summary) => document.activeElement === summary));
+        const quantity = page.locator('.commerce-product__summary input[name="quantity"]');
+        await quantity.fill('0');
+        await quantity.blur();
+        await page.locator('footer').scrollIntoViewIfNeeded();
+        await floating.getByRole('button', { name: 'Tambah ke keranjang' }).tap();
+        assert(await quantity.evaluate((field) => document.activeElement === field && !field.validity.valid));
+        const footerLink = page.locator('footer nav a').last();
+        await footerLink.evaluate((link) => window.scrollBy(0, link.getBoundingClientRect().top - (innerHeight - 55)));
+        await footerLink.focus();
+        assert(await footerLink.evaluate((link) => {
+            const rect = link.getBoundingClientRect();
+            return rect.bottom < document.querySelector('.commerce-buy-bar').getBoundingClientRect().top
+                && link.contains(document.elementFromPoint(rect.left + 4, rect.top + 4));
+        }));
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    } finally {
+        await browser.close();
+    }
+}
+
+async function mobileNavigation(width) {
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
     page.setDefaultTimeout(9000);
     try {
         await visit(page, '/');
-        await capture(page, 'mobile-home');
+        const dock = page.getByRole('navigation', { name: 'Navigasi belanja' });
+        const home = dock.getByRole('link', { name: 'Beranda' });
+        assert.equal(await home.getAttribute('aria-current'), 'page');
+        await page.addStyleTag({ content: 'html.sela-site { --sela-safe-left: 16px; --sela-safe-right: 12px; --sela-safe-bottom: 24px; }' });
+        await home.focus();
+        assert(await home.evaluate((link) => link.matches(':focus-visible') && getComputedStyle(link).outlineStyle === 'solid'));
+        await page.keyboard.press('Tab');
+        assert(await dock.getByRole('link', { name: 'Koleksi' }).evaluate((link) => document.activeElement === link));
+        for (const link of await dock.getByRole('link').all()) {
+            const bounds = await link.boundingBox();
+            assert(bounds.width >= 44 && bounds.height >= 44);
+            assert(bounds.x >= 16 && bounds.x + bounds.width <= width - 12);
+            assert(bounds.y + bounds.height <= 820);
+        }
+        const footerLink = page.locator('footer nav a').last();
+        await footerLink.evaluate((link) => {
+            window.scrollBy(0, link.getBoundingClientRect().top - (innerHeight - 45));
+        });
+        await footerLink.focus();
+        assert(await footerLink.evaluate((link) => {
+            const rect = link.getBoundingClientRect();
+            const top = document.querySelector('.sela-dock').getBoundingClientRect().top;
+            return rect.top >= 0 && rect.bottom <= top && document.elementFromPoint(rect.left + 4, rect.top + 4) === link;
+        }), 'Keyboard focus on the final footer link clears the 24px inset and dock');
         await page.getByLabel('Menu', { exact: true }).click();
         await page.locator('.sela-menu').getByRole('link', { name: 'Jurnal' }).click();
         await page.getByRole('heading', { name: 'Jurnal Sela' }).waitFor();
@@ -139,15 +318,26 @@ test('mobile editorial navigation, collection and product fit the viewport', { t
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Horizontal overflow on ${route}`);
         }
         await visit(page, '/products');
-        await capture(page, 'mobile-catalog');
-        await visit(page, '/products/polo-lajur');
-        await capture(page, 'mobile-product');
+        const filters = page.locator('[data-commerce-filters-open]');
+        await filters.tap();
+        const panel = page.locator('[data-commerce-filter-panel]');
+        await panel.getByRole('checkbox', { name: 'Sedang promo' }).check();
+        const apply = panel.locator('[data-commerce-filters-apply]');
+        await apply.click({ trial: true });
+        assert(await apply.evaluate((button) => {
+            const rect = button.getBoundingClientRect();
+            return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+        }), 'The native filter apply control sits above the shopping navigation');
+        await page.keyboard.press('Escape');
+        assert(await filters.evaluate((button) => document.activeElement === button));
+        await dock.getByRole('link', { name: 'Akun' }).tap();
+        await page.waitForURL('**/account/login');
     } finally {
         await browser.close();
     }
-});
+}
 
-async function placeOrder(page) {
+async function placeOrder(page, screen) {
     await page.getByRole('button', { name: 'Tambah alamat' }).click();
     const address = page.getByRole('dialog');
     await address.locator('input[name="shipping_address[phone]"]').fill('081200000000');
@@ -164,12 +354,11 @@ async function placeOrder(page) {
     await page.locator('.commerce-voucher-chip').getByText('SELA10', { exact: true }).waitFor();
     await page.getByText('Rp370.100', { exact: true }).first().waitFor();
     await page.getByRole('radio', { name: /Bayar di tempat/ }).check();
-    await capture(page, 'desktop-checkout');
-    await page.setViewportSize({ width: 390, height: 844 });
-    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow on mobile checkout');
-    await capture(page, 'mobile-checkout');
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.getByRole('button', { name: 'Buat pesanan', exact: true }).click();
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow on checkout');
+    const submit = page.getByRole('button', { name: 'Buat pesanan', exact: true });
+    await submit.scrollIntoViewIfNeeded();
+    await capture(page, `${screen}-checkout`);
+    await submit.click();
     await page.waitForURL(/\/order\/[^/]+$/);
     await page.locator('main').getByText(/Sweater Teduh/).first().waitFor();
     return new URL(page.url()).pathname;

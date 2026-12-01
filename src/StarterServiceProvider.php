@@ -6,6 +6,7 @@ namespace Sela\Storefront;
 
 use Illuminate\Support\ServiceProvider;
 use Sunrice\Commerce\Facades\Commerce;
+use Sunrice\Commerce\Starters\StarterRegistry;
 
 final class StarterServiceProvider extends ServiceProvider
 {
@@ -21,22 +22,29 @@ final class StarterServiceProvider extends ServiceProvider
         $this->publishes([__DIR__.'/../public' => public_path('vendor/sela')], 'sela-assets');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallSample::class]);
+            $this->commands([ImportStorefront::class, InstallSample::class]);
+            if (class_exists(StarterRegistry::class)) {
+                $this->app->make(StarterRegistry::class)->register('sela', 'sela:import');
+            }
         }
 
         if (config('sela.enabled')) {
             $this->app['view']->addLocation(__DIR__.'/../resources/views');
-            config([
-                'commerce.storefront.layout' => 'sela::layout',
-                'sunrice-account.layout' => 'sela::layout',
-            ]);
+            foreach (['commerce.storefront.layout', 'sunrice-account.layout'] as $key) {
+                if (config($key) === 'cms.layout') {
+                    config([$key => 'sela::layout']);
+                }
+            }
             Commerce::registerStorefrontSlot('product.after_summary', 'sela::size-guide-link');
             if (config('sela.demo')) {
+                Commerce::registerStorefrontSlot('checkout.before', 'sela::checkout-demo-note');
                 $this->app->booted(function (): void {
                     $translator = $this->app['translator'];
+                    $translator->get('account::auth.login.title', [], 'id');
+                    $translator->addLines(require __DIR__.'/../resources/lang/id/account-copy.php', 'id', 'account');
                     $translator->get('commerce::storefront.theme.ships_from', [], 'id');
                     $translator->addLines([
-                        'storefront.theme.ships_from' => 'Pengiriman hanya simulasi di toko demo.',
+                        'storefront.theme.ships_from' => 'Pengiriman demo',
                     ], 'id', 'commerce');
                 });
             }

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+starter_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repository='https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git'
+version=dev-main
+dry_run=false
+
+for option in "$@"; do
+    case "$option" in
+        --dry-run) dry_run=true ;;
+        --version=*) version="${option#*=}" ;;
+        *) printf 'Usage: %s [--dry-run] [--version=dev-main]\n' "$0" >&2; exit 2 ;;
+    esac
+done
+
+if [[ ! -f artisan || ! -f composer.json || ! -f composer.lock || ! -f vendor/autoload.php ]]; then
+    printf 'Run from the root of an installed Laravel Commerce app.\n' >&2
+    exit 1
+fi
+
+repo_state="$(php -r '
+    $read = static fn (string $file): array => json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+    $constraint = $read($argv[1])["require"]["sunrice/commerce"];
+    $expected = explode("#", $constraint, 2)[1];
+    require "vendor/autoload.php";
+    $installed = \Composer\InstalledVersions::isInstalled("sunrice/commerce")
+        ? \Composer\InstalledVersions::getReference("sunrice/commerce") : null;
+    $locked = array_column($read("composer.lock")["packages"], null, "name");
+    if ($installed !== $expected || ($locked["sunrice/commerce"]["source"]["reference"] ?? null) !== $expected) {
+        fwrite(STDERR, "This app must already install and lock sunrice/commerce at $expected. No packages were changed.\n");
+        exit(1);
+    }
+    $entry = $read("composer.json")["repositories"]["sunrice-starter"] ?? null;
+    if ($entry === null) {
+        echo "add";
+    } elseif (is_array($entry) && ($entry["type"] ?? "") === "vcs" && ($entry["url"] ?? "") === $argv[2]) {
+        echo "keep";
+    } else {
+        fwrite(STDERR, "The app already has a different sunrice-starter repository entry. Review it before importing.\n");
+        exit(1);
+    }
+' "$starter_root/composer.json" "$repository")"
+
+if "$dry_run"; then
+    printf 'Compatible Commerce revision is installed and locked. Would %s the HTTPS repository, require Sela %s without Composer scripts, run Laravel package discovery and stage the starter files.\n' "$repo_state" "$version"
+    exit 0
+fi
+
+if [[ "$repo_state" == add ]]; then
+    composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}'
+fi
+composer require "digital-citra-kreatif/sunrice-commerce-starter:$version" --no-interaction --no-scripts
+php artisan package:discover
+php artisan sela:import

@@ -14,6 +14,7 @@ use Sunrice\Cms\CmsPlugin;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Commerce\Catalog\Models\Product;
 use Sunrice\Commerce\CommercePlugin;
+use Sunrice\Commerce\Starters\StarterRegistry;
 
 final class ImportStorefront extends Command
 {
@@ -25,13 +26,15 @@ final class ImportStorefront extends Command
 
     public function handle(SampleStore $sample): int
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/../composer.json'), true, flags: JSON_THROW_ON_ERROR);
-        $revision = explode('#', $manifest['require']['sunrice/commerce'], 2)[1];
+        if (! class_exists(StarterRegistry::class)) {
+            $manifest = json_decode(file_get_contents(__DIR__.'/../composer.json'), true, flags: JSON_THROW_ON_ERROR);
+            $revision = explode('#', $manifest['require']['sunrice/commerce'], 2)[1];
 
-        if (InstalledVersions::getReference('sunrice/commerce') !== $revision) {
-            $this->error("This starter expects Sunrice Commerce at $revision. The import does not upgrade Commerce.");
+            if (InstalledVersions::getReference('sunrice/commerce') !== $revision) {
+                $this->error("This starter expects Sunrice Commerce at $revision. The import does not upgrade Commerce.");
 
-            return self::FAILURE;
+                return self::FAILURE;
+            }
         }
 
         $panel = app()->bound(Panel::class) ? app(Panel::class) : null;

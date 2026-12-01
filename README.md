@@ -22,13 +22,23 @@ To use the admin in this isolated demo, create a local administrator with `php a
 
 ## Import into an existing Sunrice Commerce app
 
-Run from the app’s Laravel root. Use this copy-paste command if `repositories.sunrice-starter` is available in the app’s Composer configuration.
+Once Sela is installed, use the shared Commerce command on a compatible Commerce build that provides `commerce:starter` and `Sunrice\Commerce\Starters\StarterRegistry`:
+
+```bash
+php artisan commerce:starter --list
+php artisan commerce:starter sela --dry-run
+php artisan commerce:starter sela
+```
+
+`php artisan sunrice-commerce:starter sela` is an alias. Both command names forward `--dry-run` and `--demo` to Sela. The shared command discovers Sela through Laravel’s package registration, so Sela must already be installed. The currently pinned Account-enabled Commerce revision `c9ae927` predates this command. On that revision, use `php artisan sela:import` with the same options.
+
+To install the starter package anonymously against the current Commerce pin and stage it at once, run this from the app’s Laravel root if `repositories.sunrice-starter` is available in the app’s Composer configuration.
 
 ```bash
 composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}' && composer require digital-citra-kreatif/sunrice-commerce-starter:dev-main --no-interaction --no-scripts && php artisan package:discover && php artisan sela:import
 ```
 
-Use a reviewed checkout of this public repository if you want to check compatibility and the existing repository entry before Composer runs. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --dry-run`, then repeat without `--dry-run` to import. The bootstrap refuses a different repository already using that key. After the package is installed, run `php artisan sela:import --dry-run` to check the actual panel and database dependencies, or `php artisan sela:import` to stage missing files again.
+Use a reviewed checkout of this public repository if you want to check compatibility and the existing repository entry before Composer runs. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --dry-run`, then repeat without `--dry-run` to import. The bootstrap targets the current Commerce pin and refuses a different repository already using that key. Once installed, the import command can be rerun to stage missing files.
 
 This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled for the starter, or register its service provider in the app. The host must already have the compatible Commerce revision installed and locked. The bootstrap does not upgrade Commerce or rewrite its root constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
 
@@ -36,7 +46,7 @@ This path uses anonymous HTTPS Git through Composer and needs no GitHub account 
 
 **Activate and revert.** Set `SELA_STOREFRONT=true` in the host environment and refresh Laravel’s configuration cache using its normal deployment process, or run `php artisan config:clear` during local development. Sela replaces the default Commerce and Account layout choice. An explicitly configured custom layout and app-level view overrides retain precedence. The CMS still owns the current homepage. Set `SELA_STOREFRONT=false` and refresh the configuration again to return to the host’s prior layout selection. The staged files and any explicitly seeded data will remain.
 
-**Optional demo data.** On a disposable local or testing app with Indonesian as its primary CMS language and the default Commerce catalog configuration, set `SELA_STOREFRONT=true` and `SELA_DEMO=true` yourself. Use the log mailer, refresh configuration, and run `php artisan sela:import --demo --dry-run`, then `php artisan sela:import --demo`. The first demo import refuses existing products, an assigned homepage, customer data, checkout setup, promotions, or conflicting page slugs. It creates the sample catalog and pages, assigns the demo homepage, and configures simulated checkout and the demo signup policy. A repeat can fill missing sample content while retaining existing sample entries, stock, homepage and checkout settings. To remove a seeded demo, use a disposable app or restore its prior database and media backup.
+**Optional demo data.** On a disposable local or testing app with Indonesian as its primary CMS language and the default Commerce catalog configuration, set `SELA_STOREFRONT=true` and `SELA_DEMO=true` yourself. Use the log mailer, refresh configuration, and run `php artisan commerce:starter sela --demo --dry-run`, then `php artisan commerce:starter sela --demo`. On the current pin, use `php artisan sela:import --demo` and append `--dry-run` to preview it. The first demo import refuses existing products, an assigned homepage, customer data, checkout setup, promotions, or conflicting page slugs. It creates the sample catalog and pages, assigns the demo homepage, and configures simulated checkout and the demo signup policy. A repeat can fill missing sample content while retaining existing sample entries, stock, homepage and checkout settings. To remove a seeded demo, use a disposable app or restore its prior database and media backup.
 
 - Tune `config/sela.php` for the wordmark, optional `catalog_path` override, or `editorial_links` as a label-to-path map. The default catalog link follows the installed CMS collection’s listing route. Links to sample editorial pages appear in demo mode.
 - Edit the `Sela Rajut` CMS collection to change homepage copy and photography, journal, story, store information and shopper help. Fresh demos use the short sample titles. Existing CMS entries keep their content on a reseed. Blade owns the home merchandising composition, navigation and shared layout. The package registers `cms.sela-home` and `cms.sela-editorial` as app-view fallbacks, so host views at those paths take precedence.
@@ -46,7 +56,7 @@ This path uses anonymous HTTPS Git through Composer and needs no GitHub account 
 
 ## Compatibility
 
-The tested dependency set is Laravel 13.44.1, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.2.1 and Commerce `dev-main` at `c9ae9275d1c2a178b13ede5e367a5b7e48cc6229`. The latest available Commerce tag during verification was v0.4.0. Its Composer manifest does not require Sunrice Account, and it predates the Accounts profile handoff. The starter therefore uses an explicit development revision. Composer still reads dependency metadata from `dev-main` for a commit reference. Keep the host app’s lockfile for repeatable installs and replace the commit reference once a compatible Commerce tag ships.
+The tested baseline is Laravel 13.44.1, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.2.1 and Commerce `dev-main` at `c9ae9275d1c2a178b13ede5e367a5b7e48cc6229`. The latest available Commerce tag during verification was v0.4.0. It predates the Accounts profile handoff. The Composer requirement remains pinned to the Account-enabled revision. Shared-command support is conditional on the installed Commerce registry and adds no dependency on a candidate branch. A compatible Commerce release will still need a matching Sela Composer constraint before it can replace the pin in standard installs.
 
 ## Verification
 

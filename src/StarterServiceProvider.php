@@ -6,6 +6,7 @@ namespace Sela\Storefront;
 
 use Illuminate\Support\ServiceProvider;
 use Sunrice\Commerce\Facades\Commerce;
+use Sunrice\Commerce\Starters\StarterRegistry;
 
 final class StarterServiceProvider extends ServiceProvider
 {
@@ -22,6 +23,9 @@ final class StarterServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([ImportStorefront::class, InstallSample::class]);
+            if (class_exists(StarterRegistry::class)) {
+                $this->app->make(StarterRegistry::class)->register('sela', 'sela:import');
+            }
         }
 
         if (config('sela.enabled')) {

@@ -10,12 +10,17 @@ use Sunrice\Commerce\Orders\Models\Order;
 
 // Run in a disposable, installed SQLite fixture after requiring the starter.
 [$script, $root, $state] = $argv + [null, null, null];
-if (! is_string($root) || ! in_array($state, ['blank', 'populated'], true)) {
-    throw new InvalidArgumentException('Usage: php tests/import.php /path/to/app blank|populated');
+$command = $argv[3] ?? 'sela:import';
+if (! is_string($root) || ! in_array($state, ['blank', 'populated'], true)
+    || ! in_array($command, ['sela:import', 'commerce:starter', 'sunrice-commerce:starter'], true)) {
+    throw new InvalidArgumentException('Usage: php tests/import.php /path/to/app blank|populated [sela:import|commerce:starter|sunrice-commerce:starter]');
 }
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+
+$arguments = $command === 'sela:import' ? [] : ['starter' => 'sela'];
+$import = static fn (array $options = []): int => Artisan::call($command, $arguments + $options);
 
 $must = static function (bool $condition, string $description): void {
     if (! $condition) {
@@ -43,21 +48,21 @@ $must($populated
     : Product::query()->doesntExist() && $homepage === null, 'Fixture state is incorrect.');
 $must(! config('sela.enabled'), 'Test requires an inactive import.');
 
-$must(Artisan::call('sela:import', ['--dry-run' => true]) === 0, 'Dry run failed.');
+$must($import(['--dry-run' => true]) === 0, 'Dry run failed.');
 $must($fingerprint($hostFiles) === $before && $fingerprint($stagedFiles) === $stagedBefore, 'Dry run changed the fixture.');
 
-$must(Artisan::call('sela:import') === 0, 'Import failed.');
+$must($import() === 0, 'Import failed.');
 $staged = $fingerprint($stagedFiles);
 $must(! in_array(null, $staged, true), 'The staged files are incomplete.');
 foreach ($stagedBefore as $index => $hash) {
     $must($hash === null || $hash === $staged[$index], 'Import overwrote a host file.');
 }
-$must(Artisan::call('sela:import') === 0 && $fingerprint($stagedFiles) === $staged, 'Repeat import changed staged files.');
+$must($import() === 0 && $fingerprint($stagedFiles) === $staged, 'Repeat import changed staged files.');
 $must($fingerprint($hostFiles) === $before && ! config('sela.enabled'), 'Import changed the app or activated the theme.');
 
 if ($populated) {
     config(['sela.enabled' => true, 'sela.demo' => true]);
-    $must(Artisan::call('sela:import', ['--demo' => true]) === 1, 'Demo import should refuse the populated app.');
+    $must($import(['--demo' => true]) === 1, 'Demo import should refuse the populated app.');
     $must(str_contains(Artisan::output(), 'needs a disposable app'), 'Demo import failed for the wrong reason.');
     $must($fingerprint($hostFiles) === $before && $fingerprint($stagedFiles) === $staged, 'Rejected demo import changed the app.');
 }

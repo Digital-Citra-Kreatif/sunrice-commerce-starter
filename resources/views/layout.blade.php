@@ -1,17 +1,30 @@
 @php
+    use Sunrice\Account\Facades\Account;
     use Sunrice\Account\Routing\AccountRoutes;
+    use Sunrice\Cms\Site\Page;
     use Sunrice\Commerce\Storefront\Layout;
 
     $storeName = config('sela.name');
     $catalog = url(config('sela.catalog_path'));
     $account = AccountRoutes::url('sunrice.account.overview');
     $links = ['Koleksi' => $catalog, 'Kisah' => url('/kisah'), 'Jurnal' => url('/jurnal'), 'Ruang Sela' => url('/toko')];
+    $page = cms_page();
+    $productCollection = in_array($page?->collection?->handle, config('commerce.catalog.collections', ['products']), true);
+    $productPage = $productCollection && $page?->type === Page::ENTRY;
+    $taxonomyHandle = $page?->taxonomy?->handle ?? $page?->term?->term?->taxonomy?->handle;
+    $catalogArea = $productCollection || ($taxonomyHandle !== null && in_array($taxonomyHandle, [
+        config('commerce.catalog.category_taxonomy'), config('commerce.catalog.brand_taxonomy'), config('commerce.catalog.tag_taxonomy'),
+    ], true));
+    $accountArea = request()->routeIs('sunrice.account.*', 'commerce.account.*');
+    $hasDock = ! $productPage
+        && ! request()->routeIs('commerce.checkout*', 'commerce.order*', 'commerce.confirm-payment*', 'commerce.quote*')
+        && (! $accountArea || Account::user() !== null);
 @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ cms_dir() }}" class="commerce-site sela-site">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <script nonce="{{ cms_nonce() }}">document.documentElement.classList.add('js');</script>
     <x-sunrice-cms::seo :default-title="$seoTitle ?? $storeName" :noindex="(bool) (request()->attributes->get('commerce.noindex') || request()->attributes->get('sunrice.account.noindex'))" />
     @include(Layout::view('partials.assets'))
@@ -20,7 +33,7 @@
     <x-commerce::slot name="head" />
     <x-sunrice-cms::code place="head" />
 </head>
-<body @bodyClass(commerce_body_classes())>
+<body @bodyClass([...commerce_body_classes(), ...($hasDock ? ['sela-has-dock'] : [])])>
     <x-sunrice-cms::code place="body-start" />
     <a class="commerce-skip" href="#content">Lewati ke isi</a>
     <header class="sela-header">
@@ -46,13 +59,16 @@
                 @if (commerce_feature('wishlist'))
                     <a class="sela-actions__wishlist" href="{{ commerce_url('commerce.wishlist') }}" aria-label="Favorit">@include(Layout::view('partials.icon'), ['name' => 'heart'])</a>
                 @endif
-                <a href="{{ $account }}" aria-label="Akun">@include(Layout::view('partials.icon'), ['name' => 'user'])</a>
+                <a class="sela-actions__dock-link" href="{{ $account }}" aria-label="Akun">@include(Layout::view('partials.icon'), ['name' => 'user'])</a>
                 @if (commerce_feature('cart'))
-                    <a href="{{ commerce_url('commerce.cart') }}" aria-label="Keranjang">@include(Layout::view('partials.icon'), ['name' => 'bag'])</a>
+                    <a class="sela-actions__dock-link" href="{{ commerce_url('commerce.cart') }}" aria-label="Keranjang">@include(Layout::view('partials.icon'), ['name' => 'bag'])</a>
                 @endif
             </nav>
         </div>
     </header>
+    @if ($hasDock)
+        @include('sela::shopping-navigation')
+    @endif
     <main class="commerce-main commerce sela-main" id="content" tabindex="-1">
         @yield('content')
     </main>

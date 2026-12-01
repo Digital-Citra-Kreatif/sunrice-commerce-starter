@@ -43,12 +43,13 @@ repo_state="$(php -r '
 ' "$starter_root/composer.json" "$repository")"
 
 if "$dry_run"; then
-    printf 'Compatible Commerce revision is installed and locked. Would %s the HTTPS repository, require Sela %s and run php artisan sela:import.\n' "$repo_state" "$version"
+    printf 'Compatible Commerce revision is installed and locked. Would %s the HTTPS repository, require Sela %s without Composer scripts, run Laravel package discovery and stage the starter files.\n' "$repo_state" "$version"
     exit 0
 fi
 
 if [[ "$repo_state" == add ]]; then
     composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}'
 fi
-composer require "digital-citra-kreatif/sunrice-commerce-starter:$version" --no-interaction
+composer require "digital-citra-kreatif/sunrice-commerce-starter:$version" --no-interaction --no-scripts
+php artisan package:discover
 php artisan sela:import

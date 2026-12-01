@@ -29,7 +29,10 @@ $fingerprint = static function (array $files) use ($root): array {
         return is_file($path) ? hash_file('sha256', $path) : null;
     }, $files);
 };
-$hostFiles = ['.env', 'database/database.sqlite', 'composer.json', 'composer.lock', 'routes/web.php', 'config/commerce.php', 'config/sunrice-account.php', 'resources/views/host-account.blade.php'];
+$hostFiles = [
+    '.env', 'database/database.sqlite', 'composer.json', 'composer.lock', 'routes/web.php',
+    'config/commerce.php', 'config/sunrice-account.php', 'resources/views/host-account.blade.php', 'public/vendor/commerce/theme/commerce.css',
+];
 $stagedFiles = ['config/sela.php', 'public/vendor/sela/storefront.css', 'public/vendor/sela/product.js'];
 $before = $fingerprint($hostFiles);
 $stagedBefore = $fingerprint($stagedFiles);

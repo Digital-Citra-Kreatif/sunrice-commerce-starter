@@ -40,6 +40,108 @@ async function verificationLink(email) {
 
 for (const width of [1440, 360, 390]) {
     test(`${width}px storefront, wishlist, cart, verified account, voucher and COD order`, { timeout: 90000 }, () => shoppingFlow(width));
+
+    test(`${width}px cart success toast opens the cart from its whole box`, async () => {
+        const browser = await chromium.launch();
+        const mobile = width < 820;
+        try {
+            const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile });
+            await visit(page, '/products/polo-lajur');
+            const buy = page.locator(mobile ? '.commerce-buy-bar' : '.commerce-buy').getByRole('button', { name: 'Tambah ke keranjang' });
+            await (width === 360 ? buy.tap() : buy.click());
+            const toast = page.locator('.commerce-toast--cart-success');
+            const message = toast.getByRole('status');
+            const cart = toast.getByRole('link', { name: 'Lihat keranjang' });
+            await message.waitFor();
+            assert.equal(await toast.locator('a, button, [tabindex]').count(), 1);
+            const point = await message.evaluate((node) => {
+                const messageBox = node.getBoundingClientRect();
+                const box = node.parentElement.getBoundingClientRect();
+                const x = messageBox.x + messageBox.width / 2;
+                const y = messageBox.y + messageBox.height / 2;
+                const hitsCart = (hitX, hitY) => Boolean(document.elementFromPoint(hitX, hitY)?.closest('.commerce-toast__cart'));
+                return {
+                    x, y,
+                    hits: [
+                        hitsCart(x, y),
+                        hitsCart(box.left + 6, y),
+                        hitsCart(box.right - 6, y),
+                        hitsCart(x, box.top - 4),
+                    ],
+                };
+            });
+            assert.deepEqual(point.hits, [true, true, true, false]);
+            if (width === 390) {
+                await page.keyboard.press('Tab');
+                assert.deepEqual(await cart.evaluate((link) => {
+                    const ring = getComputedStyle(link, '::after');
+                    return [link === document.activeElement, ring.outlineStyle, ring.outlineOffset];
+                }), [true, 'solid', '-4px']);
+                await page.keyboard.press('Enter');
+            } else if (mobile) {
+                await page.touchscreen.tap(point.x, point.y);
+            } else {
+                await page.mouse.click(point.x, point.y);
+            }
+            await page.waitForURL('**/cart');
+            await page.locator('main').getByText('Polo Lajur', { exact: true }).first().waitFor();
+        } finally {
+            await browser.close();
+        }
+    });
+
+    test(`${width}px email-code screen keeps the native sign-in flow`, {
+        skip: !process.env.SELA_TEST_EMAIL_CODE,
+    }, async () => {
+        const browser = await chromium.launch();
+        const mobile = width < 820;
+        const signInOnly = process.env.SELA_TEST_EMAIL_CODE === 'closed';
+        const email = `sela-code-${width}-${Date.now()}@example.test`;
+        try {
+            const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile });
+            await visit(page, '/account/login');
+            assert.equal(await page.getByRole('link', { name: 'Buat akun', exact: true }).count(), signInOnly ? 0 : 1);
+            await page.getByLabel('Email', { exact: true }).fill(email);
+            await page.locator('button[formaction$="/login/code"]').click();
+            await page.waitForURL('**/account/login/code');
+            const card = page.locator('.sela-code');
+            await card.getByRole('heading', { name: 'Masukkan kode', exact: true }).waitFor();
+            const status = card.getByRole('status');
+            assert.equal(await status.count(), 1);
+            assert.equal((await status.textContent()).trim(), signInOnly ? `Jika email terdaftar, kode dikirim ke ${email}.` : `Cek kode di ${email}.`);
+            const codeInput = card.getByRole('textbox', { name: 'Kode masuk' });
+            assert.equal(await codeInput.getAttribute('autocomplete'), 'one-time-code');
+            assert.equal(await codeInput.getAttribute('inputmode'), 'numeric');
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+            const resend = card.getByRole('button', { name: 'Kirim ulang kode' });
+            const back = card.getByRole('link', { name: 'Kembali ke Masuk' });
+            for (const target of [resend, back, card.getByRole('button', { name: 'Masuk' })]) {
+                assert((await target.boundingBox()).height >= 44);
+            }
+            if (process.env.SELA_CAPTURE_EMAIL_CODE) await capture(page, `code-${width}`);
+            await codeInput.fill('00000000000000000000');
+            await codeInput.press('Enter');
+            await card.getByRole('alert').filter({ hasText: 'Kode salah atau kedaluwarsa.' }).waitFor();
+            assert.equal(await codeInput.getAttribute('aria-describedby'), 'sela-code-note account-error-code');
+            await resend.click();
+            await card.locator('[id="account-error-email"]').waitFor();
+            await back.click();
+            await page.waitForURL('**/account/login');
+            if (process.env.SELA_TEST_EMAIL_CODE === 'consume') {
+                const log = await readFile(path.join(app, 'storage', 'logs', 'laravel.log'), 'utf8');
+                const recipient = log.lastIndexOf(`To: ${email}`);
+                assert(recipient >= 0, 'The synthetic code should be in the log mailer');
+                const subject = log.slice(recipient).match(/^Subject: .*?: (\d{6})\r?$/m);
+                assert(subject, 'The synthetic message should contain a login code');
+                await visit(page, '/account/login/code');
+                await codeInput.fill(subject[1]);
+                await codeInput.press('Enter');
+                await page.waitForURL((url) => url.pathname === '/account');
+            }
+        } finally {
+            await browser.close();
+        }
+    });
 }
 
 async function shoppingFlow(width) {

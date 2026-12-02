@@ -177,6 +177,13 @@
 .sela-editorial h2 { font-size: clamp(24px, 3vw, 37px); margin: 1em 0 .25em; }
 .sela-editorial p { margin: 0 0 1em; }
 .sela-auth-note { margin: 16px auto 0; max-width: 380px; text-align: center; color: var(--commerce-muted); font-size: .875rem; }
+.sela-site .sela-main .sela-code h1 { margin: 0 0 .5rem; font-size: clamp(25px, 4vw, 32px); }
+.sela-code__note { margin: 0 0 1.25rem; color: var(--commerce-muted); overflow-wrap: anywhere; }
+.sela-code .account-form { gap: .75rem; margin: 0; }
+.sela-code .account-field input:focus { outline-offset: 0; }
+.sela-code :is(.account-check, .account-button) { min-height: 44px; }
+.sela-code__actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; margin-top: .5rem; }
+.sela-code__actions :is(a, .account-link) { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 .sela-checkout-note { margin: 0 0 16px; color: var(--commerce-muted); font-size: .875rem; }
 .sela-footer { background: var(--sela-mist); }
 .sela-footer__inner {
@@ -190,6 +197,17 @@
 .sela-footer nav { display: grid; justify-items: start; align-content: start; gap: 10px; }
 .sela-footer nav a { text-decoration: none; }
 .sela-footer__note { border-top: 1px solid var(--sela-stone); padding: 15px; margin: 0; text-align: center; font-size: 13px; }
+.sela-site .commerce-toast--cart-success > .commerce-toast__cart::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.sela-site .commerce-toast--cart-success > .commerce-toast__cart:focus-visible { outline: none; }
+.sela-site .commerce-toast--cart-success > .commerce-toast__cart:focus-visible::after {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+}
 .sela-dock, .sela-pdp-nav, .sela-gallery-index, .sela-pdp-cart { display: none; }
 
 @media (max-width: 820px) {

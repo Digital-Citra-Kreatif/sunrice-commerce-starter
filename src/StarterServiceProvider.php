@@ -36,6 +36,19 @@ final class StarterServiceProvider extends ServiceProvider
                 }
             }
             Commerce::registerStorefrontSlot('product.after_summary', 'sela::size-guide-link');
+            if (config('sunrice-account.layout') === 'sela::layout') {
+                $this->app->booted(function (): void {
+                    $finder = $this->app['view']->getFinder();
+                    $hints = $finder->getHints()['account'];
+                    // Laravel adds the app's vendor/account paths before the Account package.
+                    array_splice($hints, -1, 0, [__DIR__.'/../resources/account-views']);
+                    $finder->replaceNamespace('account', $hints);
+
+                    $translator = $this->app['translator'];
+                    $translator->get('account::auth.code.title', [], 'id');
+                    $translator->addLines(require __DIR__.'/../resources/lang/id/account-code.php', 'id', 'account');
+                });
+            }
             if (config('sela.demo')) {
                 Commerce::registerStorefrontSlot('checkout.before', 'sela::checkout-demo-note');
                 $this->app->booted(function (): void {

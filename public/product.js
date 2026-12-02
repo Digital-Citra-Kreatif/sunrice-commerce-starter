@@ -54,7 +54,8 @@
         }, true);
     }
 
-    const sizeGuide = page.querySelector('#size-guide');
+    // Commerce handles popup links. Keep the mobile shortcut for inline guides.
+    const sizeGuide = page.querySelector('details#size-guide');
     const sizeLink = page.querySelector('.sela-size-guide a[href="#size-guide"]');
     if (sizeGuide && sizeLink) {
         sizeLink.addEventListener('click', (event) => {

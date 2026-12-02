@@ -30,6 +30,10 @@ php artisan sunrice:assets
 php artisan sunrice:roles
 php artisan account:install --no-interaction
 php artisan commerce:install --no-interaction
+# Opt the disposable demo into the native popup when the installed Commerce supports it.
+if [[ -f config/commerce.php ]]; then
+    sed -i "s/'size_guide_presentation' => 'accordion'/'size_guide_presentation' => 'popup'/" config/commerce.php
+fi
 php artisan storage:link
 php artisan sela:import --demo
 printf '\nTo serve the demo, run in %s: php artisan serve --host=127.0.0.1 --port=8765\n' "$PWD"

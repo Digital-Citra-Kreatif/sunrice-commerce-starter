@@ -1,6 +1,6 @@
 # Storefront architecture
 
-This guide is for authors of starter sites in the Sunrice Commerce Starter repository. The companion responsibility guide lives at `docs/storefront-architecture.md` in Sunrice Commerce. The companion PR must land for that path to be available on Commerce `main`. [Sunrice Commerce repository](https://github.com/Digital-Citra-Kreatif/sunrice-commerce)
+This guide is for authors of starter sites in the Sunrice Commerce Starter repository. For the responsibilities and extension points of the core package, see the [Sunrice Commerce storefront architecture guide](https://github.com/Digital-Citra-Kreatif/sunrice-commerce/blob/main/docs/storefront-architecture.md).
 
 ## Ownership
 
@@ -19,7 +19,7 @@ Commerce’s catalog listing, category and product pages use CMS storefront rout
 | --- | --- | --- |
 | Package and import | The root `composer.json` describes one Laravel package. Sela’s provider and importer live in `src/`. Sela registers the slug `sela` when the installed Commerce exposes the registry. | The repository houses multiple independently importable starters. Each starter owns its slug, package registration and importer, with its own install and activation instructions. |
 | Theme and samples | Sela uses `config/sela.php`, `resources/views/`, `public/`, `resources/sample.php` and a Sela sample installer in `src/`. The demo bootstrap uses `bin/` and `demo/stubs/`. | Group each starter’s config, views, styles, scripts, samples, assets and import code together. Namespace view names, config, publish tags and asset destinations by starter to avoid collisions. |
-| Reference and sharing | Sela is the existing starter package. KAIN is Commerce’s core demo and reference, seeded by `commerce:install --demo` in Commerce. | An eventual KAIN export could become its own starter. Extract visual patterns into shared starter code once multiple starters actually reuse them. |
+| Reference and sharing | Sela is the existing starter package. KAIN is Commerce’s core demo and reference. Run `php artisan commerce:install --starter --demo` to install it. | An eventual KAIN export could become its own starter. Extract visual patterns into shared starter code once multiple starters actually reuse them. |
 
 KAIN has no registration in this repository today. The multi-starter layout is an agreed direction. The current Sela source still uses the root package layout. [Commerce installation and core demo](https://github.com/Digital-Citra-Kreatif/sunrice-commerce/blob/main/docs/installation.md)
 

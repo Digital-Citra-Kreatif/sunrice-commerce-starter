@@ -158,6 +158,22 @@
 .sela-categories a { display: inline-flex; padding: 10px 18px; align-items: center; border: 1px solid var(--sela-stone); text-decoration: none; }
 .sela-categories a:hover { background: var(--sela-mist); }
 .sela-size-guide { margin: 0 0 14px; font-size: 14px; }
+.sela-product-page #size-guide { scroll-margin-block-start: calc(76px + var(--sela-safe-top)); }
+.sela-product-page #size-guide-dialog {
+    --sela-guide-top: max(12px, var(--sela-safe-top));
+    --sela-guide-bottom: max(12px, var(--sela-safe-bottom));
+    --sela-guide-sides: max(12px, var(--sela-safe-left), var(--sela-safe-right));
+    inset-block: var(--sela-guide-top) var(--sela-guide-bottom);
+    inline-size: min(720px, calc(100% - 2 * var(--sela-guide-sides)));
+    max-block-size: calc(100dvh - var(--sela-guide-top) - var(--sela-guide-bottom));
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgb(36 59 51 / .23);
+}
+.sela-product-page #size-guide-dialog::backdrop { background: rgb(36 59 51 / .52); }
+.sela-product-page #size-guide-dialog .commerce-dialog__header { padding-inline: clamp(14px, 4vw, 24px); }
+.sela-product-page #size-guide-dialog h2 { font-family: var(--sela-heading); }
+.sela-product-page #size-guide-dialog [data-commerce-dialog-close] { min-height: 44px; border-radius: 10px; }
+.sela-product-page #size-guide-dialog .commerce-dialog__body { padding: clamp(14px, 4vw, 24px); }
 .sela-site .commerce-card__media { aspect-ratio: 1; }
 .sela-site .commerce-card__title { font-size: clamp(15px, 1.7vw, 21px); font-weight: 500; }
 .sela-material { display: grid; grid-template-columns: 1fr 1fr; background: var(--sela-pine); color: var(--sela-linen); }
@@ -308,6 +324,9 @@
     .sela-product-page .commerce-product__excerpt { margin-bottom: 8px; }
     .sela-product-page .sela-size-guide { margin-bottom: 4px; }
     .sela-product-page .sela-size-guide a { display: inline-flex; align-items: center; min-height: 44px; }
+    .sela-product-page:has(.commerce-buy-bar.is-visible) #size-guide-dialog {
+        --sela-guide-bottom: calc(var(--sela-pdp-clearance) + 8px);
+    }
     .sela-product-page .commerce-product__summary .commerce-buy { gap: 10px; }
     .sela-site .sela-product-page:has(.commerce-buy-bar) { padding-bottom: var(--sela-pdp-clearance); }
     html.sela-site:has(.sela-product-page .commerce-buy-bar) { scroll-padding-bottom: calc(var(--sela-pdp-clearance) + 8px); }

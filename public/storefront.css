@@ -270,6 +270,7 @@
         line-height: 1.2;
     }
     .sela-has-dock .commerce-toast { bottom: calc(var(--sela-dock-space) + 12px); }
+    .sela-has-dock .commerce-toast--cart-success.commerce-toast--with-action { top: auto; }
 
     .sela-product-page .sela-header,
     .sela-product-page .sela-main > .commerce-breadcrumbs { display: none; }
@@ -363,6 +364,7 @@
         pointer-events: none;
     }
     .sela-product-page .commerce-toast { bottom: calc(var(--sela-pdp-clearance) + 8px); }
+    .sela-product-page .commerce-toast--cart-success.commerce-toast--with-action { top: auto; }
 }
 @media (max-width: 600px) {
     .sela-hero { grid-template-columns: minmax(0, 1fr); }

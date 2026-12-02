@@ -54,6 +54,12 @@ for (const width of [1440, 360, 390]) {
             const cart = toast.getByRole('link', { name: 'Lihat keranjang' });
             await message.waitFor();
             assert.equal(await toast.locator('a, button, [tabindex]').count(), 1);
+            const bounds = await toast.boundingBox();
+            assert(bounds.height < 120, 'The toast should fit its content');
+            if (mobile) {
+                const bar = await page.locator('.commerce-buy-bar').boundingBox();
+                assert(bounds.y + bounds.height <= bar.y, 'The toast must leave the buy bar clear');
+            }
             const point = await message.evaluate((node) => {
                 const messageBox = node.getBoundingClientRect();
                 const box = node.parentElement.getBoundingClientRect();

@@ -41,60 +41,9 @@ async function verificationLink(email) {
 for (const width of [1440, 360, 390]) {
     test(`${width}px storefront, wishlist, cart, verified account, voucher and COD order`, { timeout: 90000 }, () => shoppingFlow(width));
 
-    test(`${width}px cart success toast opens the cart from its whole box`, async () => {
-        const browser = await chromium.launch();
-        const mobile = width < 820;
-        try {
-            const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile });
-            await visit(page, '/products/polo-lajur');
-            const buy = page.locator(mobile ? '.commerce-buy-bar' : '.commerce-buy').getByRole('button', { name: 'Tambah ke keranjang' });
-            await (width === 360 ? buy.tap() : buy.click());
-            const toast = page.locator('.commerce-toast--cart-success');
-            const message = toast.getByRole('status');
-            const cart = toast.getByRole('link', { name: 'Lihat keranjang' });
-            await message.waitFor();
-            assert.equal(await toast.locator('a, button, [tabindex]').count(), 1);
-            const bounds = await toast.boundingBox();
-            assert(bounds.height < 120, 'The toast should fit its content');
-            if (mobile) {
-                const bar = await page.locator('.commerce-buy-bar').boundingBox();
-                assert(bounds.y + bounds.height <= bar.y, 'The toast must leave the buy bar clear');
-            }
-            const point = await message.evaluate((node) => {
-                const messageBox = node.getBoundingClientRect();
-                const box = node.parentElement.getBoundingClientRect();
-                const x = messageBox.x + messageBox.width / 2;
-                const y = messageBox.y + messageBox.height / 2;
-                const hitsCart = (hitX, hitY) => Boolean(document.elementFromPoint(hitX, hitY)?.closest('.commerce-toast__cart'));
-                return {
-                    x, y,
-                    hits: [
-                        hitsCart(x, y),
-                        hitsCart(box.left + 6, y),
-                        hitsCart(box.right - 6, y),
-                        hitsCart(x, box.top - 4),
-                    ],
-                };
-            });
-            assert.deepEqual(point.hits, [true, true, true, false]);
-            if (width === 390) {
-                await page.keyboard.press('Tab');
-                assert.deepEqual(await cart.evaluate((link) => {
-                    const ring = getComputedStyle(link, '::after');
-                    return [link === document.activeElement, ring.outlineStyle, ring.outlineOffset];
-                }), [true, 'solid', '-4px']);
-                await page.keyboard.press('Enter');
-            } else if (mobile) {
-                await page.touchscreen.tap(point.x, point.y);
-            } else {
-                await page.mouse.click(point.x, point.y);
-            }
-            await page.waitForURL('**/cart');
-            await page.locator('main').getByText('Polo Lajur', { exact: true }).first().waitFor();
-        } finally {
-            await browser.close();
-        }
-    });
+    for (const destination of ['cart', 'wishlist']) {
+        test(`${width}px ${destination} success toast opens its link from the whole box`, () => toastFlow(width, destination));
+    }
 
     test(`${width}px email-code screen keeps the native sign-in flow`, {
         skip: !process.env.SELA_TEST_EMAIL_CODE,
@@ -149,6 +98,83 @@ for (const width of [1440, 360, 390]) {
             await browser.close();
         }
     });
+}
+
+async function toastFlow(width, destination) {
+    const browser = await chromium.launch();
+    const mobile = width < 820;
+    const wishlist = destination === 'wishlist';
+    try {
+        const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile });
+        await visit(page, '/products/polo-lajur');
+        const buyBar = page.locator('.commerce-buy-bar');
+        const trigger = wishlist
+            ? page.getByRole('button', { name: 'Simpan ke wishlist' }).first()
+            : page.locator(mobile ? '.commerce-buy-bar' : '.commerce-buy').getByRole('button', { name: 'Tambah ke keranjang' });
+        await (width === 360 ? trigger.tap() : trigger.click());
+        const toast = page.locator(wishlist
+            ? '[data-commerce-collection="wishlist"] + .commerce-toast--collection-success'
+            : '.commerce-toast--cart-success');
+        const message = toast.getByRole('status');
+        const link = toast.getByRole('link', { name: wishlist ? 'Lihat wishlist' : 'Lihat keranjang' });
+        await message.waitFor();
+        if (wishlist) assert.equal(await message.textContent(), 'Disimpan ke wishlist.');
+        assert.equal(await toast.locator('a, button, [tabindex]').count(), 1);
+        assert.equal(new URL(await link.getAttribute('href')).pathname, `/${destination}`);
+        const bounds = await toast.boundingBox();
+        assert(bounds.height < 120, 'The toast should fit its content');
+        if (mobile) {
+            const bar = await buyBar.boundingBox();
+            assert(bounds.y + bounds.height <= bar.y, 'The toast must leave the buy bar clear');
+        }
+        const point = await message.evaluate((node) => {
+            const messageBox = node.getBoundingClientRect();
+            const box = node.parentElement.getBoundingClientRect();
+            const x = messageBox.x + messageBox.width / 2;
+            const y = messageBox.y + messageBox.height / 2;
+            const link = node.parentElement.querySelector('a');
+            const hitsLink = (hitX, hitY) => Boolean(document.elementFromPoint(hitX, hitY)?.closest('a') === link);
+            return {
+                x, y,
+                hits: [
+                    hitsLink(x, y),
+                    hitsLink(box.left + 6, y),
+                    hitsLink(box.right - 6, y),
+                    hitsLink(x, box.top - 4),
+                ],
+            };
+        });
+        assert.deepEqual(point.hits, [true, true, true, false]);
+        if (width === 390) {
+            await page.keyboard.press('Tab');
+            assert.deepEqual(await link.evaluate((anchor) => {
+                const ring = getComputedStyle(anchor, '::after');
+                return [anchor === document.activeElement, ring.outlineStyle, ring.outlineOffset];
+            }), [true, 'solid', '-4px']);
+            await page.keyboard.press('Enter');
+        } else if (mobile) {
+            await page.touchscreen.tap(point.x, point.y);
+        } else {
+            await page.mouse.click(point.x, point.y);
+        }
+        await page.waitForURL(`**/${destination}`);
+        await page.locator('main').getByText('Polo Lajur', { exact: true }).first().waitFor();
+
+        if (wishlist && !mobile) {
+            await visit(page, '/products/polo-lajur');
+            await page.locator('[data-commerce-collection="wishlist"] button[aria-pressed="true"]').first().click();
+            await message.filter({ hasText: 'Dihapus dari wishlist.' }).waitFor();
+            assert.equal(await link.evaluate((anchor) => getComputedStyle(anchor, '::after').content), 'none');
+
+            const compare = page.locator('[data-commerce-collection="compare"]').first();
+            await compare.getByRole('button').click();
+            const compareLink = page.locator('[data-commerce-collection="compare"] + .commerce-toast--collection-success').getByRole('link');
+            await compareLink.waitFor();
+            assert.equal(await compareLink.evaluate((anchor) => getComputedStyle(anchor, '::after').content), 'none');
+        }
+    } finally {
+        await browser.close();
+    }
 }
 
 async function shoppingFlow(width) {

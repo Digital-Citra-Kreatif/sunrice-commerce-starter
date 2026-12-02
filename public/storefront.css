@@ -197,16 +197,22 @@
 .sela-footer nav { display: grid; justify-items: start; align-content: start; gap: 10px; }
 .sela-footer nav a { text-decoration: none; }
 .sela-footer__note { border-top: 1px solid var(--sela-stone); padding: 15px; margin: 0; text-align: center; font-size: 13px; }
-.sela-site .commerce-toast--cart-success > .commerce-toast__cart::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-}
-.sela-site .commerce-toast--cart-success > .commerce-toast__cart:focus-visible { outline: none; }
-.sela-site .commerce-toast--cart-success > .commerce-toast__cart:focus-visible::after {
-    outline: 2px solid #fff;
-    outline-offset: -4px;
+/* Commerce inserts the collection toast after its form and updates the button before it shows the toast. */
+.sela-site :is(
+    .commerce-toast--cart-success > .commerce-toast__cart,
+    [data-commerce-collection="wishlist"]:has(button[aria-pressed="true"]) + .commerce-toast--collection-success > a.commerce-toast__action
+) {
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+    &:focus-visible { outline: none; }
+    &:focus-visible::after {
+        outline: 2px solid #fff;
+        outline-offset: -4px;
+    }
 }
 .sela-dock, .sela-pdp-nav, .sela-gallery-index, .sela-pdp-cart { display: none; }
 
@@ -270,7 +276,6 @@
         line-height: 1.2;
     }
     .sela-has-dock .commerce-toast { bottom: calc(var(--sela-dock-space) + 12px); }
-    .sela-has-dock .commerce-toast--cart-success.commerce-toast--with-action { top: auto; }
 
     .sela-product-page .sela-header,
     .sela-product-page .sela-main > .commerce-breadcrumbs { display: none; }
@@ -364,7 +369,10 @@
         pointer-events: none;
     }
     .sela-product-page .commerce-toast { bottom: calc(var(--sela-pdp-clearance) + 8px); }
-    .sela-product-page .commerce-toast--cart-success.commerce-toast--with-action { top: auto; }
+    :is(.sela-has-dock, .sela-product-page) :is(
+        .commerce-toast--cart-success.commerce-toast--with-action,
+        [data-commerce-collection="wishlist"]:has(button[aria-pressed="true"]) + .commerce-toast--collection-success:has(> a.commerce-toast__action)
+    ) { top: auto; }
 }
 @media (max-width: 600px) {
     .sela-hero { grid-template-columns: minmax(0, 1fr); }

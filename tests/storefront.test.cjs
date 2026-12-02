@@ -488,7 +488,7 @@ async function mobileNavigation(width) {
         await page.keyboard.press('Escape');
         assert(await filters.evaluate((button) => document.activeElement === button));
         await dock.getByRole('link', { name: 'Akun' }).tap();
-        await page.waitForURL(`**${storeLogin}`);
+        await page.waitForURL((url) => url.pathname === storeLogin);
     } finally {
         await browser.close();
     }

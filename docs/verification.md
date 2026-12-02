@@ -24,3 +24,8 @@ Representative Chromium screenshots are linked below. The test uses the log mail
 - [Sign-in at 390px](media/mobile-navigation/mobile-390-login.webp)
 - [Signup at 390px](media/mobile-navigation/mobile-390-signup.webp)
 - [Desktop home](media/mobile-navigation/desktop-home.webp)
+## Store portal and toast follow-up
+
+- The Nginx preview at `http://sunrice-commerce.test:8780` served the updated Sela stylesheet. Chromium confirmed the entire cart and wishlist save toast targets at 360, 390 and 1440 pixels. Wishlist removal and compare retained their separate actions. A rejected wishlist save still produced a plain alert.
+- The preview was upgraded from Account 0.2.1 and Commerce `c9ae927` to Account 0.2.2 and Commerce `af0a97a`. Neither update changed migration files. The preview retained its existing application key, data, sessions and Account settings. In clean browser contexts, `/account/login` led to the portal and showed one signup link and an existing-account code option at all three widths.
+- In a disposable app, the registration form, verification, password sign-in and checkout passed at all three widths. Using the log mailer, a synthetic passwordless customer could sign in by email code and return to checkout. Unknown addresses received no code, and a failed attempt created no account.

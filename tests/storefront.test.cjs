@@ -142,7 +142,8 @@ for (const width of [1440, 360, 390]) {
                 await visit(page, '/account/login/code');
                 await codeInput.fill(subject[1]);
                 await codeInput.press('Enter');
-                await page.waitForURL((url) => url.pathname === '/account');
+                await page.waitForURL('**/account/orders');
+                await page.getByRole('heading', { name: 'Pesanan', exact: true }).waitFor();
             }
         } finally {
             await browser.close();

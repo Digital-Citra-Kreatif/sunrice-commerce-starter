@@ -13,6 +13,16 @@ final class StarterServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/sela.php', 'sela');
+        if (config('sela.enabled') && config('sela.store_portal')
+            && in_array(config('sunrice-account.layout', 'cms.layout'), ['cms.layout', 'sela::layout'], true)
+            && ! $this->app['config']->has('sunrice-account.portals.store')
+            && ! is_array(config('commerce.store-portal'))) {
+            config(['sunrice-account.portals.store' => [
+                'registrationForm' => true,
+                'registrationByCode' => false,
+                'registrationByGoogle' => false,
+            ]]);
+        }
     }
 
     public function boot(): void
@@ -37,6 +47,9 @@ final class StarterServiceProvider extends ServiceProvider
             }
             Commerce::registerStorefrontSlot('product.after_summary', 'sela::size-guide-link');
             if (config('sunrice-account.layout') === 'sela::layout') {
+                if (config('sela.store_portal') && is_array(config('sunrice-account.portals.store'))) {
+                    $this->app['router']->pushMiddlewareToGroup('web', RedirectLegacyStoreAuth::class);
+                }
                 $this->app->booted(function (): void {
                     $finder = $this->app['view']->getFinder();
                     $hints = $finder->getHints()['account'];

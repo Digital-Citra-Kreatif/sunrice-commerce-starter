@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { readFile, mkdir } = require('node:fs/promises');
 const { setTimeout: delay } = require('node:timers/promises');
 const path = require('node:path');
@@ -8,6 +9,7 @@ const { chromium } = require('playwright');
 const origin = process.env.SELA_URL ?? 'http://127.0.0.1:8765';
 const app = process.env.SELA_APP ?? path.join(__dirname, '..', '.demo');
 const results = process.env.SELA_SCREENSHOTS ?? path.join(__dirname, '..', 'test-results');
+const storeLogin = '/account/portal/store/login';
 
 async function visit(page, route) {
     const response = await page.goto(`${origin}${route}`, { waitUntil: 'domcontentloaded' });
@@ -50,20 +52,31 @@ for (const width of [1440, 360, 390]) {
     }, async () => {
         const browser = await chromium.launch();
         const mobile = width < 820;
-        const signInOnly = process.env.SELA_TEST_EMAIL_CODE === 'closed';
         const email = `sela-code-${width}-${Date.now()}@example.test`;
+        const unknown = `unknown-${email}`;
+        const setup = (action, address) => execFileSync('php', [path.join(__dirname, 'account-fixture.php'), app, action, address]);
         try {
+            setup('passwordless', email);
             const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile });
+            const login = page.getByRole('heading', { name: 'Masuk', exact: true });
+            const requestCode = async (address) => {
+                await page.getByLabel('Email', { exact: true }).fill(address);
+                await page.getByRole('button', { name: 'Masuk dengan kode email' }).click();
+                await page.waitForURL(`**${storeLogin}/code`);
+            };
             await visit(page, '/account/login');
-            assert.equal(await page.getByRole('link', { name: 'Buat akun', exact: true }).count(), signInOnly ? 0 : 1);
-            await page.getByLabel('Email', { exact: true }).fill(email);
-            await page.locator('button[formaction$="/login/code"]').click();
-            await page.waitForURL('**/account/login/code');
+            assert.equal(new URL(page.url()).pathname, storeLogin);
+            await login.waitFor();
+            assert.equal(await page.getByRole('link', { name: 'Buat akun', exact: true }).count(), 1);
+            assert.equal(await page.locator('main button.account-button--primary').textContent(), 'Masuk');
+            assert.equal(await page.locator('main .account-auth__hint').count(), 0);
+
+            await requestCode(unknown);
             const card = page.locator('.sela-code');
             await card.getByRole('heading', { name: 'Masukkan kode', exact: true }).waitFor();
             const status = card.getByRole('status');
             assert.equal(await status.count(), 1);
-            assert.equal((await status.textContent()).trim(), signInOnly ? `Jika email terdaftar, kode dikirim ke ${email}.` : `Cek kode di ${email}.`);
+            assert.equal((await status.textContent()).trim(), `Jika email terdaftar, kode dikirim ke ${unknown}.`);
             const codeInput = card.getByRole('textbox', { name: 'Kode masuk' });
             assert.equal(await codeInput.getAttribute('autocomplete'), 'one-time-code');
             assert.equal(await codeInput.getAttribute('inputmode'), 'numeric');
@@ -73,27 +86,35 @@ for (const width of [1440, 360, 390]) {
             for (const target of [resend, back, card.getByRole('button', { name: 'Masuk' })]) {
                 assert((await target.boundingBox()).height >= 44);
             }
-            if (process.env.SELA_CAPTURE_EMAIL_CODE) await capture(page, `code-${width}`);
             await codeInput.fill('00000000000000000000');
             await codeInput.press('Enter');
             await card.getByRole('alert').filter({ hasText: 'Kode salah atau kedaluwarsa.' }).waitFor();
             assert.equal(await codeInput.getAttribute('aria-describedby'), 'sela-code-note account-error-code');
             await resend.click();
-            await card.locator('[id="account-error-email"]').waitFor();
+            await card.locator('#account-error-email').waitFor();
+            setup('assert-unknown', unknown);
             await back.click();
-            await page.waitForURL('**/account/login');
-            if (process.env.SELA_TEST_EMAIL_CODE === 'consume') {
-                const log = await readFile(path.join(app, 'storage', 'logs', 'laravel.log'), 'utf8');
-                const recipient = log.lastIndexOf(`To: ${email}`);
-                assert(recipient >= 0, 'The synthetic code should be in the log mailer');
-                const subject = log.slice(recipient).match(/^Subject: .*?: (\d{6})\r?$/m);
-                assert(subject, 'The synthetic message should contain a login code');
-                await visit(page, '/account/login/code');
-                await codeInput.fill(subject[1]);
-                await codeInput.press('Enter');
-                await page.waitForURL('**/account/orders');
-                await page.getByRole('heading', { name: 'Pesanan', exact: true }).waitFor();
-            }
+            await page.waitForURL(`**${storeLogin}`);
+
+            await visit(page, '/products/polo-lajur');
+            const buy = page.locator(mobile ? '.commerce-buy-bar' : '.commerce-buy').getByRole('button', { name: 'Tambah ke keranjang' });
+            await buy.click();
+            await page.locator('.commerce-toast--cart-success').waitFor();
+            await visit(page, '/cart');
+            await page.locator('main a[href$="/checkout"]').first().click();
+            await page.waitForURL(`**${storeLogin}`);
+            await requestCode(email);
+            const log = await readFile(path.join(app, 'storage', 'logs', 'laravel.log'), 'utf8');
+            assert(!log.includes(`To: ${unknown}`), 'An unknown address must not receive a code');
+            const recipient = log.lastIndexOf(`To: ${email}`);
+            assert(recipient >= 0, 'The existing account should receive a code');
+            const subject = log.slice(recipient).match(/^Subject: .*?: (\d{6})\r?$/m);
+            assert(subject, 'The synthetic message should contain the login code');
+            if (process.env.SELA_CAPTURE_EMAIL_CODE) await capture(page, `code-${width}`);
+            await codeInput.fill(subject[1]);
+            await codeInput.press('Enter');
+            await page.waitForURL('**/checkout');
+            await page.locator('main').getByText(/Polo Lajur/).first().waitFor();
         } finally {
             await browser.close();
         }
@@ -257,12 +278,13 @@ async function shoppingFlow(width) {
         await page.locator('main').getByText('Sweater Teduh', { exact: true }).first().waitFor();
         await capture(page, `${screen}-cart`);
         await page.locator('main a[href$="/checkout"]').first().click();
-        await page.waitForURL('**/account/login');
-        assert.equal(new URL(page.url()).pathname, '/account/login');
+        await page.waitForURL(`**${storeLogin}`);
+        assert.equal(new URL(page.url()).pathname, storeLogin);
         assert.equal(await dock.count(), 0);
         await page.getByRole('heading', { name: 'Masuk', exact: true }).waitFor();
         assert.equal(await page.getByRole('link', { name: 'Buat akun' }).count(), 1);
-        assert.equal(await page.locator('main [formaction$="/login/code"], main a[href*="/login/google"]').count(), 0);
+        assert.equal(await page.locator('main button.account-button--primary').textContent(), 'Masuk');
+        assert.equal(await page.locator('main .account-auth__hint').count(), 0);
         await capture(page, `${screen}-login`);
         await page.getByRole('link', { name: 'Lupa kata sandi?' }).click();
         await page.getByRole('heading', { name: 'Lupa kata sandi?' }).waitFor();
@@ -309,7 +331,7 @@ async function shoppingFlow(width) {
         await page.getByRole('button', { name: 'Keluar', exact: true }).click();
         const gated = await page.goto(`${origin}${orderPath}`);
         assert.equal(gated.status(), 200);
-        assert.equal(new URL(page.url()).pathname, '/account/login');
+        assert.equal(new URL(page.url()).pathname, storeLogin);
         await page.locator('input[name="email"]').fill(email);
         await page.locator('input[name="password"]').fill(password);
         await page.getByRole('button', { name: 'Masuk', exact: true }).click();
@@ -466,7 +488,7 @@ async function mobileNavigation(width) {
         await page.keyboard.press('Escape');
         assert(await filters.evaluate((button) => document.activeElement === button));
         await dock.getByRole('link', { name: 'Akun' }).tap();
-        await page.waitForURL('**/account/login');
+        await page.waitForURL(`**${storeLogin}`);
     } finally {
         await browser.close();
     }

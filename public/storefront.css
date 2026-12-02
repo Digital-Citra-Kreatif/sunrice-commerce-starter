@@ -177,6 +177,11 @@
 .sela-editorial h2 { font-size: clamp(24px, 3vw, 37px); margin: 1em 0 .25em; }
 .sela-editorial p { margin: 0 0 1em; }
 .sela-auth-note { margin: 16px auto 0; max-width: 380px; text-align: center; color: var(--commerce-muted); font-size: .875rem; }
+.sela-login .account-form { gap: .75rem; margin-bottom: 0; }
+.sela-login .account-button { min-height: 44px; }
+.sela-login .sela-login__code { min-height: 44px; justify-self: center; text-align: center; }
+.sela-login__help { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.sela-login__help a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 .sela-site .sela-main .sela-code h1 { margin: 0 0 .5rem; font-size: clamp(25px, 4vw, 32px); }
 .sela-code__note { margin: 0 0 1.25rem; color: var(--commerce-muted); overflow-wrap: anywhere; }
 .sela-code .account-form { gap: .75rem; margin: 0; }

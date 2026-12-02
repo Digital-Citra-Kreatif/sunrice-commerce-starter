@@ -74,7 +74,7 @@
             @if (Account::user())
                 <a class="sela-underlink" href="{{ AccountRoutes::url('sunrice.account.overview') }}">Akun saya</a>
             @else
-                <a class="sela-underlink" href="{{ AccountRoutes::url('sunrice.account.login') }}">Masuk</a>
+                <a class="sela-underlink" href="{{ Account::signInUrl(portal: is_array(config('sunrice-account.portals.store')) ? 'store' : null) }}">Masuk</a>
             @endif
         </div>
     </section>

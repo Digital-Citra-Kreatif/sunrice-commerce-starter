@@ -7,7 +7,9 @@
 
     $storeName = config('sela.name');
     $catalog = CatalogLink::url();
-    $account = AccountRoutes::url('sunrice.account.overview');
+    $account = Account::user()
+        ? AccountRoutes::url('sunrice.account.overview')
+        : Account::signInUrl(portal: is_array(config('sunrice-account.portals.store')) ? 'store' : null);
     $editorial = config('sela.demo') ? ['Kisah' => '/kisah', 'Jurnal' => '/jurnal', 'Ruang Sela' => '/toko'] : [];
     $links = ['Koleksi' => $catalog] + array_map(fn (string $path) => url($path), config('sela.editorial_links') + $editorial);
     $page = cms_page();

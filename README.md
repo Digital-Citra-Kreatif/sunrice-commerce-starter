@@ -72,4 +72,10 @@ The browser suite creates an account, verifies via the local mail log, and creat
 
 With `catalog.size_guide_presentation` set to `'popup'` in a compatible test app, set `SELA_REQUIRE_SIZE_GUIDE_POPUP=1` when running the browser suite to require the native size-guide popup and test its scroll, focus and no-script behavior at all three widths.
 
-See [verification results](docs/verification.md), [upstream candidates](docs/upstream-candidates.md), [photography and fonts](docs/assets.md) and [reference notes](docs/reference.md).
+## Documentation
+
+- [Storefront architecture and starter author guide](docs/storefront-architecture.md)
+- [Verification results](docs/verification.md)
+- [Upstream candidates](docs/upstream-candidates.md)
+- [Photography and fonts](docs/assets.md)
+- [Reference notes](docs/reference.md)

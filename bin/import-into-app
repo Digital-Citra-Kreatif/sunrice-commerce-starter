@@ -21,14 +21,17 @@ fi
 
 repo_state="$(php -r '
     $read = static fn (string $file): array => json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    $constraint = $read($argv[1])["require"]["sunrice/commerce"];
-    $expected = explode("#", $constraint, 2)[1];
+    $expected = $read($argv[1])["require"]["sunrice/commerce"];
     require "vendor/autoload.php";
-    $installed = \Composer\InstalledVersions::isInstalled("sunrice/commerce")
-        ? \Composer\InstalledVersions::getReference("sunrice/commerce") : null;
-    $locked = array_column($read("composer.lock")["packages"], null, "name");
-    if ($installed !== $expected || ($locked["sunrice/commerce"]["source"]["reference"] ?? null) !== $expected) {
-        fwrite(STDERR, "This app must already install and lock sunrice/commerce at $expected. No packages were changed.\n");
+    $package = "sunrice/commerce";
+    $installed = \Composer\InstalledVersions::isInstalled($package)
+        ? \Composer\InstalledVersions::getPrettyVersion($package) : null;
+    $locked = array_column($read("composer.lock")["packages"], null, "name")[$package] ?? [];
+    $reference = $locked["source"]["reference"] ?? $locked["dist"]["reference"] ?? null;
+    if (ltrim($installed ?? "", "v") !== $expected
+        || ltrim($locked["version"] ?? "", "v") !== $expected
+        || $reference === null || \Composer\InstalledVersions::getReference($package) !== $reference) {
+        fwrite(STDERR, "This app must already install and lock sunrice/commerce $expected. No packages were changed.\n");
         exit(1);
     }
     $entry = $read("composer.json")["repositories"]["sunrice-starter"] ?? null;
@@ -43,7 +46,7 @@ repo_state="$(php -r '
 ' "$starter_root/composer.json" "$repository")"
 
 if "$dry_run"; then
-    printf 'Compatible Commerce revision is installed and locked. Would %s the HTTPS repository, require Sela %s without Composer scripts, run Laravel package discovery and stage the starter files.\n' "$repo_state" "$version"
+    printf 'Compatible Commerce release is installed and locked. Would %s the HTTPS repository, require Sela %s without Composer scripts, run Laravel package discovery and stage the starter files.\n' "$repo_state" "$version"
     exit 0
 fi
 

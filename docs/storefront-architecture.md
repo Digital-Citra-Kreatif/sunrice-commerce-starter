@@ -35,7 +35,7 @@ php artisan commerce:starter sela --dry-run
 php artisan commerce:starter sela
 ```
 
-With no arguments, `commerce:starter` also lists registered slugs. `sunrice-commerce:starter` is an alias. The command dispatches to the installed starter’s importer, forwards `--dry-run` and `--demo`, and returns the importer’s exit status. Sela’s Composer pin `c9ae927` predates the shared command. On that pin, use `php artisan sela:import` with the same options. [Commerce command and registration](https://github.com/Digital-Citra-Kreatif/sunrice-commerce/blob/main/docs/commands.md#commercestarter)
+With no arguments, `commerce:starter` also lists registered slugs. `sunrice-commerce:starter` is an alias. The command dispatches to the installed starter’s importer, forwards `--dry-run` and `--demo`, and returns the importer’s exit status. Sela requires Commerce 0.5.0 and also exposes `php artisan sela:import` with the same options. [Commerce command and registration](https://github.com/Digital-Citra-Kreatif/sunrice-commerce/blob/main/docs/commands.md#commercestarter)
 
 - Sela checks for the CMS, Account and Commerce plugins on the panel, the required schema and a Commerce collection. The Artisan `--dry-run` checks prerequisites and prints the plan without publishing files or seeding data. With `--demo --dry-run`, it also checks the demo prerequisites.
 - A default Sela import stages missing config and assets. Existing files, settings and data stay in place. Activate the theme explicitly with `SELA_STOREFRONT=true` and refresh the host configuration.

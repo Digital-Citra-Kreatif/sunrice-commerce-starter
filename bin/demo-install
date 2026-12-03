@@ -19,7 +19,7 @@ sed -i -e 's/^APP_NAME=.*/APP_NAME="Sela Rajut"/' \
 printf '\nSUNRICE_LOCALES=id\nSELA_STOREFRONT=true\nSELA_DEMO=true\nSUNRICE_PASSWORD_UNCOMPROMISED=false\n' >> .env
 
 composer config repositories.sela path "$starter_root"
-composer require digital-citra-kreatif/sunrice-commerce-starter:@dev sunrice/commerce:@dev --no-interaction
+composer require digital-citra-kreatif/sunrice-commerce-starter:@dev --no-interaction
 cp "$starter_root/demo/stubs/User.php" app/Models/User.php
 cp "$starter_root/demo/stubs/StorePanelProvider.php" app/Providers/StorePanelProvider.php
 cp "$starter_root/demo/stubs/web.php" routes/web.php

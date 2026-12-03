@@ -187,9 +187,8 @@ final class SampleStore
     private function accounts(): void
     {
         $accounts = Account::settings();
-        if ($accounts->loginCode || $accounts->googleLogin || $accounts->phone === 'optional' || $accounts->marketingConsent) {
+        if ($accounts->googleLogin || $accounts->phone === 'optional' || $accounts->marketingConsent) {
             $accounts->fill([
-                'loginCode' => false,
                 'googleLogin' => false,
                 'phone' => $accounts->phone === 'optional' ? 'off' : $accounts->phone,
                 'marketingConsent' => false,

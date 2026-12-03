@@ -119,6 +119,11 @@ for (const width of [1440, 360, 390]) {
             await browser.close();
         }
     });
+
+    test(`${width}px native size guide popup and fragment fallback`, {
+        timeout: 45000,
+        skip: process.env.SELA_REQUIRE_SIZE_GUIDE_POPUP !== '1',
+    }, () => sizeGuidePopup(width));
 }
 
 async function toastFlow(width, destination) {
@@ -198,6 +203,93 @@ async function toastFlow(width, destination) {
     }
 }
 
+async function sizeGuidePopup(width) {
+    const browser = await chromium.launch();
+    const mobile = width < 820;
+    const options = { viewport: { width, height: mobile ? 760 : 900 }, isMobile: mobile, hasTouch: mobile };
+    const route = '/products/sweater-teduh';
+    try {
+        const page = await browser.newPage(options);
+        page.setDefaultTimeout(9000);
+        await visit(page, route);
+        const guide = page.getByRole('link', { name: 'Lihat panduan ukuran' });
+        const dialog = page.getByRole('dialog', { name: 'Panduan ukuran' });
+        const close = dialog.getByRole('button', { name: 'Tutup' });
+        const body = dialog.locator('[data-commerce-dialog-body]');
+        const scroll = () => page.evaluate(() => scrollY);
+        const waitForGuideFocus = () => page.waitForFunction(() => document.activeElement.matches('.sela-size-guide a'));
+        await page.waitForFunction(() => document.querySelector('.sela-size-guide a')?.getAttribute('aria-haspopup') === 'dialog');
+        if (mobile) {
+            await page.addStyleTag({ content: 'html.sela-site { --sela-safe-left: 16px; --sela-safe-right: 16px; --sela-safe-top: 24px; --sela-safe-bottom: 24px; }' });
+            await guide.evaluate((link) => window.scrollBy(0, link.getBoundingClientRect().bottom - innerHeight + 125));
+            await page.locator('.commerce-buy-bar.is-visible').waitFor();
+        }
+        const restingScroll = await scroll();
+        await guide.click();
+        await dialog.waitFor();
+        assert(await dialog.evaluate((element) => element.matches(':modal')));
+        assert.equal(await scroll(), restingScroll);
+        assert.equal(new URL(page.url()).hash, '');
+        assert.equal(await page.locator('#size-guide table').count(), 1);
+        assert(await close.evaluate((element) => document.activeElement === element));
+        await dialog.getByRole('columnheader', { name: 'Lebar dada' }).waitFor();
+        await capture(page, `size-guide-${width}`);
+        await close.click();
+        await dialog.waitFor({ state: 'hidden' });
+        await waitForGuideFocus();
+        assert.equal(await scroll(), restingScroll);
+
+        await page.keyboard.press('Enter');
+        await dialog.waitFor();
+        await body.locator('table').evaluate((table) => {
+            // Enlarge the existing table to exercise both scroll axes without changing the sample catalog.
+            for (const row of table.rows) {
+                for (let cell = 0; cell < 10; cell++) {
+                    const measurement = row.appendChild(document.createElement(row.cells[0].tagName));
+                    measurement.textContent = `Kolom ukuran ${cell + 1}`;
+                    measurement.style.whiteSpace = 'nowrap';
+                }
+            }
+            const measurements = table.tBodies[0];
+            for (let row = 0; row < 45; row++) measurements.append(measurements.rows[0].cloneNode(true));
+        });
+        await page.keyboard.press('Tab');
+        assert(await body.evaluate((element) => document.activeElement === element));
+        const before = await body.evaluate((element) => ({ x: element.scrollWidth - element.clientWidth, y: element.scrollHeight - element.clientHeight }));
+        assert(before.x > 0 && before.y > 0, 'The dialog body should scroll on both axes');
+        await page.keyboard.press('End');
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(() => {
+            const region = document.activeElement;
+            return region.matches('[data-commerce-dialog-body]') && region.scrollLeft > 0 && region.scrollTop > 0;
+        });
+        assert.equal(await scroll(), restingScroll);
+        if (mobile) {
+            const panel = await dialog.boundingBox();
+            const bar = await page.locator('.commerce-buy-bar.is-visible').boundingBox();
+            assert(panel.y >= 24 && panel.y + panel.height <= bar.y - 7);
+        }
+        await capture(page, `size-guide-${width}-overflow`);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        await waitForGuideFocus();
+        assert.equal(await scroll(), restingScroll);
+
+        const noScript = await browser.newPage({ ...options, javaScriptEnabled: false });
+        await visit(noScript, route);
+        await noScript.getByRole('link', { name: 'Lihat panduan ukuran' }).click();
+        assert.equal(new URL(noScript.url()).hash, '#size-guide');
+        const fallback = noScript.locator('#size-guide');
+        const column = fallback.getByRole('columnheader', { name: 'Lebar dada' });
+        if (! await column.isVisible()) await fallback.locator('summary').click();
+        await column.waitFor();
+        assert.equal(await noScript.getByRole('dialog').count(), 0);
+        await capture(noScript, `size-guide-${width}-no-js`);
+    } finally {
+        await browser.close();
+    }
+}
+
 async function shoppingFlow(width) {
     const browser = await chromium.launch();
     const mobile = width < 820;
@@ -239,8 +331,13 @@ async function shoppingFlow(width) {
         await capture(page, `${screen}-product-rest`);
         await page.getByRole('button', { name: 'Berikutnya' }).first().click();
         await page.locator('.commerce-gallery__thumbs [data-commerce-thumb="1"][aria-current="true"]').waitFor({ state: 'attached' });
-        await page.getByText('Panduan ukuran', { exact: true }).filter({ visible: true }).first().click();
+        await page.locator('#size-guide').getByText('Panduan ukuran', { exact: true }).filter({ visible: true }).first().click();
         await page.getByRole('columnheader', { name: 'Lebar dada' }).waitFor();
+        const sizeDialog = page.getByRole('dialog', { name: 'Panduan ukuran' });
+        if (await sizeDialog.isVisible()) {
+            await page.keyboard.press('Escape');
+            await sizeDialog.waitFor({ state: 'hidden' });
+        }
         await page.locator('label[for="opt-1-color-kopi"]').click();
         const buy = page.locator('.commerce-buy').getByRole('button', { name: 'Tambah ke keranjang' });
         assert(await buy.isDisabled(), 'Kopi / S should be unavailable');
@@ -413,7 +510,14 @@ async function mobileProduct(width) {
         const guide = page.getByRole('link', { name: 'Lihat panduan ukuran' });
         await guide.tap();
         await page.getByRole('columnheader', { name: 'Lebar dada' }).waitFor();
-        assert(await page.locator('#size-guide summary').evaluate((summary) => document.activeElement === summary));
+        const sizeDialog = page.getByRole('dialog', { name: 'Panduan ukuran' });
+        if (await sizeDialog.isVisible()) {
+            await page.keyboard.press('Escape');
+            await sizeDialog.waitFor({ state: 'hidden' });
+            assert(await guide.evaluate((element) => document.activeElement === element));
+        } else {
+            assert(await page.locator('#size-guide summary').evaluate((summary) => document.activeElement === summary));
+        }
         const quantity = page.locator('.commerce-product__summary input[name="quantity"]');
         await quantity.fill('0');
         await quantity.blur();

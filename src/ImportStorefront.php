@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sela\Storefront;
 
-use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
 use Sunrice\Account\AccountPlugin;
@@ -14,7 +13,6 @@ use Sunrice\Cms\CmsPlugin;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Commerce\Catalog\Models\Product;
 use Sunrice\Commerce\CommercePlugin;
-use Sunrice\Commerce\Starters\StarterRegistry;
 
 final class ImportStorefront extends Command
 {
@@ -26,17 +24,6 @@ final class ImportStorefront extends Command
 
     public function handle(SampleStore $sample): int
     {
-        if (! class_exists(StarterRegistry::class)) {
-            $manifest = json_decode(file_get_contents(__DIR__.'/../composer.json'), true, flags: JSON_THROW_ON_ERROR);
-            $revision = explode('#', $manifest['require']['sunrice/commerce'], 2)[1];
-
-            if (InstalledVersions::getReference('sunrice/commerce') !== $revision) {
-                $this->error("This starter expects Sunrice Commerce at $revision. The import does not upgrade Commerce.");
-
-                return self::FAILURE;
-            }
-        }
-
         $panel = app()->bound(Panel::class) ? app(Panel::class) : null;
         if (! $panel?->hasPlugin(CmsPlugin::ID) || ! $panel->hasPlugin(AccountPlugin::ID) || ! $panel->hasPlugin(CommercePlugin::ID)) {
             $this->error('Install the CMS, Account and Commerce plugins on the Sunrice panel first.');

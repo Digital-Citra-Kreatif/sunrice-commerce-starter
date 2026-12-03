@@ -19,7 +19,7 @@ sed -i -e 's/^APP_NAME=.*/APP_NAME="Sela Rajut"/' \
 printf '\nSUNRICE_LOCALES=id\nSELA_STOREFRONT=true\nSELA_DEMO=true\nSUNRICE_PASSWORD_UNCOMPROMISED=false\n' >> .env
 
 composer config repositories.sela path "$starter_root"
-composer require digital-citra-kreatif/sunrice-commerce-starter:@dev sunrice/commerce:@dev --no-interaction
+composer require digital-citra-kreatif/sunrice-commerce-starter:@dev --no-interaction
 cp "$starter_root/demo/stubs/User.php" app/Models/User.php
 cp "$starter_root/demo/stubs/StorePanelProvider.php" app/Providers/StorePanelProvider.php
 cp "$starter_root/demo/stubs/web.php" routes/web.php
@@ -30,6 +30,10 @@ php artisan sunrice:assets
 php artisan sunrice:roles
 php artisan account:install --no-interaction
 php artisan commerce:install --no-interaction
+# Opt the disposable demo into the native popup when the installed Commerce supports it.
+if [[ -f config/commerce.php ]]; then
+    sed -i "s/'size_guide_presentation' => 'accordion'/'size_guide_presentation' => 'popup'/" config/commerce.php
+fi
 php artisan storage:link
 php artisan sela:import --demo
 printf '\nTo serve the demo, run in %s: php artisan serve --host=127.0.0.1 --port=8765\n' "$PWD"

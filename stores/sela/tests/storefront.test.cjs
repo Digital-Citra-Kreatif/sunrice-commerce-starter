@@ -454,6 +454,9 @@ async function mobileNavigation(width) {
         const filters = page.locator('[data-commerce-filters-open]');
         await filters.tap();
         const panel = page.locator('[data-commerce-filter-panel]');
+        // Commerce 0.6 shows filter groups as accordions; Ketersediaan starts closed.
+        const availability = panel.locator('[data-commerce-filter-section="availability"]');
+        if (! await availability.evaluate((details) => details.open)) await availability.locator('summary').click();
         await panel.getByRole('checkbox', { name: 'Sedang promo' }).check();
         const apply = panel.locator('[data-commerce-filters-apply]');
         await apply.click({ trial: true });

@@ -1,0 +1,150 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // Header search drawer toggle
+    const searchToggle = document.querySelector('[data-fs-search-toggle]');
+    const searchDrawer = document.querySelector('[data-fs-search-drawer]');
+    if (searchToggle && searchDrawer) {
+        const setSearchOpen = (open) => {
+            searchDrawer.hidden = !open;
+            searchToggle.setAttribute('aria-expanded', String(open));
+            if (open) {
+                searchDrawer.querySelector('input[type="search"]')?.focus();
+            }
+        };
+        searchToggle.setAttribute('role', 'button');
+        searchToggle.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            setSearchOpen(searchDrawer.hidden);
+        });
+        searchToggle.addEventListener('keydown', (event) => {
+            if (event.key !== ' ') return;
+            event.preventDefault();
+            setSearchOpen(searchDrawer.hidden);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || searchDrawer.hidden) return;
+            if (!searchDrawer.contains(document.activeElement) && document.activeElement !== searchToggle) return;
+            setSearchOpen(false);
+            searchToggle.focus();
+        });
+    }
+
+    // Product card finish swatches: show that variant's image and link the card to it.
+    document.addEventListener('click', (event) => {
+        const swatch = event.target.closest('[data-fs-card-swatch]');
+        if (!swatch) return;
+        const card = swatch.closest('[data-fs-card]');
+        if (!card) return;
+        card.querySelectorAll('[data-fs-card-swatch]').forEach((other) => other.setAttribute('aria-pressed', String(other === swatch)));
+        const image = card.querySelector('[data-fs-card-image]');
+        if (image && swatch.dataset.image) image.src = swatch.dataset.image;
+        if (swatch.dataset.url) card.querySelectorAll('[data-fs-card-link]').forEach((link) => { link.href = swatch.dataset.url; });
+    });
+
+    // Homepage editorial collection showcase carousel
+    const showcase = document.querySelector('[data-fs-showcase]');
+    if (showcase) {
+        const slides = Array.from(showcase.querySelectorAll('[data-fs-slide]'));
+        const dots = Array.from(showcase.querySelectorAll('[data-fs-dot]'));
+        let active = 0;
+
+        const showSlide = (idx) => {
+            active = (idx + slides.length) % slides.length;
+            slides.forEach((s, i) => s.classList.toggle('is-active', i === active));
+            dots.forEach((d, i) => d.classList.toggle('is-active', i === active));
+        };
+
+        showcase.querySelector('[data-fs-prev]')?.addEventListener('click', () => showSlide(active - 1));
+        showcase.querySelector('[data-fs-next]')?.addEventListener('click', () => showSlide(active + 1));
+        dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
+    }
+
+    // Back-to-top smooth scroll
+    document.querySelectorAll('[data-fs-top]').forEach((btn) => {
+        btn.addEventListener('click', () => window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        }));
+    });
+
+    // Plinth storefront (Stitch "Storefront — Editorial Reference"): tabs, swatches, bag drawer
+    const storefront = document.querySelector('[data-plinth-storefront]');
+    if (storefront) {
+        const tabs = storefront.querySelectorAll('.tab-btn');
+        const cards = storefront.querySelectorAll('.product-card');
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const filter = tab.getAttribute('data-filter');
+                tabs.forEach((t) => {
+                    t.setAttribute('aria-selected', 'false');
+                    t.classList.remove('text-ink');
+                    t.classList.add('text-ink-muted');
+                });
+                tab.setAttribute('aria-selected', 'true');
+                tab.classList.add('text-ink');
+                tab.classList.remove('text-ink-muted');
+
+                cards.forEach((card) => {
+                    const tags = card.getAttribute('data-tag') || '';
+                    card.classList.toggle('hidden', filter !== 'all' && !tags.includes(filter));
+                });
+            });
+        });
+
+        storefront.querySelectorAll('.swatch-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                storefront.querySelectorAll('.swatch-btn').forEach((b) => b.classList.remove('ring-2', 'ring-ink'));
+                btn.classList.add('ring-2', 'ring-ink');
+            });
+        });
+
+        storefront.querySelectorAll('.fav-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const icon = btn.querySelector('.material-symbols-outlined');
+                const active = btn.classList.toggle('is-faved');
+                if (icon) {
+                    icon.textContent = active ? 'favorite' : 'favorite_border';
+                }
+            });
+        });
+
+        const bagDrawer = storefront.querySelector('#bag-drawer');
+        const openBagBtn = storefront.querySelector('#open-bag-btn');
+        const closeBagBtn = storefront.querySelector('#close-bag-btn');
+        const bagItemsList = storefront.querySelector('#bag-items');
+        const bagCountEl = storefront.querySelector('#bag-count');
+        const bagSubtotalEl = storefront.querySelector('#bag-subtotal');
+
+        let count = Number(bagCountEl?.textContent || 0);
+        let subtotal = Number((bagSubtotalEl?.textContent || '$0').replace(/[^0-9]/g, ''));
+
+        const formatPrice = (value) => '$' + value.toLocaleString('en-US');
+
+        openBagBtn?.addEventListener('click', () => bagDrawer.classList.remove('translate-x-full'));
+        closeBagBtn?.addEventListener('click', () => bagDrawer.classList.add('translate-x-full'));
+
+        storefront.querySelectorAll('[data-add-item]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const name = btn.getAttribute('data-add-item');
+                const price = Number(btn.getAttribute('data-add-price'));
+                count += 1;
+                subtotal += price;
+                if (bagCountEl) bagCountEl.textContent = String(count);
+                if (bagSubtotalEl) bagSubtotalEl.textContent = formatPrice(subtotal);
+
+                const li = document.createElement('li');
+                li.className = 'py-4 flex items-center justify-between';
+                li.innerHTML =
+                    '<div><p class="text-body-md text-ink font-medium">' +
+                    name +
+                    '</p><span class="text-label-sm text-ink-muted">Standard Edition</span></div>' +
+                    '<span class="text-label-lg text-ink tabular-nums">' +
+                    formatPrice(price) +
+                    '</span>';
+                bagItemsList.appendChild(li);
+                bagDrawer.classList.remove('translate-x-full');
+            });
+        });
+    }
+});

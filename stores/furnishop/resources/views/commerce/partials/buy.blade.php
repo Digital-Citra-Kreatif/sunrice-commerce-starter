@@ -1,0 +1,98 @@
+{{--
+    The buying block (<x-commerce::product>). $product: ProductView.
+    Furnishop: the price comes first, then the rating (links to #reviews), the component's slot
+    and the badges; $sizeGuide (a slot) sits under the variant picker.
+--}}
+@php($default = $product->defaultVariant())
+@if ($product->isVariable() && isset($errors) && $errors->hasAny(['variant', 'email']))
+    @php($default = $product->product->variants->first(fn ($variant) => $variant->active && $variant->id === (int) old('variant')) ?? $default)
+@endif
+@php($variantPrice = $product->isVariable() && ! $product->price['hidden'] && $default ? collect($product->variants)->firstWhere('id', $default->id) : null)
+@if ($product->price['isRange'] && ! request()->filled('variant') && ! old('variant'))
+    @php($variantPrice = null)
+@endif
+<div class="commerce-buy" data-commerce-product="{{ $product->id() }}">
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.price'), ['variantPrice' => $variantPrice, 'updateVariantPrice' => $product->isVariable()])
+    @if (commerce_feature('reviews') && $product->product->rating_count > 0)
+        {{-- The rating the reviews section (partials.reviews) summarises; links down to it. --}}
+        @php($ratingAverage = (float) $product->product->rating_average)
+        @php($ratingLabel = number_format($ratingAverage, 1, app()->getLocale() === 'id' ? ',' : '.', ''))
+        <a class="fs-pdp-rating" href="#reviews">
+            <span class="fs-pdp-rating__stars" aria-hidden="true" style="--rating: {{ round($ratingAverage / 5 * 100, 1) }}%"></span>
+            <span class="commerce-visually-hidden">{{ __('commerce::storefront.reviews.average', ['rating' => $ratingLabel, 'count' => $product->product->rating_count]) }}</span>
+            <span class="fs-pdp-rating__value" aria-hidden="true">{{ $ratingLabel }}</span>
+            <span class="fs-pdp-rating__count" aria-hidden="true">{{ trans_choice('commerce::storefront.reviews.count', $product->product->rating_count) }}</span>
+        </a>
+    @endif
+    {{ $slot }}
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.badges'))
+    @if ($product->flashSale)
+        <div class="commerce-flash" data-commerce-flash>
+            <strong>{{ $product->flashSale['badge'] ?: $product->flashSale['name'] }}</strong>
+            @if ($product->flashSale['countdown'])
+                {{ __('commerce::storefront.flash.ends_in') }} @include(\Sunrice\Commerce\Storefront\Layout::view('partials.countdown'), ['until' => $product->flashSale['ends_at']])
+            @endif
+            @if ($product->flashSale['sold_percent'] !== null)
+                <progress max="100" value="{{ $product->flashSale['sold_percent'] }}">{{ $product->flashSale['sold_percent'] }}%</progress>
+                <span>{{ __('commerce::storefront.flash.sold', ['sold' => $product->flashSale['sold'], 'limit' => $product->flashSale['limit']]) }}</span>
+            @endif
+        </div>
+    @endif
+
+    <x-commerce::slot name="product.after_price" :entry="$product->entry" :product="$product" />
+
+    @if ($product->tiers !== [])
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.bulk-pricing'), ['tiers' => $product->tiers])
+    @endif
+
+    @if ($product->cta['type'] === 'cart')
+        @php($action = Route::has('commerce.cart.add') ? commerce_url('commerce.cart.add') : null)
+        <form class="commerce-add" method="POST" action="{{ $action }}" data-commerce-add data-commerce-cart-api="{{ Route::has('commerce.api.cart.add') ? commerce_url('commerce.api.cart.add') : '' }}">
+            @csrf
+            <x-honeypot />
+            <input type="hidden" name="variant" value="{{ $default?->id }}" data-commerce-variant>
+            @if ($product->isVariable())
+                @include(\Sunrice\Commerce\Storefront\Layout::view('partials.variant-picker'))
+            @endif
+            {{ $sizeGuide ?? '' }}
+            @if ($product->product->gift_card && commerce_feature('loyalty'))
+                {{-- A gift card can go straight to someone: their email gets the code once the order is paid. --}}
+                <fieldset class="commerce-gift-card">
+                    <legend>{{ __('commerce::storefront.gift_card.title') }}</legend>
+                    <p class="commerce-muted">{{ __('commerce::storefront.gift_card.intro') }}</p>
+                    <label class="commerce-field"><span>{{ __('commerce::storefront.gift_card.name') }}</span>
+                        <input type="text" name="gift_card[name]" value="{{ old('gift_card.name') }}" maxlength="120" autocomplete="off" {{ commerce_field_error_attributes('gift_card.name') }}>
+                        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.field-error'), ['name' => 'gift_card.name'])</label>
+                    <label class="commerce-field"><span>{{ __('commerce::storefront.gift_card.email') }}</span>
+                        <input type="email" name="gift_card[email]" value="{{ old('gift_card.email') }}" maxlength="190" autocomplete="off" {{ commerce_field_error_attributes('gift_card.email') }}>
+                        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.field-error'), ['name' => 'gift_card.email'])</label>
+                    <label class="commerce-field"><span>{{ __('commerce::storefront.gift_card.message') }}</span>
+                        <textarea name="gift_card[message]" rows="3" maxlength="{{ \Sunrice\Commerce\Loyalty\GiftCardRecipient::MESSAGE_MAX }}" {{ commerce_field_error_attributes('gift_card.message') }}>{{ old('gift_card.message') }}</textarea>
+                        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.field-error'), ['name' => 'gift_card.message'])</label>
+                </fieldset>
+            @endif
+            @include(\Sunrice\Commerce\Storefront\Layout::view('product.buy-controls'))
+            {{-- The sticky buy bar's product summary (thumbnail, title, variant, price): commerce.js copies it into the bar. --}}
+            @include(\Sunrice\Commerce\Storefront\Layout::view('partials.buy-bar'))
+            @if (app(\Sunrice\Commerce\Storefront\Slots::class)->views('product.buy_bar') !== [])
+                {{-- Added to the sticky buy bar by commerce.js (the product.buy_bar slot). --}}
+                <template data-commerce-buy-bar-extra><x-commerce::slot name="product.buy_bar" :entry="$product->entry" :product="$product" /></template>
+            @endif
+            @if (Route::has('commerce.cart'))
+                @include(\Sunrice\Commerce\Storefront\Layout::view('partials.add-recovery'))
+            @endif
+        </form>
+    @else
+        @if ($product->isVariable())
+            <div class="commerce-add">@include(\Sunrice\Commerce\Storefront\Layout::view('partials.variant-picker'))</div>
+        @endif
+        {{ $sizeGuide ?? '' }}
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.cta'))
+    @endif
+
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock-alert'))
+    @if (! $product->isVariable() && $default?->sku)
+        <p class="commerce-sku">{{ __('commerce::storefront.product.sku') }}: <span data-commerce-sku>{{ $default->sku }}</span></p>
+    @endif
+</div>

@@ -106,6 +106,9 @@ class KainStoreSeeder extends Seeder
     /** @var array<string, int> "taxonomy/slug" => term id */
     protected array $terms = [];
 
+    /** No KAIN products yet: store-wide choices (catalog, payments, legal pages) are made only now. A repeat keeps them. */
+    protected bool $firstInstall = true;
+
     public function run(): void
     {
         $this->locale = Locales::default() === 'id' ? 'id' : 'en';
@@ -121,6 +124,7 @@ class KainStoreSeeder extends Seeder
 
     protected function seedStore(): void
     {
+        $this->firstInstall = Variant::query()->where('sku', 'like', self::SKU_PREFIX.'%')->doesntExist();
         app(ScaffoldStore::class)->handle();
         $this->structure();
         app(ScaffoldStore::class)->handle();   // again, now that the pages collection exists: the legal pages
@@ -128,7 +132,9 @@ class KainStoreSeeder extends Seeder
         $this->taxonomies();
         $this->products();
         $this->shipping();
-        $this->payments();
+        if ($this->firstInstall) {
+            $this->payments();
+        }
         $this->promotions();
         $this->pages();
         $this->menus();
@@ -214,8 +220,10 @@ class KainStoreSeeder extends Seeder
         if (! array_key_exists('loyalty', (array) $settings->get('features', []))) {
             app(ToggleFeature::class)->handle('loyalty', true);
         }
-        $save->handle('catalog', [...$settings->section('catalog'), 'attribute_taxonomies' => ['colors', 'sizes'], 'show_stock' => 'low',
-            'compare_fields' => ['brand', 'categories', 'attributes', 'stock', 'excerpt']]);
+        if ($this->firstInstall) {
+            $save->handle('catalog', [...$settings->section('catalog'), 'attribute_taxonomies' => ['colors', 'sizes'], 'show_stock' => 'low',
+                'compare_fields' => ['brand', 'categories', 'attributes', 'stock', 'excerpt']]);
+        }
         if (blank($settings->get('documents.footer'))) {
             $save->handle('documents', [...$settings->section('documents'), 'footer' => $this->t(
                 'Terima kasih telah berbelanja di KAIN. Penukaran ukuran gratis dalam 30 hari dengan label yang masih terpasang.',
@@ -571,9 +579,10 @@ class KainStoreSeeder extends Seeder
                 '<h2>Delivery</h2><p>Orders ship within 1 working day. Regular takes 2–3 days in Java & Bali and 3–6 days elsewhere. Free shipping over Rp500,000 (Java & Bali) and Rp750,000 (all of Indonesia).</p><h2>Payment</h2><p>Bank transfer to BCA or Mandiri, QRIS, or cash on delivery in Greater Jakarta. Already paid? Confirm it from your order page.</p><h2>Exchanges and returns</h2><p>Free size exchanges within 30 days with the tags still on. Email halo@example.com.</p><h2>Track your order</h2><p>Sign in to My Account, or use See the status of an order in My Account → Orders.</p>',
             ),
         ]);
-        // The legal pages commerce:scaffold made as drafts: publish them, and ask for the terms at checkout.
-        $drafts = EntryTranslation::query()->where('collection_id', $pages->id)->where('locale', Locales::default())->where('status', 'draft')
-            ->whereHas('entry')->get();
+        // The legal pages commerce:scaffold made as drafts: publish them on the first install (only them), and ask for the terms at checkout.
+        $legal = array_merge(...array_map(fn (array $page): array => array_column($page, 0), array_values(ScaffoldStore::LEGAL_PAGES)));
+        $drafts = ! $this->firstInstall ? collect() : EntryTranslation::query()->where('collection_id', $pages->id)->where('locale', Locales::default())
+            ->where('status', 'draft')->where(fn ($query) => $query->whereIn('slug', $legal)->orWhereIn('draft_slug', $legal))->whereHas('entry')->get();
         foreach ($drafts as $translation) {
             app(PublishEntry::class)->handle($translation);
         }

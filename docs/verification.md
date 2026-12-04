@@ -1,5 +1,17 @@
 # Starter verification
 
+## Commerce 0.6.0, Account 0.3.0 and Furnishop
+
+Verified for the switch to the tagged releases (`sunrice/commerce ^0.6`, `sunrice/account ^0.3`, no `dev-main` or aliases) and the Furnishop store. The tests used PHP 8.4.1, Laravel 13.45, Sunrice Admin and CMS 0.8.1, Account 0.3.0 and Commerce 0.6.0, with Chromium from Playwright.
+
+- **Fresh demos.** `bin/demo-install --store=sela`, `--store=kain` and `--store=furnishop` each built a new Laravel app that resolved Commerce v0.6.0 and Account v0.3.0 and ran `commerce:starter STORE --demo`.
+- **Seed checks.** `stores/{sela,kain,furnishop}/tests/seed.php` passed on each demo, including the unchanged second run.
+- **Furnishop's migrate path.** In another fresh app, `commerce:starter furnishop` followed by `migrate --seed` (the app's `DatabaseSeeder` calling `Furnishop\Storefront\Seeders\DatabaseSeeder`) passed the seed check. Furnishop's feature tests (`stores/furnishop/tests/run.sh`) passed, 19 tests and 218 assertions, there and on the demo.
+- **Existing apps.** `php tests/import.php APP blank furnishop` passed with `furnishop:import` and `commerce:starter`. `populated` passed with `furnishop:import` and `sunrice-commerce:starter` on a copy of the Sela demo with its orders, switched to English with Sela off. On an Indonesian app the `--demo` refusal names the language first, which the check does not accept as the reason.
+- **Bootstrap.** `bin/import-into-app --dry-run --store=furnishop` accepted an app with Commerce 0.6.0 and Account 0.3.0 installed and locked, and refused one on Commerce `dev-main`.
+- **Browser suites**, one at a time: Furnishop 4 of 4 at 1440 and 390px, KAIN 4 of 4, and Sela (`SELA_REQUIRE_SIZE_GUIDE_POPUP=1`) 10 of 10. Commerce 0.6.0 shows filter groups as accordions with only the first ones open, so the Sela suite now opens **Ketersediaan** before it ticks **Sedang promo**. Run concurrently against `php artisan serve`, the suites time out.
+- **Furnishop against the original app.** With both on Commerce 0.6.0 and Account 0.3.0, every page (home, mega menu, search drawer, catalog, category with filters, product, cart drawer, cart, checkout, sign-in, register, signed-in account, wishlist, compare, brands, search, content and policy pages, 404) has the same elements, boxes and computed styles at 1440 and 390px. The exceptions are review dates, search tie order and the demo customer's cart contents. Chrome also reports the header bar's `auto` margin as `0px` in the starter and `80px` in the app, with the same box.
+
 ## Commerce 0.6 components
 
 Verified for the switch to Commerce's storefront components. The tests used PHP 8.4.1, Laravel 13.45, Sunrice Admin and CMS 0.8.1, Account 0.2.3 and Commerce `dev-main` at `cbd67f5` (PR #104, to be 0.6), with Chromium from Playwright.
@@ -14,7 +26,7 @@ Verified for the switch to Commerce's storefront components. The tests used PHP 
 
 Screenshots: [Sela home, 390px](media/commerce-components/sela-390-home.webp) · [Sela category, 360px](media/commerce-components/sela-360-category.webp) · [Sela product at rest, 390px](media/commerce-components/sela-390-product-rest.webp) · [Sela buy bar, 390px](media/commerce-components/sela-390-product-buy-bar.webp) · [Sela buy bar, 360px](media/commerce-components/sela-360-product-buy-bar.webp) · [Sela home, 1440px](media/commerce-components/sela-1440-home.webp) · [Sela product, 1440px](media/commerce-components/sela-1440-product.webp) · [KAIN home, 390px](media/commerce-components/kain-390-home.webp) · [KAIN product, 390px](media/commerce-components/kain-390-product.webp) · [KAIN product with `KAIN_BOTTOM_NAV`, 390px](media/commerce-components/kain-390-product-bottom-nav.webp) · [KAIN product, 1440px](media/commerce-components/kain-1440-product.webp)
 
-Not covered: Commerce 0.6.0 itself (not tagged yet), a jump over the buy form (see [upstream candidates](upstream-candidates.md#found-while-switching)), PostgreSQL, real email, payments and shipping, and browsers other than Chromium.
+Not covered at the time: Commerce 0.6.0 itself (not tagged yet; see above), a jump over the buy form (see [upstream candidates](upstream-candidates.md#found-while-switching)), PostgreSQL, real email, payments and shipping, and browsers other than Chromium.
 
 ## Shared base, store folders and KAIN
 

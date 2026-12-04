@@ -42,7 +42,7 @@ public function run(): void
 
 The demo signs shoppers in on Account's default sign-in page (`/account/login`). `commerce:install` also publishes `config/commerce/store-portal.php`, which moves checkout sign-in to Account's store portal (`/account/portal/store/login`). Furnishop renders both in its layout; `bin/demo-install --store=furnishop` removes that file to match the original app. Keeping or removing it is the host's sign-in policy, not the starter's.
 
-Furnishop's templates use Account's main branch (0.3) and Commerce's main branch (0.6). Until both are tagged, require `sunrice/commerce:dev-main` and `"sunrice/account:dev-main as 0.2.99"` in the app.
+Furnishop needs Commerce 0.6 and Account 0.3, which the package requires (`^0.6`, `^0.3`).
 
 ## Folder
 

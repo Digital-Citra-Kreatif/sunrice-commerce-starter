@@ -49,11 +49,11 @@ Sign in as the demo customer `customer@example.com` with the password `password`
 
 ### Furnishop
 
-Sign in as the demo customer `customer@furnishop.test` with the password `password`, or create an account. Delivery and placement covers Java and Bali, free from Rp8.000.000, with pickup at the Dago showroom. Payment is by bank transfer or pay on delivery in Jakarta, Banten and West Java. `FURNI10` takes 10% off orders from Rp3.000.000. The demo installer also requires Account's main branch and leaves out Commerce's store-portal configuration, as the original app did; see the [Furnishop README](stores/furnishop/README.md#install).
+Sign in as the demo customer `customer@furnishop.test` with the password `password`, or create an account. Delivery and placement covers Java and Bali, free from Rp8.000.000, with pickup at the Dago showroom. Payment is by bank transfer or pay on delivery in Jakarta, Banten and West Java. `FURNI10` takes 10% off orders from Rp3.000.000. The demo installer leaves out Commerce's store-portal configuration, as the original app did; see the [Furnishop README](stores/furnishop/README.md#install).
 
 ## Import into an existing Sunrice Commerce app
 
-The package needs Commerce 0.6, which provides `commerce:starter`, `Sunrice\Commerce\Starters\StarterRegistry` and the storefront components the stores use. 0.6 is not tagged yet, so for now the app requires Commerce's main branch (see [Compatibility](#compatibility)). Once the package is installed:
+The package needs Commerce 0.6, which provides `commerce:starter`, `Sunrice\Commerce\Starters\StarterRegistry` and the storefront components the stores use. It also needs Account 0.3 (see [Compatibility](#compatibility)). Once the package is installed:
 
 ```bash
 php artisan commerce:starter --list
@@ -71,9 +71,9 @@ To install the package anonymously and stage a store at once, run this from the 
 composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}' && composer require digital-citra-kreatif/sunrice-commerce-starter:dev-main --no-interaction --no-scripts && php artisan package:discover && php artisan commerce:starter kain
 ```
 
-To check compatibility and the existing repository entry before Composer runs, use a reviewed checkout of this repository. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --store=kain --dry-run`, then repeat without `--dry-run`. The bootstrap requires an installed and locked Commerce 0.6 release, or Commerce's main branch at `cbd67f5` or newer. It refuses a different repository already using the `sunrice-starter` key. Rerun the import command at any time to stage missing files.
+To check compatibility and the existing repository entry before Composer runs, use a reviewed checkout of this repository. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --store=kain --dry-run`, then repeat without `--dry-run`. The bootstrap requires installed and locked Commerce 0.6 and Account 0.3 releases. It refuses a different repository already using the `sunrice-starter` key. Rerun the import command at any time to stage missing files.
 
-This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled, or register `Sela\Storefront\StarterServiceProvider`, `Kain\Storefront\StarterServiceProvider` and `Furnishop\Storefront\StarterServiceProvider` in the app. The bootstrap does not upgrade Commerce or rewrite its constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
+This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled, or register `Sela\Storefront\StarterServiceProvider`, `Kain\Storefront\StarterServiceProvider` and `Furnishop\Storefront\StarterServiceProvider` in the app. The bootstrap does not upgrade Commerce or Account or rewrite their constraints; on an older app, run `composer require 'sunrice/commerce:^0.6' 'sunrice/account:^0.3' -W` first. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
 
 **Default import.** Composer adds the repository and the package to the host manifest and lockfile. The command skips Composer scripts, including Laravel’s default post-update hook that can republish vendor assets with `--force`. It runs package discovery explicitly. The import then publishes missing files to `config/{slug}.php`, `public/vendor/{slug}` and `public/vendor/sunrice-starter`. It keeps existing files, `.env`, application routes, the database, the homepage, and customer, shipping, payment, promotion and mail settings. It runs no migrations and creates no demo records. On an upgrade, compare any customized published assets with the new versions before deliberately republishing them.
 
@@ -102,17 +102,18 @@ This path uses anonymous HTTPS Git through Composer and needs no GitHub account 
 
 ## Compatibility
 
-The tested baseline is Laravel 13.45.0, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.2.3 and Commerce main at `cbd67f5`, which will be released as 0.6. The package requires Commerce `^0.6 || dev-main` and Account `^0.2.2`.
+The tested baseline is Laravel 13.45.0, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.3.0 and Commerce 0.6.0. The package requires Commerce `^0.6` and Account `^0.3`.
 
 | Commerce | Starters |
 | --- | --- |
-| 0.6 (when tagged) | Supported. |
-| `dev-main` at `cbd67f5` or newer | Supported until 0.6 is tagged. Composer only installs a branch when the app asks for it, so require it in the app first: `composer require sunrice/commerce:dev-main -W`. Earlier main builds lack the components below and are not supported. |
+| 0.6 | Supported, with Account 0.3. |
 | 0.5 | Not supported by this version. Pin the package to a commit from before the switch to Commerce's components (it requires Commerce `^0.5.0`). |
 
-Commerce 0.6 removes its bundled KAIN theme and adds the storefront components both stores now use: `<x-commerce::bottom-nav>`, one sticky bar at a time (`html[data-commerce-sticky]`, `--commerce-sticky-space`), the `product.buy_bar` slot and the gallery counter. Sela's own bottom bar and product script depended on 0.5 markup, so keeping 0.5 support would mean shipping both versions of each; the package requires 0.6 instead. Once 0.6.0 is tagged, the `dev-main` alternative can be dropped.
+Furnishop's account templates use Account 0.3, and the stores are tested on it, so the package requires `^0.3` although Commerce 0.6 still accepts Account 0.2.
 
-On Commerce 0.5 and later, a fresh store uses Account’s store portal for checkout sign-in (`/account/portal/store/login`). Account 0.2.3 shows sign-in and account creation as two tabs on one page. Both starters render those pages in their own layouts.
+Commerce 0.6 removes its bundled KAIN theme and adds the storefront components both stores now use: `<x-commerce::bottom-nav>`, one sticky bar at a time (`html[data-commerce-sticky]`, `--commerce-sticky-space`), the `product.buy_bar` slot and the gallery counter. Sela's own bottom bar and product script depended on 0.5 markup, so keeping 0.5 support would mean shipping both versions of each; the package requires 0.6 instead.
+
+On Commerce 0.5 and later, a fresh store uses Account’s store portal for checkout sign-in (`/account/portal/store/login`). Account 0.2.3 and later show sign-in and account creation as two tabs on one page. The stores render those pages in their own layouts.
 
 ## Verification
 
@@ -121,7 +122,7 @@ php stores/sela/tests/seed.php      # app directory argument optional (.demo)
 php stores/kain/tests/seed.php      # app directory argument optional (.demo-kain)
 php stores/furnishop/tests/seed.php # app directory argument optional (.demo-furnishop)
 stores/furnishop/tests/run.sh APP   # Furnishop's feature tests (PHPUnit) inside an app
-php tests/import.php APP blank|populated sela|kain|furnishop [commerce:starter]
+php tests/import.php APP blank|populated sela|kain|furnishop [commerce:starter]  # a populated Furnishop fixture must be English with the other storefront off
 npm ci
 npx playwright install chromium
 npm run test:browser:sela           # serve .demo at SELA_URL (default http://127.0.0.1:8765)

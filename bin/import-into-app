@@ -23,22 +23,22 @@ fi
 
 repo_state="$(php -r '
     $read = static fn (string $file): array => json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    // The starters need Commerce 0.6 (bottom navigation, buy-bar slot, gallery counter, KAIN removed).
-    // Until 0.6.0 is tagged, a main build from cbd67f5 on is accepted too.
-    $constraint = $read($argv[1])["require"]["sunrice/commerce"];
-    if ($constraint !== "^0.6 || dev-main") {
-        fwrite(STDERR, "Unexpected Commerce requirement $constraint in the starter manifest.\n");
+    // The starters need Commerce 0.6 (bottom navigation, buy-bar slot, gallery counter, KAIN removed)
+    // and Account 0.3. The app must already have them: this script does not upgrade packages.
+    $manifest = $read($argv[1])["require"];
+    if (($manifest["sunrice/commerce"] ?? null) !== "^0.6" || ($manifest["sunrice/account"] ?? null) !== "^0.3") {
+        fwrite(STDERR, "Unexpected Commerce or Account requirement in the starter manifest.\n");
         exit(1);
     }
-    $matches = static fn (?string $version): bool => $version !== null && preg_match("/^(v?0\\.6\\.\\d+|dev-main)\$/", $version) === 1;
     require "vendor/autoload.php";
-    $installed = \Composer\InstalledVersions::isInstalled("sunrice/commerce")
-        ? \Composer\InstalledVersions::getPrettyVersion("sunrice/commerce") : null;
     $locked = array_column($read("composer.lock")["packages"], null, "name");
-    if (! $matches($installed) || ! $matches($locked["sunrice/commerce"]["version"] ?? null)
-        || ! class_exists(\Sunrice\Commerce\View\Components\BottomNav::class)) {
-        fwrite(STDERR, "This app must already install and lock sunrice/commerce 0.6, or its main branch at cbd67f5 or newer. No packages were changed.\n");
-        exit(1);
+    foreach (["sunrice/commerce" => "0\\.6", "sunrice/account" => "0\\.3"] as $package => $minor) {
+        $matches = static fn (?string $version): bool => $version !== null && preg_match("/^v?$minor\\.\\d+\$/", $version) === 1;
+        $installed = \Composer\InstalledVersions::isInstalled($package) ? \Composer\InstalledVersions::getPrettyVersion($package) : null;
+        if (! $matches($installed) || ! $matches($locked[$package]["version"] ?? null)) {
+            fwrite(STDERR, "This app must already install and lock sunrice/commerce 0.6 and sunrice/account 0.3. No packages were changed.\n");
+            exit(1);
+        }
     }
     $entry = $read("composer.json")["repositories"]["sunrice-starter"] ?? null;
     if ($entry === null) {

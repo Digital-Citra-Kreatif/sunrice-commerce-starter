@@ -47,10 +47,10 @@
     --commerce-gutter: clamp(16px, 4vw, 58px);
     --commerce-header: 0px;
     --account-accent: var(--sela-pine);
-    --sela-safe-left: env(safe-area-inset-left, 0px);
-    --sela-safe-right: env(safe-area-inset-right, 0px);
-    --sela-safe-bottom: env(safe-area-inset-bottom, 0px);
-    --sela-safe-top: env(safe-area-inset-top, 0px);
+    --sela-safe-left: var(--starter-safe-left, env(safe-area-inset-left, 0px));
+    --sela-safe-right: var(--starter-safe-right, env(safe-area-inset-right, 0px));
+    --sela-safe-bottom: var(--starter-safe-bottom, env(safe-area-inset-bottom, 0px));
+    --sela-safe-top: var(--starter-safe-top, env(safe-area-inset-top, 0px));
 }
 
 .sela-top {

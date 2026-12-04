@@ -5,12 +5,14 @@ starter_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repository='https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git'
 version=dev-main
 dry_run=false
+store=sela
 
 for option in "$@"; do
     case "$option" in
         --dry-run) dry_run=true ;;
         --version=*) version="${option#*=}" ;;
-        *) printf 'Usage: %s [--dry-run] [--version=dev-main]\n' "$0" >&2; exit 2 ;;
+        --store=sela|--store=kain) store="${option#*=}" ;;
+        *) printf 'Usage: %s [--dry-run] [--store=sela|kain] [--version=dev-main]\n' "$0" >&2; exit 2 ;;
     esac
 done
 
@@ -22,13 +24,18 @@ fi
 repo_state="$(php -r '
     $read = static fn (string $file): array => json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
     $constraint = $read($argv[1])["require"]["sunrice/commerce"];
-    $expected = explode("#", $constraint, 2)[1];
+    if (! preg_match("/^\\^(\\d+)\\.(\\d+)\\./", $constraint, $m)) {
+        fwrite(STDERR, "Unexpected Commerce requirement $constraint in the starter manifest.\n");
+        exit(1);
+    }
+    $series = "$m[1].$m[2]";
+    $matches = static fn (?string $version): bool => $version !== null && preg_match("/^v?".preg_quote($series, "/")."\\.\\d+\$/", $version) === 1;
     require "vendor/autoload.php";
     $installed = \Composer\InstalledVersions::isInstalled("sunrice/commerce")
-        ? \Composer\InstalledVersions::getReference("sunrice/commerce") : null;
+        ? \Composer\InstalledVersions::getPrettyVersion("sunrice/commerce") : null;
     $locked = array_column($read("composer.lock")["packages"], null, "name");
-    if ($installed !== $expected || ($locked["sunrice/commerce"]["source"]["reference"] ?? null) !== $expected) {
-        fwrite(STDERR, "This app must already install and lock sunrice/commerce at $expected. No packages were changed.\n");
+    if (! $matches($installed) || ! $matches($locked["sunrice/commerce"]["version"] ?? null)) {
+        fwrite(STDERR, "This app must already install and lock a sunrice/commerce $series.x release. No packages were changed.\n");
         exit(1);
     }
     $entry = $read("composer.json")["repositories"]["sunrice-starter"] ?? null;
@@ -43,7 +50,7 @@ repo_state="$(php -r '
 ' "$starter_root/composer.json" "$repository")"
 
 if "$dry_run"; then
-    printf 'Compatible Commerce revision is installed and locked. Would %s the HTTPS repository, require Sela %s without Composer scripts, run Laravel package discovery and stage the starter files.\n' "$repo_state" "$version"
+    printf 'A compatible Commerce release is installed and locked. Would %s the HTTPS repository, require the starters %s without Composer scripts, run Laravel package discovery and stage the %s starter files.\n' "$repo_state" "$version" "$store"
     exit 0
 fi
 
@@ -52,4 +59,4 @@ if [[ "$repo_state" == add ]]; then
 fi
 composer require "digital-citra-kreatif/sunrice-commerce-starter:$version" --no-interaction --no-scripts
 php artisan package:discover
-php artisan sela:import
+php artisan "$store:import"

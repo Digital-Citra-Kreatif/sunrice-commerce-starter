@@ -7,7 +7,6 @@ namespace Sela\Storefront;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Sunrice\Account\Facades\Account;
-use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Admin\Actions\Media\SaveMediaFolder;
 use Sunrice\Admin\Actions\Media\UploadMedia;
 use Sunrice\Admin\Media\Media;
@@ -25,25 +24,20 @@ use Sunrice\Cms\Models\Taxonomy;
 use Sunrice\Cms\Models\TermTranslation;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Structure\StructureImporter;
-use Sunrice\Cms\Support\Locales;
 use Sunrice\Commerce\Catalog\Actions\ScaffoldStore;
-use Sunrice\Commerce\Catalog\Models\Product;
 use Sunrice\Commerce\Catalog\Models\Variant;
-use Sunrice\Commerce\Customers\Models\Customer;
-use Sunrice\Commerce\Orders\Models\Order;
 use Sunrice\Commerce\Promotions\Actions\SaveVoucher;
-use Sunrice\Commerce\Promotions\FlashSales\FlashSale;
-use Sunrice\Commerce\Promotions\PriceRules\PriceRule;
 use Sunrice\Commerce\Promotions\Vouchers\Voucher;
 use Sunrice\Commerce\Settings\StoreSettings;
 use Sunrice\Commerce\Shipping\Models\ShippingZone;
+use Sunrice\CommerceStarter\DemoSample;
 
-final class SampleStore
+final class SampleStore extends DemoSample
 {
     public function blocker(): ?string
     {
-        if (! app()->environment('local', 'testing') || ! config('sela.enabled') || ! config('sela.demo') || Locales::default() !== 'id') {
-            return 'Demo import requires a local or testing app with SELA_STOREFRONT=true, SELA_DEMO=true and Indonesian as the primary CMS language.';
+        if (($blocker = $this->environmentBlocker('sela', 'SELA', ['id'], demoSetting: true)) !== null) {
+            return $blocker;
         }
         if (config('commerce.catalog.collections') !== ['products']
             || config('commerce.catalog.category_taxonomy') !== 'product_categories'
@@ -60,12 +54,8 @@ final class SampleStore
         $slugs = array_keys($data['pages']);
         $catalogEntries = Entry::withTrashed()->whereHas('collection', fn ($query) => $query->where('handle', 'products'));
         $editorialCollision = EntryTranslation::query()->whereIn('slug', $slugs)->orWhereIn('draft_slug', $slugs)->exists();
-        $settings = app(StoreSettings::class)->stored();
 
-        if (Product::query()->exists() || $catalogEntries->exists() || app(SiteSettings::class)->homepage
-            || $editorialCollision || Profile::query()->exists() || Customer::query()->exists() || Order::query()->exists()
-            || ShippingZone::query()->exists() || ! empty($settings['payments'])
-            || Voucher::query()->exists() || PriceRule::query()->exists() || FlashSale::query()->exists()) {
+        if (! $this->storeIsEmpty() || $catalogEntries->exists() || $editorialCollision) {
             return 'Demo import needs a disposable app without existing products, homepage, customer data, checkout setup, promotions or conflicting page slugs.';
         }
 

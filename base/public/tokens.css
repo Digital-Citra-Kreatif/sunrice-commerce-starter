@@ -1,0 +1,27 @@
+/*
+ * Shared design tokens for Sunrice Commerce starters, published to
+ * public/vendor/sunrice-starter/tokens.css and linked by the shared shell
+ * (starter::shell) after Commerce's commerce.css and before the store's
+ * own stylesheet.
+ *
+ * A store restyles Commerce and Account by setting the custom properties
+ * they already read, on its <html> class (.sela-site) or :root:
+ *
+ *   --commerce-bg, --commerce-surface, --commerce-fg, --commerce-muted,
+ *   --commerce-line, --commerce-accent, --commerce-accent-fg,
+ *   --commerce-sale, --commerce-ok, --commerce-warn, --commerce-radius,
+ *   --commerce-font, --commerce-container, --commerce-gutter,
+ *   --commerce-header
+ *   --account-accent and the other --account-* colours (commerce.css maps
+ *   them to the --commerce-* ones by default)
+ *
+ * The tokens below are the starters' own: layout values that persistent
+ * navigation such as a bottom bar needs on any store.
+ */
+:root {
+    --starter-safe-top: env(safe-area-inset-top, 0px);
+    --starter-safe-right: env(safe-area-inset-right, 0px);
+    --starter-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --starter-safe-left: env(safe-area-inset-left, 0px);
+    --starter-tap: 44px;
+}

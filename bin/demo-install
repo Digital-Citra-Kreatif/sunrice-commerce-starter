@@ -1,8 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+usage() {
+    printf 'Usage: %s [--store=sela|kain] [new-app-directory]\n' "$0" >&2
+    exit 2
+}
+
 starter_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-demo_app="${1:-$starter_root/.demo}"
+store=sela
+demo_app=
+for argument in "$@"; do
+    case "$argument" in
+        --store=*) store="${argument#*=}" ;;
+        -*) usage ;;
+        *) [[ -z "$demo_app" ]] || usage; demo_app="$argument" ;;
+    esac
+done
+case "$store" in
+    sela) name='Sela Rajut'; env_prefix=SELA; default_app="$starter_root/.demo" ;;
+    kain) name='KAIN'; env_prefix=KAIN; default_app="$starter_root/.demo-kain" ;;
+    *) printf 'Unknown store: %s. Choose sela or kain.\n' "$store" >&2; exit 2 ;;
+esac
+demo_app="${demo_app:-$default_app}"
 if [[ -e "$demo_app" ]]; then
     printf 'Choose a new demo directory. Already exists: %s\n' "$demo_app" >&2
     exit 1
@@ -10,16 +29,19 @@ fi
 
 composer create-project laravel/laravel:^13.0 "$demo_app" --no-interaction
 cd "$demo_app"
-sed -i -e 's/^APP_NAME=.*/APP_NAME="Sela Rajut"/' \
+sed -i -e "s/^APP_NAME=.*/APP_NAME=\"$name\"/" \
     -e 's/^APP_LOCALE=.*/APP_LOCALE=id/' \
     -e 's/^CACHE_STORE=.*/CACHE_STORE=file/' \
     -e 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/' \
     -e 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' \
     -e 's/^APP_URL=.*/APP_URL=http:\/\/127.0.0.1:8765/' .env
-printf '\nSUNRICE_LOCALES=id\nSELA_STOREFRONT=true\nSELA_DEMO=true\nSUNRICE_PASSWORD_UNCOMPROMISED=false\n' >> .env
+printf '\nSUNRICE_LOCALES=id\n%s_STOREFRONT=true\nSUNRICE_PASSWORD_UNCOMPROMISED=false\n' "$env_prefix" >> .env
+if [[ "$store" == sela ]]; then
+    printf 'SELA_DEMO=true\n' >> .env
+fi
 
-composer config repositories.sela path "$starter_root"
-composer require digital-citra-kreatif/sunrice-commerce-starter:@dev sunrice/commerce:@dev --no-interaction
+composer config repositories.sunrice-starter path "$starter_root"
+composer require digital-citra-kreatif/sunrice-commerce-starter:@dev --no-interaction
 cp "$starter_root/demo/stubs/User.php" app/Models/User.php
 cp "$starter_root/demo/stubs/StorePanelProvider.php" app/Providers/StorePanelProvider.php
 cp "$starter_root/demo/stubs/web.php" routes/web.php
@@ -30,10 +52,10 @@ php artisan sunrice:assets
 php artisan sunrice:roles
 php artisan account:install --no-interaction
 php artisan commerce:install --no-interaction
-# Opt the disposable demo into the native popup when the installed Commerce supports it.
-if [[ -f config/commerce.php ]]; then
+# Sela opts its disposable demo into the native size-guide popup.
+if [[ "$store" == sela && -f config/commerce.php ]]; then
     sed -i "s/'size_guide_presentation' => 'accordion'/'size_guide_presentation' => 'popup'/" config/commerce.php
 fi
 php artisan storage:link
-php artisan sela:import --demo
-printf '\nTo serve the demo, run in %s: php artisan serve --host=127.0.0.1 --port=8765\n' "$PWD"
+php artisan commerce:starter "$store" --demo
+printf '\nTo serve the %s demo, run in %s: php artisan serve --host=127.0.0.1 --port=8765\n' "$name" "$PWD"

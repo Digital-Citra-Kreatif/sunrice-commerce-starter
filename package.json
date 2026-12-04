@@ -4,9 +4,13 @@
     "scripts": {
         "test:browser": "node --test stores/sela/tests/storefront.test.cjs",
         "test:browser:sela": "node --test stores/sela/tests/storefront.test.cjs",
-        "test:browser:kain": "node --test stores/kain/tests/storefront.test.cjs"
+        "test:browser:kain": "node --test stores/kain/tests/storefront.test.cjs",
+        "build:furnishop": "tailwindcss -i stores/furnishop/resources/css/furnishop.css -o stores/furnishop/public/furnishop.css --minify",
+        "test:browser:furnishop": "node --test stores/furnishop/tests/storefront.test.cjs"
     },
     "devDependencies": {
-        "playwright": "^1.61.0"
+        "@tailwindcss/cli": "4.3.5",
+        "playwright": "^1.61.0",
+        "tailwindcss": "4.3.5"
     }
 }

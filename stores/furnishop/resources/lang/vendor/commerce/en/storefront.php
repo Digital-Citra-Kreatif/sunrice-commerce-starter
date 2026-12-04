@@ -1,0 +1,14 @@
+<?php
+
+/*
+ * Furnishop wording for Commerce's own English storefront strings, merged over
+ * sunrice/commerce's lang/en/storefront.php while FURNISHOP_STOREFRONT is on. An app's
+ * lang/vendor/commerce/en/storefront.php still wins.
+ */
+return [
+    'theme' => [
+        // The cart summary's two assurances.
+        'shipping_estimate' => 'Delivery and placement in Java & Bali.',
+        'secure_checkout' => '14-day returns on in-stock pieces, 5-year frame warranty',
+    ],
+];

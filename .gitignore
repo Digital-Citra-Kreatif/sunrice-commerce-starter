@@ -1,5 +1,6 @@
 /.demo/
 /.demo-kain/
+/.demo-furnishop/
 /vendor/
 /node_modules
 /.env

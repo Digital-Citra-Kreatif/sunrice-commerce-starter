@@ -12,9 +12,9 @@ use Sunrice\Commerce\Orders\Models\Order;
 [$script, $root, $state] = $argv + [null, null, null];
 $store = $argv[3] ?? 'sela';
 $command = $argv[4] ?? "$store:import";
-if (! is_string($root) || ! in_array($state, ['blank', 'populated'], true) || ! in_array($store, ['sela', 'kain'], true)
+if (! is_string($root) || ! in_array($state, ['blank', 'populated'], true) || ! in_array($store, ['sela', 'kain', 'furnishop'], true)
     || ! in_array($command, ["$store:import", 'commerce:starter', 'sunrice-commerce:starter'], true)) {
-    throw new InvalidArgumentException('Usage: php tests/import.php /path/to/app blank|populated [sela|kain] [STORE:import|commerce:starter|sunrice-commerce:starter]');
+    throw new InvalidArgumentException('Usage: php tests/import.php /path/to/app blank|populated [sela|kain|furnishop] [STORE:import|commerce:starter|sunrice-commerce:starter]');
 }
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
@@ -41,7 +41,8 @@ $hostFiles = [
 ];
 $stagedFiles = [
     "config/$store.php", 'public/vendor/sunrice-starter/tokens.css',
-    ...['sela' => ['public/vendor/sela/storefront.css', 'public/vendor/sela/product.js'], 'kain' => ['public/vendor/kain/kain.css', 'public/vendor/kain/kain.js']][$store],
+    ...['sela' => ['public/vendor/sela/storefront.css', 'public/vendor/sela/product.js'], 'kain' => ['public/vendor/kain/kain.css', 'public/vendor/kain/kain.js'],
+        'furnishop' => ['public/vendor/furnishop/furnishop.css', 'public/vendor/furnishop/furnishop.js', 'public/vendor/furnishop/images/living-room.webp']][$store],
 ];
 $before = $fingerprint($hostFiles);
 $stagedBefore = $fingerprint($stagedFiles);

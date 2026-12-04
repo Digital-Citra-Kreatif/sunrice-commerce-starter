@@ -22,7 +22,7 @@ In practice:
 - A shopping behaviour, such as a cart count, a sticky buy bar, a gallery counter or a price label, goes to Commerce as a setting, a Blade component or a slot. A store then turns it on, places it and styles it.
 - Identity, session, signup and portal policy go to Sunrice Account. Editable content goes in CMS entries.
 - A store's folder holds its look and placement: layout, CSS, small presentation scripts, copy, assets, sample data and config.
-- Every template a store overrides appears in its README's **Overrides** table with the reason: [Sela](../stores/sela/README.md#overrides) and [KAIN](../stores/kain/README.md#overrides).
+- Every template a store overrides appears in its README's **Overrides** table with the reason: [Sela](../stores/sela/README.md#overrides), [KAIN](../stores/kain/README.md#overrides) and [Furnishop](../stores/furnishop/README.md#overrides).
 
 ## Repository structure
 
@@ -37,7 +37,8 @@ base/
 stores/
   sela/                 Sela\Storefront: config/, public/, resources/, src/, tests/, README.md
   kain/                 Kain\Storefront: config/, public/, resources/, src/, tests/, README.md
-bin/                    demo-install (--store=sela|kain) and import-into-app
+  furnishop/            Furnishop\Storefront: the same, plus resources/css (Tailwind source) and resources/images
+bin/                    demo-install (--store=sela|kain|furnishop) and import-into-app
 demo/stubs/             host-app stubs the demo installer copies
 tests/import.php        existing-app import check for any store
 ```
@@ -54,6 +55,7 @@ The shell `starter::shell` keeps what every layout needs: Commerce's asset inclu
 | --- | --- | --- | --- |
 | Sela Rajut | `sela` | `SELA_STOREFRONT`, `SELA_DEMO` | [Sela overrides](../stores/sela/README.md#overrides) |
 | KAIN | `kain` | `KAIN_STOREFRONT` | [KAIN overrides](../stores/kain/README.md#overrides) |
+| Furnishop | `furnishop` | `FURNISHOP_STOREFRONT` | [Furnishop overrides](../stores/furnishop/README.md#overrides) |
 
 KAIN was Commerce's bundled demo, installed with `commerce:install --starter --demo`. Commerce 0.6 removed it. It now lives here, and Commerce's `commerce:install --starter` stops and points to `commerce:starter kain`. KAIN carries the shell CSS, menu script and template copy that only its templates use, so it keeps its look once Commerce no longer ships them.
 

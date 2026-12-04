@@ -6,6 +6,7 @@ Storefront starters for Sunrice Commerce, on a shared base. Each starter is a co
 | --- | --- | --- | --- |
 | [Sela Rajut](stores/sela/README.md) | `sela` | An Indonesian knitwear studio: editorial homepage, journal and story pages, pine and linen palette, a mobile bottom bar and an edge-to-edge product page. | Indonesian |
 | [KAIN](stores/kain/README.md) | `kain` | An apparel store with women, men and kids departments: a clean product-first look with a mega menu, flash sale, bundles, digital products and a demo customer with orders. Formerly Commerce’s bundled demo. | Indonesian or English |
+| [Furnishop](stores/furnishop/README.md) | `furnishop` | A solid-teak and linen furniture store: full-bleed editorial home page, a mega menu with room photos, a filtered catalog with grid and list views, an editorial product page, studio photography, reviews and a demo customer. | English |
 
 ## Repository layout
 
@@ -13,6 +14,7 @@ Storefront starters for Sunrice Commerce, on a shared base. Each starter is a co
 base/          shared by every store: the page shell, Blade components, design tokens and the importer framework
 stores/sela/   Sela Rajut: config, views, styles, scripts, assets, sample data, importer and tests
 stores/kain/   KAIN: the same, for the apparel demo
+stores/furnishop/  Furnishop: the same, for the furniture demo, with its Tailwind stylesheet source
 bin/           demo-install and import-into-app
 tests/         the existing-app import check for any store
 ```
@@ -28,7 +30,8 @@ git clone https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git
 cd sunrice-commerce-starter
 bin/demo-install                 # Sela Rajut in .demo
 bin/demo-install --store=kain    # KAIN in .demo-kain
-cd .demo                         # or .demo-kain
+bin/demo-install --store=furnishop  # Furnishop in .demo-furnishop (English)
+cd .demo                         # or .demo-kain, .demo-furnishop
 php artisan serve --host=127.0.0.1 --port=8765
 ```
 
@@ -44,19 +47,23 @@ Add any available size and color to the cart. At checkout, Account’s sign-in p
 
 Sign in as the demo customer `customer@example.com` with the password `password` to see addresses, orders in several states, a download and a wishlist. Shipping covers Java and Bali, the rest of Indonesia and store pickup. Payment is by bank transfer, QRIS or cash on delivery in Greater Jakarta. All of it is demo data, and nothing is charged. The vouchers are `HALOKAIN`, `HEMAT50` and `ONGKIRGRATIS`. A weekend flash sale starts six hours before the import and runs for about two and a half days after it.
 
+### Furnishop
+
+Sign in as the demo customer `customer@furnishop.test` with the password `password`, or create an account. Delivery and placement covers Java and Bali, free from Rp8.000.000, with pickup at the Dago showroom. Payment is by bank transfer or pay on delivery in Jakarta, Banten and West Java. `FURNI10` takes 10% off orders from Rp3.000.000. The demo installer also requires Account's main branch and leaves out Commerce's store-portal configuration, as the original app did; see the [Furnishop README](stores/furnishop/README.md#install).
+
 ## Import into an existing Sunrice Commerce app
 
 The package needs Commerce 0.6, which provides `commerce:starter`, `Sunrice\Commerce\Starters\StarterRegistry` and the storefront components the stores use. 0.6 is not tagged yet, so for now the app requires Commerce's main branch (see [Compatibility](#compatibility)). Once the package is installed:
 
 ```bash
 php artisan commerce:starter --list
-php artisan commerce:starter kain --dry-run    # or sela
+php artisan commerce:starter kain --dry-run    # or sela, furnishop
 php artisan commerce:starter kain
 ```
 
 This is also where Commerce now sends `commerce:install --starter`: Commerce 0.6 no longer bundles KAIN, and that option stops before installing anything and points to `commerce:starter kain`. Run `php artisan commerce:install` (with `--templates` or `--demo` as before) and then `php artisan commerce:starter kain`. A store that had published Commerce's old KAIN templates keeps its copies; `commerce:starter kain --dry-run` shows what the maintained KAIN would stage beside them.
 
-`php artisan sunrice-commerce:starter` is an alias. Both forward `--dry-run` and `--demo` to the store’s importer, `sela:import` or `kain:import`, which can also be run directly with the same options.
+`php artisan sunrice-commerce:starter` is an alias. Both forward `--dry-run` and `--demo` to the store’s importer, `sela:import`, `kain:import` or `furnishop:import`, which can also be run directly with the same options.
 
 To install the package anonymously and stage a store at once, run this from the app’s Laravel root if `repositories.sunrice-starter` is free in the app’s Composer configuration. Replace `kain` with `sela` for Sela.
 
@@ -66,15 +73,16 @@ composer config repositories.sunrice-starter '{"type":"vcs","url":"https://githu
 
 To check compatibility and the existing repository entry before Composer runs, use a reviewed checkout of this repository. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --store=kain --dry-run`, then repeat without `--dry-run`. The bootstrap requires an installed and locked Commerce 0.6 release, or Commerce's main branch at `cbd67f5` or newer. It refuses a different repository already using the `sunrice-starter` key. Rerun the import command at any time to stage missing files.
 
-This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled, or register `Sela\Storefront\StarterServiceProvider` and `Kain\Storefront\StarterServiceProvider` in the app. The bootstrap does not upgrade Commerce or rewrite its constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
+This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled, or register `Sela\Storefront\StarterServiceProvider`, `Kain\Storefront\StarterServiceProvider` and `Furnishop\Storefront\StarterServiceProvider` in the app. The bootstrap does not upgrade Commerce or rewrite its constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
 
 **Default import.** Composer adds the repository and the package to the host manifest and lockfile. The command skips Composer scripts, including Laravel’s default post-update hook that can republish vendor assets with `--force`. It runs package discovery explicitly. The import then publishes missing files to `config/{slug}.php`, `public/vendor/{slug}` and `public/vendor/sunrice-starter`. It keeps existing files, `.env`, application routes, the database, the homepage, and customer, shipping, payment, promotion and mail settings. It runs no migrations and creates no demo records. On an upgrade, compare any customized published assets with the new versions before deliberately republishing them.
 
-**Activate and revert.** Set `SELA_STOREFRONT=true` or `KAIN_STOREFRONT=true` in the host environment, not both. Refresh Laravel’s configuration cache through the normal deployment process, or run `php artisan config:clear` during local development. Sela replaces the default Commerce and Account layout choice (`cms.layout`) with `sela::layout`. KAIN serves its templates under the app-style names Commerce’s starter theme used: `cms.layout`, `cms.home`, `cms.collections.pages.show`, `cms.search` and `errors.404`. An explicitly configured custom layout and app-level views at the same paths keep precedence in both cases. The CMS still owns the current homepage. Set the setting back to `false` and refresh the configuration to return to the host’s previous layout. The staged files and any explicitly seeded data remain.
+**Activate and revert.** Set one of `SELA_STOREFRONT=true`, `KAIN_STOREFRONT=true` or `FURNISHOP_STOREFRONT=true` in the host environment, not more than one. Refresh Laravel’s configuration cache through the normal deployment process, or run `php artisan config:clear` during local development. Sela replaces the default Commerce and Account layout choice (`cms.layout`) with `sela::layout`. KAIN serves its templates under the app-style names Commerce’s starter theme used: `cms.layout`, `cms.home`, `cms.collections.pages.show`, `cms.search` and `errors.404`. Furnishop does the same for `cms.*`, `commerce.*` and `errors.404` and Account's `vendor/account` views; its [README](stores/furnishop/README.md#overrides) lists them. An explicitly configured custom layout and app-level views at the same paths keep precedence in every case. The CMS still owns the current homepage. Set the setting back to `false` and refresh the configuration to return to the host’s previous layout. The staged files and any explicitly seeded data remain.
 
 **Optional demo data.** Seed a demo only into a disposable local or testing app with the default Commerce catalog configuration. Preview it with `php artisan commerce:starter {slug} --demo --dry-run`, then run it without `--dry-run`. The first demo import refuses existing products, an assigned homepage, customer data, checkout setup or promotions. A repeat can fill in missing sample content and keeps what exists. To remove a seeded demo, use a disposable app or restore its previous database and media backup.
 
 - **Sela** needs Indonesian as the primary CMS language, `SELA_STOREFRONT=true` and `SELA_DEMO=true`, and the log mailer. It also refuses conflicting page slugs. It creates the sample catalog and editorial pages and assigns the demo homepage. It configures simulated shipping and cash on delivery, the `SELA10` voucher and the demo signup policy.
+- **Furnishop** needs English as the primary CMS language and `FURNISHOP_STOREFRONT=true`. It imports Indonesian regions when the app has none, and creates the furniture catalog with photography, pages, menus, redirects, shipping, payments, the `FURNI10` voucher, reviews and the demo customer `customer@furnishop.test` with the password `password`. The same seeder runs from the app's `migrate --seed` when its `DatabaseSeeder` calls `Furnishop\Storefront\Seeders\DatabaseSeeder`.
 - **KAIN** needs Indonesian or English as the primary CMS language, `KAIN_STOREFRONT=true` and Indonesian regions down to districts (`php artisan commerce:regions:import`). It creates the apparel catalog with placeholder SVG artwork, pages, menus, site globals, shipping, payments, promotions, and the demo customer `customer@example.com` with the password `password`. Use it only where that known login is acceptable.
 
 ## Customize Sela
@@ -111,23 +119,30 @@ On Commerce 0.5 and later, a fresh store uses Account’s store portal for check
 ```bash
 php stores/sela/tests/seed.php      # app directory argument optional (.demo)
 php stores/kain/tests/seed.php      # app directory argument optional (.demo-kain)
-php tests/import.php APP blank|populated sela|kain [commerce:starter]
+php stores/furnishop/tests/seed.php # app directory argument optional (.demo-furnishop)
+stores/furnishop/tests/run.sh APP   # Furnishop's feature tests (PHPUnit) inside an app
+php tests/import.php APP blank|populated sela|kain|furnishop [commerce:starter]
 npm ci
 npx playwright install chromium
 npm run test:browser:sela           # serve .demo at SELA_URL (default http://127.0.0.1:8765)
 npm run test:browser:kain           # serve .demo-kain at KAIN_URL (default http://127.0.0.1:8766)
+npm run test:browser:furnishop      # serve .demo-furnishop at FURNISHOP_URL (default http://127.0.0.1:8767)
 ```
 
-Both browser suites create orders and consume demo stock, so run them against disposable apps. Screenshots go to the ignored `test-results/sela` and `test-results/kain`.
+The Sela and KAIN suites create orders and consume demo stock, and the Furnishop suite fills the demo customer's cart and wishlist, so run them against disposable apps. Screenshots go to the ignored `test-results/{sela,kain,furnishop}`.
 
 The Sela suite creates an account, verifies it through the local mail log and places a cash-on-delivery order. It also checks editorial links, collection and sale filters, search, the gallery and variant availability, wishlist, cart, profile, checkout, order history and mobile overflow. For custom paths, set `SELA_APP`, `SELA_URL` and, optionally, `SELA_SCREENSHOTS`. Match the demo app’s `APP_URL` to `SELA_URL` for signed email links. With `catalog.size_guide_presentation` set to `'popup'`, set `SELA_REQUIRE_SIZE_GUIDE_POPUP=1` to also test the native size-guide popup’s scroll, focus and no-script behavior at all three widths. `npm run test:browser` still runs the Sela suite.
 
 The KAIN suite checks the home page, the mobile menu drawer and desktop mega menu, header search, content pages, CMS search and the 404 page. It also signs in as the demo customer and places a bank-transfer order, at 1440px and 390px. Set `KAIN_URL` and, optionally, `KAIN_SCREENSHOTS`.
 
+The Furnishop suite checks the home page, header search, catalog, a category, the showroom, care and policy pages (no Commerce starter text left), the /contact and /faq redirects and the 404 page. It also adds to the cart (opening the cart drawer on desktop), signs in as the demo customer, saves to the wishlist and opens checkout, at 1440px and 390px. Set `FURNISHOP_URL` and, optionally, `FURNISHOP_SCREENSHOTS`.
+
+Furnishop's stylesheet is built from `stores/furnishop/resources/css/furnishop.css` with `npm run build:furnishop`; commit the result in `stores/furnishop/public/furnishop.css`.
+
 ## Documentation
 
 - [Storefront architecture and starter author guide](docs/storefront-architecture.md), including the rule for new work and how to add a store
-- [Sela](stores/sela/README.md) and [KAIN](stores/kain/README.md), with each store’s overrides
+- [Sela](stores/sela/README.md), [KAIN](stores/kain/README.md) and [Furnishop](stores/furnishop/README.md), with each store’s overrides
 - [Verification results](docs/verification.md)
 - [Upstream candidates](docs/upstream-candidates.md)
 - [Sela photography and fonts](docs/assets.md)

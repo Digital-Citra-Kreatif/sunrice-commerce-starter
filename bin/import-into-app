@@ -11,8 +11,8 @@ for option in "$@"; do
     case "$option" in
         --dry-run) dry_run=true ;;
         --version=*) version="${option#*=}" ;;
-        --store=sela|--store=kain) store="${option#*=}" ;;
-        *) printf 'Usage: %s [--dry-run] [--store=sela|kain] [--version=dev-main]\n' "$0" >&2; exit 2 ;;
+        --store=sela|--store=kain|--store=furnishop) store="${option#*=}" ;;
+        *) printf 'Usage: %s [--dry-run] [--store=sela|kain|furnishop] [--version=dev-main]\n' "$0" >&2; exit 2 ;;
     esac
 done
 

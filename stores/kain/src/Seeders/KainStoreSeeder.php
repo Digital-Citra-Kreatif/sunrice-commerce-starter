@@ -561,7 +561,8 @@ class KainStoreSeeder extends Seeder
             'hero_text' => $this->t('Koleksi esensial baru: rajut merino, jaket ringan dan kaus Supima. Gratis ongkir di atas Rp500.000.', 'New essentials: merino knits, light jackets and Supima tees. Free shipping over Rp500,000.'),
             'hero_image' => $hero, 'hero_button' => $this->t('Belanja koleksi baru', 'Shop new arrivals'), 'hero_link' => '/products?sort=newest',
         ], 'home', 'cms.home');
-        if (app(SiteSettings::class)->homepage !== $home->id) {
+        // Only on the first install: a repeat keeps the homepage an editor chose since.
+        if ($this->firstInstall && app(SiteSettings::class)->homepage !== $home->id) {
             app(SetHomepage::class)->handle($home);
         }
         $this->page($pages, $this->t('tentang-kami', 'about'), $this->t('Tentang Kami', 'About us'), [

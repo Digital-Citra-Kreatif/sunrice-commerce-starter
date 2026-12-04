@@ -18,34 +18,27 @@
         }
     }
 
-    const stage = page.querySelector('.commerce-product__gallery .commerce-gallery__stage');
-    const thumbnails = page.querySelector('.commerce-product__gallery .commerce-gallery__thumbs');
-    const images = stage?.querySelectorAll('[data-commerce-gallery-image]');
-    if (images?.length > 1 && thumbnails) {
-        const indicator = document.createElement('span');
-        indicator.className = 'sela-gallery-index';
-        indicator.setAttribute('role', 'status');
-        indicator.setAttribute('aria-atomic', 'true');
-        stage.append(indicator);
-        const updateIndicator = () => {
-            const current = Number(thumbnails.querySelector('[aria-current]')?.dataset.commerceThumb ?? 0) + 1;
-            const label = `Foto ${current} dari ${images.length}`;
-            if (indicator.textContent !== label) indicator.textContent = label;
+    // Commerce's gallery counter is visual only, and Sela hides the thumbnails on phones, so announce the photo there.
+    const gallery = page.querySelector('.commerce-product__gallery[data-commerce-gallery]');
+    const mobile = matchMedia('(max-width: 820px)');
+    if (gallery?.querySelector('[data-commerce-gallery-counter]')) {
+        const status = document.createElement('span');
+        status.className = 'commerce-visually-hidden';
+        status.setAttribute('role', 'status');
+        gallery.append(status);
+        const announce = (index, count) => {
+            status.textContent = mobile.matches && count > 1 ? `Foto ${index + 1} dari ${count}` : '';
         };
-        new MutationObserver(updateIndicator).observe(thumbnails, {
-            subtree: true, attributes: true, attributeFilter: ['aria-current'],
-        });
-        updateIndicator();
+        gallery.addEventListener('commerce:gallery', ({ detail }) => announce(detail.index, detail.count));
+        // The first event can come before this script runs: start from the counter.
+        const counter = (name) => Number(gallery.querySelector(`[data-commerce-gallery-${name}]`)?.textContent);
+        announce(counter('current') - 1, counter('total'));
     }
 
-    const floating = page.querySelector('.commerce-buy-bar__controls');
-    const cart = page.querySelector('[data-sela-product-cart]');
+    // The buy bar hides its quantity copy on phones. Commerce validates the form's own field, so focus it when it is invalid.
+    const floating = page.querySelector('.commerce-buy-bar');
     const quantity = page.querySelector('.commerce-product__summary [data-commerce-add] input[name="quantity"]');
-    const mobile = matchMedia('(max-width: 820px)');
-    if (floating && cart && quantity) {
-        floating.prepend(cart.content.cloneNode(true));
-        floating.classList.add('sela-pdp-buy');
-        // Commerce submits and validates its original form. Focus that field if its mobile copy is hidden.
+    if (floating && quantity) {
         floating.addEventListener('click', (event) => {
             if (!mobile.matches || !event.target.closest('.commerce-add__button') || quantity.validity.valid) return;
             event.stopPropagation();

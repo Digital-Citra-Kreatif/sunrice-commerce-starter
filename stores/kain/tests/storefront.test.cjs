@@ -50,6 +50,10 @@ async function shell(width) {
         assert.equal(await page.locator('link[href*="/vendor/kain/kain.css"]').count(), 1);
         assert.equal(await page.locator('script[src*="/vendor/kain/kain.js"]').count(), 1);
         assert.equal(await page.getByRole('link', { name: 'Langsung ke konten' }).count(), 1);
+        // Commerce's bottom navigation is opt-in (KAIN_BOTTOM_NAV=true in the app; set it here too).
+        const bottomNav = page.locator('nav.commerce-bottom-nav');
+        assert.equal(await bottomNav.count(), process.env.KAIN_BOTTOM_NAV === 'true' ? 1 : 0);
+        if (process.env.KAIN_BOTTOM_NAV === 'true') assert.equal(await bottomNav.isVisible(), mobile);
         assert(await noOverflow(page), 'Horizontal overflow on the home page');
         await capture(page, `${screen}-home`);
 

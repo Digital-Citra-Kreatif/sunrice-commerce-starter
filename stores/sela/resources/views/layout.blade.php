@@ -2,7 +2,6 @@
     use Sunrice\Account\Facades\Account;
     use Sunrice\Account\Routing\AccountRoutes;
     use Sunrice\Cms\Site\Page;
-    use Sunrice\Commerce\Storefront\Layout;
     use Sela\Storefront\CatalogLink;
 
     $storeName = config('sela.name');
@@ -13,18 +12,17 @@
     $page = cms_page();
     $productCollection = in_array($page?->collection?->handle, config('commerce.catalog.collections', ['products']), true);
     $productPage = $productCollection && $page?->type === Page::ENTRY;
-    $taxonomyHandle = $page?->taxonomy?->handle ?? $page?->term?->term?->taxonomy?->handle;
-    $catalogArea = $productCollection || ($taxonomyHandle !== null && in_array($taxonomyHandle, [
-        config('commerce.catalog.category_taxonomy'), config('commerce.catalog.brand_taxonomy'), config('commerce.catalog.tag_taxonomy'),
-    ], true));
     $accountArea = request()->routeIs('sunrice.account.*', 'commerce.account.*');
     $showDemoMail = config('sela.demo') && $accountArea && (
         request()->routeIs('sunrice.account.verification.notice*', 'sunrice.account.password.request*')
         || in_array(session('account.status'), [__('account::auth.register.check_email'), __('account::auth.verify.sent'), __('account::auth.reset.sent')], true)
     );
-    $hasDock = ! $productPage
-        && ! request()->routeIs('commerce.checkout*', 'commerce.order*', 'commerce.confirm-payment*', 'commerce.quote*')
+    // Commerce's bottom navigation, left off the checkout and order pages and the sign-in pages.
+    // On a product page Commerce swaps it for the buy bar, one sticky bar at a time. Koleksi is
+    // the catalog link (sela.catalog_path); Commerce marks it current on the pages below it.
+    $hasDock = ! request()->routeIs('commerce.checkout*', 'commerce.order*', 'commerce.confirm-payment*', 'commerce.quote*')
         && (! $accountArea || Account::user() !== null);
+    $dockItems = ['home', ['key' => 'shop', 'label' => 'Koleksi', 'url' => $catalog, 'icon' => 'grid'], 'cart', 'account'];
 @endphp
 @extends('starter::shell', [
     'htmlClass' => 'sela-site',
@@ -70,9 +68,6 @@
             </nav>
         </div>
     </header>
-    @if ($hasDock)
-        @include('sela::shopping-navigation')
-    @endif
 @endsection
 
 @section('starter.main')
@@ -106,6 +101,9 @@
         </div>
         <p class="sela-footer__note">© {{ now()->year }} {{ $storeName }} @if (config('sela.demo')) · Demo Sunrice Commerce @endif</p>
     </footer>
+    @if ($hasDock)
+        <x-commerce::bottom-nav :items="$dockItems" />
+    @endif
 @endsection
 
 @section('starter.scripts')

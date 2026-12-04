@@ -46,13 +46,15 @@ Sign in as the demo customer `customer@example.com` with the password `password`
 
 ## Import into an existing Sunrice Commerce app
 
-The package needs Commerce 0.5, which provides `commerce:starter` and `Sunrice\Commerce\Starters\StarterRegistry`. Once the package is installed:
+The package needs Commerce 0.6, which provides `commerce:starter`, `Sunrice\Commerce\Starters\StarterRegistry` and the storefront components the stores use. 0.6 is not tagged yet, so for now the app requires Commerce's main branch (see [Compatibility](#compatibility)). Once the package is installed:
 
 ```bash
 php artisan commerce:starter --list
 php artisan commerce:starter kain --dry-run    # or sela
 php artisan commerce:starter kain
 ```
+
+This is also where Commerce now sends `commerce:install --starter`: Commerce 0.6 no longer bundles KAIN, and that option stops before installing anything and points to `commerce:starter kain`. Run `php artisan commerce:install` (with `--templates` or `--demo` as before) and then `php artisan commerce:starter kain`. A store that had published Commerce's old KAIN templates keeps its copies; `commerce:starter kain --dry-run` shows what the maintained KAIN would stage beside them.
 
 `php artisan sunrice-commerce:starter` is an alias. Both forward `--dry-run` and `--demo` to the store’s importer, `sela:import` or `kain:import`, which can also be run directly with the same options.
 
@@ -62,7 +64,7 @@ To install the package anonymously and stage a store at once, run this from the 
 composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}' && composer require digital-citra-kreatif/sunrice-commerce-starter:dev-main --no-interaction --no-scripts && php artisan package:discover && php artisan commerce:starter kain
 ```
 
-To check compatibility and the existing repository entry before Composer runs, use a reviewed checkout of this repository. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --store=kain --dry-run`, then repeat without `--dry-run`. The bootstrap requires an installed and locked Commerce 0.5 release. It refuses a different repository already using the `sunrice-starter` key. Rerun the import command at any time to stage missing files.
+To check compatibility and the existing repository entry before Composer runs, use a reviewed checkout of this repository. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --store=kain --dry-run`, then repeat without `--dry-run`. The bootstrap requires an installed and locked Commerce 0.6 release, or Commerce's main branch at `cbd67f5` or newer. It refuses a different repository already using the `sunrice-starter` key. Rerun the import command at any time to stage missing files.
 
 This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled, or register `Sela\Storefront\StarterServiceProvider` and `Kain\Storefront\StarterServiceProvider` in the app. The bootstrap does not upgrade Commerce or rewrite its constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
 
@@ -92,9 +94,17 @@ This path uses anonymous HTTPS Git through Composer and needs no GitHub account 
 
 ## Compatibility
 
-The tested baseline is Laravel 13.45.0, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.2.3 and Commerce 0.5.0. The package requires Commerce `^0.5.0` and Account `^0.2.2`. Commerce 0.5.0 is the first release with the shared `commerce:starter` command and the Account profile handoff that Sela needs. A later Commerce minor release, such as one that removes its bundled KAIN, needs a matching constraint here before hosts can upgrade.
+The tested baseline is Laravel 13.45.0, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.2.3 and Commerce main at `cbd67f5`, which will be released as 0.6. The package requires Commerce `^0.6 || dev-main` and Account `^0.2.2`.
 
-On Commerce 0.5.0, a fresh store uses Account’s store portal for checkout sign-in (`/account/portal/store/login`). Account 0.2.3 shows sign-in and account creation as two tabs on one page. Both starters render those pages in their own layouts.
+| Commerce | Starters |
+| --- | --- |
+| 0.6 (when tagged) | Supported. |
+| `dev-main` at `cbd67f5` or newer | Supported until 0.6 is tagged. Composer only installs a branch when the app asks for it, so require it in the app first: `composer require sunrice/commerce:dev-main -W`. Earlier main builds lack the components below and are not supported. |
+| 0.5 | Not supported by this version. Pin the package to a commit from before the switch to Commerce's components (it requires Commerce `^0.5.0`). |
+
+Commerce 0.6 removes its bundled KAIN theme and adds the storefront components both stores now use: `<x-commerce::bottom-nav>`, one sticky bar at a time (`html[data-commerce-sticky]`, `--commerce-sticky-space`), the `product.buy_bar` slot and the gallery counter. Sela's own bottom bar and product script depended on 0.5 markup, so keeping 0.5 support would mean shipping both versions of each; the package requires 0.6 instead. Once 0.6.0 is tagged, the `dev-main` alternative can be dropped.
+
+On Commerce 0.5 and later, a fresh store uses Account’s store portal for checkout sign-in (`/account/portal/store/login`). Account 0.2.3 shows sign-in and account creation as two tabs on one page. Both starters render those pages in their own layouts.
 
 ## Verification
 

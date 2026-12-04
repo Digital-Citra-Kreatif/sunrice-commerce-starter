@@ -41,7 +41,8 @@ if [[ "$store" == sela ]]; then
 fi
 
 composer config repositories.sunrice-starter path "$starter_root"
-composer require digital-citra-kreatif/sunrice-commerce-starter:@dev --no-interaction
+# Commerce 0.6 is not tagged yet: its main branch (cbd67f5 or newer) has the components the stores use.
+composer require sunrice/commerce:dev-main digital-citra-kreatif/sunrice-commerce-starter:@dev --no-interaction -W
 cp "$starter_root/demo/stubs/User.php" app/Models/User.php
 cp "$starter_root/demo/stubs/StorePanelProvider.php" app/Providers/StorePanelProvider.php
 cp "$starter_root/demo/stubs/web.php" routes/web.php

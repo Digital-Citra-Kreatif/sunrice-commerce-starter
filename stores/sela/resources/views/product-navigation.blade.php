@@ -11,8 +11,3 @@
         </a>
     @endif
 </nav>
-@if (commerce_feature('cart'))
-    <template data-sela-product-cart>
-        <a class="sela-pdp-cart" href="{{ commerce_url('commerce.cart') }}">@include($L::view('partials.icon'), ['name' => 'bag']) <span>Keranjang</span></a>
-    </template>
-@endif

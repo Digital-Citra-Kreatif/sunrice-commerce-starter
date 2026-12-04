@@ -31,6 +31,7 @@ final class StarterServiceProvider extends BaseProvider
         $this->useAppViewFallbacks();
         $this->useLayout('sela::layout');
         Commerce::registerStorefrontSlot('product.after_summary', 'sela::size-guide-link');
+        Commerce::registerStorefrontSlot('product.buy_bar', 'sela::buy-bar-cart');
         if (config('sela.demo')) {
             Commerce::registerStorefrontSlot('checkout.before', 'sela::checkout-demo-note');
             $this->app->booted(function (): void {

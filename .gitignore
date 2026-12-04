@@ -1,4 +1,5 @@
 /.demo/
+/.demo-kain/
 /vendor/
 /node_modules
 /.env

@@ -1,22 +1,26 @@
 {
     "name": "digital-citra-kreatif/sunrice-commerce-starter",
-    "description": "Sela Rajut, an Indonesian knitwear storefront for Sunrice Commerce.",
+    "description": "Storefront starters for Sunrice Commerce: Sela Rajut and KAIN, on a shared base.",
     "type": "library",
     "require": {
         "php": "^8.4",
+        "dompdf/dompdf": "^3.1",
         "laravel/framework": "^13.0",
-        "sunrice/account": "^0.2.1",
-        "sunrice/commerce": "dev-main#c9ae9275d1c2a178b13ede5e367a5b7e48cc6229"
+        "sunrice/account": "^0.2.2",
+        "sunrice/commerce": "^0.5.0"
     },
     "autoload": {
         "psr-4": {
-            "Sela\\Storefront\\": "src/"
+            "Sunrice\\CommerceStarter\\": "base/src/",
+            "Sela\\Storefront\\": "stores/sela/src/",
+            "Kain\\Storefront\\": "stores/kain/src/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Sela\\Storefront\\StarterServiceProvider"
+                "Sela\\Storefront\\StarterServiceProvider",
+                "Kain\\Storefront\\StarterServiceProvider"
             ]
         }
     }

@@ -11,7 +11,7 @@ use Sunrice\Commerce\Catalog\Models\Variant;
 use Sunrice\Commerce\Promotions\Vouchers\Voucher;
 use Sunrice\Commerce\Shipping\Models\ShippingZone;
 
-$demo = $argv[1] ?? dirname(__DIR__).'/.demo';
+$demo = $argv[1] ?? dirname(__DIR__, 3).'/.demo';
 require $demo.'/vendor/autoload.php';
 $app = require $demo.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();

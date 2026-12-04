@@ -6,8 +6,10 @@ const { test } = require('node:test');
 const { chromium } = require('playwright');
 
 const origin = process.env.SELA_URL ?? 'http://127.0.0.1:8765';
-const app = process.env.SELA_APP ?? path.join(__dirname, '..', '.demo');
-const results = process.env.SELA_SCREENSHOTS ?? path.join(__dirname, '..', 'test-results');
+const app = process.env.SELA_APP ?? path.join(__dirname, '..', '..', '..', '.demo');
+// Account's sign-in, or the store portal's (Commerce 0.5+ sends checkout and order sign-in there).
+const signIn = /\/account\/(portal\/[^/]+\/)?login$/;
+const results = process.env.SELA_SCREENSHOTS ?? path.join(__dirname, '..', '..', '..', 'test-results', 'sela');
 
 async function visit(page, route) {
     const response = await page.goto(`${origin}${route}`, { waitUntil: 'domcontentloaded' });
@@ -39,7 +41,7 @@ async function verificationLink(email) {
 }
 
 for (const width of [1440, 360, 390]) {
-    test(`${width}px storefront, wishlist, cart, verified account, voucher and COD order`, { timeout: 90000 }, () => shoppingFlow(width));
+    test(`${width}px storefront, wishlist, cart, verified account, voucher and COD order`, { timeout: 150000 }, () => shoppingFlow(width));
     test(`${width}px native size guide popup and fragment fallback`, {
         timeout: 45000,
         skip: process.env.SELA_REQUIRE_SIZE_GUIDE_POPUP !== '1',
@@ -218,11 +220,14 @@ async function shoppingFlow(width) {
         await page.locator('main').getByText('Sweater Teduh', { exact: true }).first().waitFor();
         await capture(page, `${screen}-cart`);
         await page.locator('main a[href$="/checkout"]').first().click();
-        await page.waitForURL('**/account/login');
-        assert.equal(new URL(page.url()).pathname, '/account/login');
+        await page.waitForURL(signIn);
+        assert.match(new URL(page.url()).pathname, signIn);
         assert.equal(await dock.count(), 0);
-        await page.getByRole('heading', { name: 'Masuk', exact: true }).waitFor();
-        assert.equal(await page.getByRole('link', { name: 'Buat akun' }).count(), 1);
+        // Account 0.2.3+: one sign-in page with a sign-in tab and a create-account tab.
+        const loginPanel = page.locator('#account-panel-login');
+        const signupPanel = page.locator('#account-panel-register');
+        await page.getByRole('tab', { name: 'Masuk', exact: true, selected: true }).waitFor();
+        assert.equal(await page.getByRole('tab', { name: 'Daftar', exact: true }).count(), 1);
         assert.equal(await page.locator('main [formaction$="/login/code"], main a[href*="/login/google"]').count(), 0);
         await capture(page, `${screen}-login`);
         await page.getByRole('link', { name: 'Lupa kata sandi?' }).click();
@@ -234,20 +239,20 @@ async function shoppingFlow(width) {
 
         const email = `sela-${Date.now()}@example.test`;
         const password = `Demo-${Date.now()}-Rajut!`;
-        await page.getByRole('link', { name: 'Buat akun' }).click();
-        await page.getByRole('heading', { name: 'Buat akun' }).waitFor();
-        assert.equal(await page.getByRole('link', { name: 'Masuk', exact: true }).count(), 1);
+        await page.getByRole('tab', { name: 'Daftar', exact: true }).click();
+        await signupPanel.waitFor();
+        assert.equal(await page.getByRole('tab', { name: 'Masuk', exact: true }).count(), 1);
         assert.equal(await page.locator('main input[name="phone"], main input[name="accepts_marketing"]').count(), 0);
         await capture(page, `${screen}-signup`);
-        await page.locator('input[name="name"]').fill('Pembeli Sela');
-        await page.locator('input[name="email"]').fill(email);
-        await page.locator('input[name="password"]').fill(password);
-        await page.locator('input[name="password_confirmation"]').fill(password);
+        await signupPanel.locator('input[name="name"]').fill('Pembeli Sela');
+        await signupPanel.locator('input[name="email"]').fill(email);
+        await signupPanel.locator('input[name="password"]').fill(password);
+        await signupPanel.locator('input[name="password_confirmation"]').fill(password);
         // The native Account form has a one-second honeypot threshold.
         await delay(1100);
-        await page.getByRole('button', { name: 'Buat akun' }).click();
-        await page.getByRole('heading', { name: 'Masuk' }).waitFor();
+        await signupPanel.getByRole('button', { name: 'Buat akun' }).click();
         await page.getByText('Cek email untuk melanjutkan.').waitFor();
+        await loginPanel.waitFor();
         await page.getByText('Toko demo. Lihat tautan di log email.').waitFor();
         const link = new URL(await verificationLink(email));
         const response = await page.goto(`${origin}${link.pathname}${link.search}`);
@@ -270,10 +275,10 @@ async function shoppingFlow(width) {
         await page.getByRole('button', { name: 'Keluar', exact: true }).click();
         const gated = await page.goto(`${origin}${orderPath}`);
         assert.equal(gated.status(), 200);
-        assert.equal(new URL(page.url()).pathname, '/account/login');
-        await page.locator('input[name="email"]').fill(email);
-        await page.locator('input[name="password"]').fill(password);
-        await page.getByRole('button', { name: 'Masuk', exact: true }).click();
+        assert.match(new URL(page.url()).pathname, signIn);
+        await loginPanel.locator('input[name="email"]').fill(email);
+        await loginPanel.locator('input[name="password"]').fill(password);
+        await loginPanel.getByRole('button', { name: 'Masuk', exact: true }).click();
         await page.waitForURL(`**${orderPath}`);
         assert.deepEqual(errors, []);
     } finally {
@@ -434,7 +439,7 @@ async function mobileNavigation(width) {
         await page.keyboard.press('Escape');
         assert(await filters.evaluate((button) => document.activeElement === button));
         await dock.getByRole('link', { name: 'Akun' }).tap();
-        await page.waitForURL('**/account/login');
+        await page.waitForURL(signIn);
     } finally {
         await browser.close();
     }

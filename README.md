@@ -1,81 +1,124 @@
-# Sunrice Commerce Starter
+# Sunrice Commerce starters
 
-Sela Rajut is an Indonesian knitwear demo storefront for Sunrice Commerce. It combines an editable Sunrice CMS homepage and editorial pages with Commerce’s catalog, variant gallery, inventory, IDR pricing, search, filters, wishlist, cart, checkout and orders. Sunrice Account handles sign-in, verification, profile and the account menu.
+Storefront starters for Sunrice Commerce, on a shared base. Each starter is a complete branded site around Commerce’s native catalog, cart, checkout and orders, Sunrice Account’s sign-in and profile, and Sunrice CMS pages. Each one imports into an existing Commerce app or installs as a local demo.
+
+| Starter | Slug | Look | Language |
+| --- | --- | --- | --- |
+| [Sela Rajut](stores/sela/README.md) | `sela` | An Indonesian knitwear studio: editorial homepage, journal and story pages, pine and linen palette, a mobile bottom bar and an edge-to-edge product page. | Indonesian |
+| [KAIN](stores/kain/README.md) | `kain` | An apparel store with women, men and kids departments: a clean product-first look with a mega menu, flash sale, bundles, digital products and a demo customer with orders. Formerly Commerce’s bundled demo. | Indonesian or English |
+
+## Repository layout
+
+```
+base/          shared by every store: the page shell, Blade components, design tokens and the importer framework
+stores/sela/   Sela Rajut: config, views, styles, scripts, assets, sample data, importer and tests
+stores/kain/   KAIN: the same, for the apparel demo
+bin/           demo-install and import-into-app
+tests/         the existing-app import check for any store
+```
+
+It is one Composer package, `digital-citra-kreatif/sunrice-commerce-starter`, with a service provider per store. Installing it makes every store available to `commerce:starter`. A store changes nothing on the site until its `{SLUG}_STOREFRONT` setting is on, and only one storefront is active at a time. See the [architecture guide](docs/storefront-architecture.md#repository-structure) for why, and for how to add a store.
 
 ## Start a local demo
 
-Use Linux with PHP 8.4+, Composer 2, SQLite, and the Laravel and Sunrice PHP extensions, including PDO SQLite, GD and Fileinfo. A local install uses no API keys, Node build or external asset services.
+Use Linux with PHP 8.4+, Composer 2, SQLite, and the Laravel and Sunrice PHP extensions, including PDO SQLite, GD and Fileinfo. A local install uses no API keys and no Node build.
 
 ```bash
 git clone https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git
 cd sunrice-commerce-starter
-bin/demo-install
-cd .demo
+bin/demo-install                 # Sela Rajut in .demo
+bin/demo-install --store=kain    # KAIN in .demo-kain
+cd .demo                         # or .demo-kain
 php artisan serve --host=127.0.0.1 --port=8765
 ```
 
-Open [Sela Rajut](http://127.0.0.1:8765). The script accepts an optional path for a new Laravel app, such as `bin/demo-install /tmp/sela-demo`. It refuses to replace an existing directory. Use the in-place import below when Laravel and Sunrice Commerce are already installed.
+Open the demo at [127.0.0.1:8765](http://127.0.0.1:8765). The script creates a new Laravel app. It installs the package from this checkout, sets up Account and Commerce, imports Indonesian regions and runs `commerce:starter {store} --demo`. It accepts an optional path for the new app, such as `bin/demo-install --store=kain /tmp/kain-demo`. It refuses to replace an existing directory. Both demos default to `APP_URL=http://127.0.0.1:8765`. Change `APP_URL` in the app’s `.env` to serve them side by side on another port, because signed email links use it.
 
-To try checkout, add any available size and color. On the sign-in screen, use **Buat akun** for a new account or **Masuk** if you already have one. The demo records verification emails in `.demo/storage/logs/laravel.log`. Open the signed link at the demo’s configured `APP_URL` to resume checkout with your cart. Use a sample Indonesian address and the simulated shipping and cash-on-delivery options. `SELA10` takes 10% off the first order. The resulting order appears in your account. The demo collects no payment and books no shipment.
+To use the admin, create a local administrator with `php artisan sunrice:make-admin` and open `/admin`. The installer creates no administrator credentials.
 
-To use the admin in this isolated demo, create a local administrator with `php artisan sunrice:make-admin` and open `/admin`. The installer creates no fixed login credentials.
+### Sela Rajut
+
+Add any available size and color to the cart. At checkout, Account’s sign-in page has a **Masuk** tab and a **Daftar** tab for a new account. The demo records verification emails in `storage/logs/laravel.log`. Open the signed link at the demo’s `APP_URL` to resume checkout with your cart. Use a sample Indonesian address and the simulated shipping and cash-on-delivery options. `SELA10` takes 10% off the first order. The resulting order appears in your account. The demo collects no payment and books no shipment.
+
+### KAIN
+
+Sign in as the demo customer `customer@example.com` with the password `password` to see addresses, orders in several states, a download and a wishlist. Shipping covers Java and Bali, the rest of Indonesia and store pickup. Payment is by bank transfer, QRIS or cash on delivery in Greater Jakarta. All of it is demo data, and nothing is charged. The vouchers are `HALOKAIN`, `HEMAT50` and `ONGKIRGRATIS`. A weekend flash sale starts six hours before the import and runs for about two and a half days after it.
 
 ## Import into an existing Sunrice Commerce app
 
-Once Sela is installed, use the shared Commerce command on a compatible Commerce build that provides `commerce:starter` and `Sunrice\Commerce\Starters\StarterRegistry`:
+The package needs Commerce 0.5, which provides `commerce:starter` and `Sunrice\Commerce\Starters\StarterRegistry`. Once the package is installed:
 
 ```bash
 php artisan commerce:starter --list
-php artisan commerce:starter sela --dry-run
-php artisan commerce:starter sela
+php artisan commerce:starter kain --dry-run    # or sela
+php artisan commerce:starter kain
 ```
 
-`php artisan sunrice-commerce:starter sela` is an alias. Both command names forward `--dry-run` and `--demo` to Sela. The shared command discovers Sela through Laravel’s package registration, so Sela must already be installed. The currently pinned Account-enabled Commerce revision `c9ae927` predates this command. On that revision, use `php artisan sela:import` with the same options.
+`php artisan sunrice-commerce:starter` is an alias. Both forward `--dry-run` and `--demo` to the store’s importer, `sela:import` or `kain:import`, which can also be run directly with the same options.
 
-To install the starter package anonymously against the current Commerce pin and stage it at once, run this from the app’s Laravel root if `repositories.sunrice-starter` is available in the app’s Composer configuration.
+To install the package anonymously and stage a store at once, run this from the app’s Laravel root if `repositories.sunrice-starter` is free in the app’s Composer configuration. Replace `kain` with `sela` for Sela.
 
 ```bash
-composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}' && composer require digital-citra-kreatif/sunrice-commerce-starter:dev-main --no-interaction --no-scripts && php artisan package:discover && php artisan sela:import
+composer config repositories.sunrice-starter '{"type":"vcs","url":"https://github.com/Digital-Citra-Kreatif/sunrice-commerce-starter.git","no-api":true}' && composer require digital-citra-kreatif/sunrice-commerce-starter:dev-main --no-interaction --no-scripts && php artisan package:discover && php artisan commerce:starter kain
 ```
 
-Use a reviewed checkout of this public repository if you want to check compatibility and the existing repository entry before Composer runs. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --dry-run`, then repeat without `--dry-run` to import. The bootstrap targets the current Commerce pin and refuses a different repository already using that key. Once installed, the import command can be rerun to stage missing files.
+To check compatibility and the existing repository entry before Composer runs, use a reviewed checkout of this repository. From the app root, run `/path/to/sunrice-commerce-starter/bin/import-into-app --store=kain --dry-run`, then repeat without `--dry-run`. The bootstrap requires an installed and locked Commerce 0.5 release. It refuses a different repository already using the `sunrice-starter` key. Rerun the import command at any time to stage missing files.
 
-This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled for the starter, or register its service provider in the app. The host must already have the compatible Commerce revision installed and locked. The bootstrap does not upgrade Commerce or rewrite its root constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
+This path uses anonymous HTTPS Git through Composer and needs no GitHub account or token. The app needs Sunrice CMS, Account and Commerce on its panel, completed native migrations and a Commerce collection. Leave Laravel’s package discovery enabled, or register `Sela\Storefront\StarterServiceProvider` and `Kain\Storefront\StarterServiceProvider` in the app. The bootstrap does not upgrade Commerce or rewrite its constraint. If Composer fails, review its error and retry. A newly added VCS entry can remain for the retry.
 
-**Default import.** Composer adds the repository and starter dependency to the host manifest and lockfile. The command skips Composer scripts, including Laravel’s default post-update hook that can republish vendor assets with `--force`. It runs package discovery explicitly, then publishes missing files to `config/sela.php` and `public/vendor/sela`. It keeps existing files, `.env`, application routes, the database, the homepage, and customer, shipping, payment, promotion and mail settings. It runs no migrations and creates no demo records. On an upgrade, compare any customized published assets with the new versions before deliberately republishing them.
+**Default import.** Composer adds the repository and the package to the host manifest and lockfile. The command skips Composer scripts, including Laravel’s default post-update hook that can republish vendor assets with `--force`. It runs package discovery explicitly. The import then publishes missing files to `config/{slug}.php`, `public/vendor/{slug}` and `public/vendor/sunrice-starter`. It keeps existing files, `.env`, application routes, the database, the homepage, and customer, shipping, payment, promotion and mail settings. It runs no migrations and creates no demo records. On an upgrade, compare any customized published assets with the new versions before deliberately republishing them.
 
-**Activate and revert.** Set `SELA_STOREFRONT=true` in the host environment and refresh Laravel’s configuration cache using its normal deployment process, or run `php artisan config:clear` during local development. Sela replaces the default Commerce and Account layout choice. An explicitly configured custom layout and app-level view overrides retain precedence. The CMS still owns the current homepage. Set `SELA_STOREFRONT=false` and refresh the configuration again to return to the host’s prior layout selection. The staged files and any explicitly seeded data will remain.
+**Activate and revert.** Set `SELA_STOREFRONT=true` or `KAIN_STOREFRONT=true` in the host environment, not both. Refresh Laravel’s configuration cache through the normal deployment process, or run `php artisan config:clear` during local development. Sela replaces the default Commerce and Account layout choice (`cms.layout`) with `sela::layout`. KAIN serves its templates under the app-style names Commerce’s starter theme used: `cms.layout`, `cms.home`, `cms.collections.pages.show`, `cms.search` and `errors.404`. An explicitly configured custom layout and app-level views at the same paths keep precedence in both cases. The CMS still owns the current homepage. Set the setting back to `false` and refresh the configuration to return to the host’s previous layout. The staged files and any explicitly seeded data remain.
 
-**Optional demo data.** On a disposable local or testing app with Indonesian as its primary CMS language and the default Commerce catalog configuration, set `SELA_STOREFRONT=true` and `SELA_DEMO=true` yourself. Use the log mailer, refresh configuration, and run `php artisan commerce:starter sela --demo --dry-run`, then `php artisan commerce:starter sela --demo`. On the current pin, use `php artisan sela:import --demo` and append `--dry-run` to preview it. The first demo import refuses existing products, an assigned homepage, customer data, checkout setup, promotions, or conflicting page slugs. It creates the sample catalog and pages, assigns the demo homepage, and configures simulated checkout and the demo signup policy. A repeat can fill missing sample content while retaining existing sample entries, stock, homepage and checkout settings. To remove a seeded demo, use a disposable app or restore its prior database and media backup.
+**Optional demo data.** Seed a demo only into a disposable local or testing app with the default Commerce catalog configuration. Preview it with `php artisan commerce:starter {slug} --demo --dry-run`, then run it without `--dry-run`. The first demo import refuses existing products, an assigned homepage, customer data, checkout setup or promotions. A repeat can fill in missing sample content and keeps what exists. To remove a seeded demo, use a disposable app or restore its previous database and media backup.
 
-- Tune `config/sela.php` for the wordmark, optional `catalog_path` override, or `editorial_links` as a label-to-path map. The default catalog link follows the installed CMS collection’s listing route. Links to sample editorial pages appear in demo mode.
+- **Sela** needs Indonesian as the primary CMS language, `SELA_STOREFRONT=true` and `SELA_DEMO=true`, and the log mailer. It also refuses conflicting page slugs. It creates the sample catalog and editorial pages and assigns the demo homepage. It configures simulated shipping and cash on delivery, the `SELA10` voucher and the demo signup policy.
+- **KAIN** needs Indonesian or English as the primary CMS language, `KAIN_STOREFRONT=true` and Indonesian regions down to districts (`php artisan commerce:regions:import`). It creates the apparel catalog with placeholder SVG artwork, pages, menus, site globals, shipping, payments, promotions, and the demo customer `customer@example.com` with the password `password`. Use it only where that known login is acceptable.
+
+## Customize Sela
+
+- Tune `config/sela.php` for the wordmark, the optional `catalog_path` override, or `editorial_links` as a label-to-path map. The default catalog link follows the installed CMS collection’s listing route. Links to sample editorial pages appear in demo mode.
 - Edit the `Sela Rajut` CMS collection to change homepage copy and photography, journal, story, store information and shopper help. Fresh demos use the short sample titles. Existing CMS entries keep their content on a reseed. Blade owns the home merchandising composition, navigation and shared layout. The package registers `cms.sela-home` and `cms.sela-editorial` as app-view fallbacks, so host views at those paths take precedence.
 - Manage products and categories in Sunrice, and checkout, shipping and vouchers in Commerce. Featured items use Commerce’s featured flag. The listing uses the native product query and facets. Product photos, color images, pricing, stock state and size tables are entered through the native Commerce product fields.
-- On a Commerce build with native product-information popups, set `catalog.size_guide_presentation` to `'popup'` in the host’s `config/commerce.php` to make it the Sela store default. A product’s explicit presentation or visibility still takes precedence. Deploy the `commerce.css` and `commerce.js` from the same Commerce build through the host’s normal asset publishing process. Commerce loads `public/commerce-theme` when a custom published theme is present, or `public/vendor/commerce/theme` otherwise. Compare customized assets before updating them. The Sela link still leads to the guide in the product details on the current pin and when scripts are unavailable.
+- To make the native product-information popup the Sela store default, set `catalog.size_guide_presentation` to `'popup'` in the host’s `config/commerce.php`. The local demo does this. A product’s explicit presentation or visibility still takes precedence. Deploy the `commerce.css` and `commerce.js` from the same Commerce build through the host’s normal asset publishing process. Commerce loads `public/commerce-theme` when a custom published theme is present, or `public/vendor/commerce/theme` otherwise. The Sela link still leads to the guide in the product details when scripts are unavailable.
 - The home account section leads guests to the native sign-in page and signed-in shoppers to their overview. The local sample sets Sunrice Account to password sign-in with a single registration form. It disables emailed login codes and Google sign-in because each can create a second account entry path while registration is open. Password recovery and email verification stay with Account. For an existing host, use **Settings → Accounts** to turn off emailed login codes and Google sign-in if adopting the same flow. An existing passwordless shopper can set a password through **Lupa kata sandi?**. The starter leaves settings on an existing host under that host’s control unless its local sample installer is run.
 - Orders, profile and favorites use the installed packages. Live fulfillment, gateways, store appointments, a rewards or affiliate program, a native mobile app and external tracking are outside the starter.
 
+## Customize KAIN
+
+- Edit the store name, logo and announcement in the CMS `site` global, the footer text and social links in the `footer` global, and the header and footer in the `main` and `footer` menus. The home hero is a field on the seeded home page. Its tiles, flash sale, new arrivals, best sellers and brands follow the catalog.
+- Restyle with Commerce’s custom properties (`--commerce-accent`, `--commerce-font` and the rest) in a stylesheet loaded after `public/vendor/kain/kain.css`, or set `commerce.storefront.skin`. To change a template, run `php artisan vendor:publish --tag=kain-views`, which copies the templates into `resources/views`, where they take precedence. Then edit that copy and note it in your project.
+- KAIN loads Plus Jakarta Sans from Google Fonts. Remove the three font links in `cms.layout` (after publishing it) to use the system font.
+
 ## Compatibility
 
-The tested baseline is Laravel 13.44.1, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.2.1 and Commerce `dev-main` at `c9ae9275d1c2a178b13ede5e367a5b7e48cc6229`. The latest available Commerce tag during verification was v0.4.0. It predates the Accounts profile handoff. The Composer requirement remains pinned to the Account-enabled revision. Shared-command support is conditional on the installed Commerce registry and adds no dependency on a candidate branch. A compatible Commerce release will still need a matching Sela Composer constraint before it can replace the pin in standard installs.
+The tested baseline is Laravel 13.45.0, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.1, Account 0.2.3 and Commerce 0.5.0. The package requires Commerce `^0.5.0` and Account `^0.2.2`. Commerce 0.5.0 is the first release with the shared `commerce:starter` command and the Account profile handoff that Sela needs. A later Commerce minor release, such as one that removes its bundled KAIN, needs a matching constraint here before hosts can upgrade.
+
+On Commerce 0.5.0, a fresh store uses Account’s store portal for checkout sign-in (`/account/portal/store/login`). Account 0.2.3 shows sign-in and account creation as two tabs on one page. Both starters render those pages in their own layouts.
 
 ## Verification
 
 ```bash
-php tests/seed.php           # Add an app directory argument if it differs from .demo
+php stores/sela/tests/seed.php      # app directory argument optional (.demo)
+php stores/kain/tests/seed.php      # app directory argument optional (.demo-kain)
+php tests/import.php APP blank|populated sela|kain [commerce:starter]
 npm ci
 npx playwright install chromium
-npm run test:browser         # Start the Laravel server first
+npm run test:browser:sela           # serve .demo at SELA_URL (default http://127.0.0.1:8765)
+npm run test:browser:kain           # serve .demo-kain at KAIN_URL (default http://127.0.0.1:8766)
 ```
 
-The browser suite creates an account, verifies via the local mail log, and creates an order using only demo rates and local COD. It consumes a unit of demo stock and is intended for a disposable app. It also checks editorial links, collection and sale filters, search, gallery and variant availability, wishlist, cart, profile, checkout, order history and mobile overflow. It saves screenshots in ignored `test-results/`. For custom paths, set `SELA_APP`, `SELA_URL` and, optionally, `SELA_SCREENSHOTS`. Match the demo app’s `APP_URL` to `SELA_URL` for signed email links.
+Both browser suites create orders and consume demo stock, so run them against disposable apps. Screenshots go to the ignored `test-results/sela` and `test-results/kain`.
 
-With `catalog.size_guide_presentation` set to `'popup'` in a compatible test app, set `SELA_REQUIRE_SIZE_GUIDE_POPUP=1` when running the browser suite to require the native size-guide popup and test its scroll, focus and no-script behavior at all three widths.
+The Sela suite creates an account, verifies it through the local mail log and places a cash-on-delivery order. It also checks editorial links, collection and sale filters, search, the gallery and variant availability, wishlist, cart, profile, checkout, order history and mobile overflow. For custom paths, set `SELA_APP`, `SELA_URL` and, optionally, `SELA_SCREENSHOTS`. Match the demo app’s `APP_URL` to `SELA_URL` for signed email links. With `catalog.size_guide_presentation` set to `'popup'`, set `SELA_REQUIRE_SIZE_GUIDE_POPUP=1` to also test the native size-guide popup’s scroll, focus and no-script behavior at all three widths. `npm run test:browser` still runs the Sela suite.
+
+The KAIN suite checks the home page, the mobile menu drawer and desktop mega menu, header search, content pages, CMS search and the 404 page. It also signs in as the demo customer and places a bank-transfer order, at 1440px and 390px. Set `KAIN_URL` and, optionally, `KAIN_SCREENSHOTS`.
 
 ## Documentation
 
-- [Storefront architecture and starter author guide](docs/storefront-architecture.md)
+- [Storefront architecture and starter author guide](docs/storefront-architecture.md), including the rule for new work and how to add a store
+- [Sela](stores/sela/README.md) and [KAIN](stores/kain/README.md), with each store’s overrides
 - [Verification results](docs/verification.md)
 - [Upstream candidates](docs/upstream-candidates.md)
-- [Photography and fonts](docs/assets.md)
-- [Reference notes](docs/reference.md)
+- [Sela photography and fonts](docs/assets.md)
+- [Sela reference notes](docs/reference.md)

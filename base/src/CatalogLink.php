@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sela\Storefront;
+namespace Sunrice\CommerceStarter;
 
 use Sunrice\Cms\Support\Locales;
 use Sunrice\Commerce\Catalog\StorefrontStructure;
 
+/** The product listing's URL: an explicit path, else the first Commerce collection's listing route, else home. */
 final class CatalogLink
 {
-    public static function url(): string
+    public static function url(?string $path = null): string
     {
-        if ($path = config('sela.catalog_path')) {
+        if ($path) {
             return url($path);
         }
 

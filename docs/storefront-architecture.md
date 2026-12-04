@@ -13,33 +13,49 @@ This guide is for authors of starter sites in the Sunrice Commerce Starter repos
 
 Commerce’s catalog listing, category and product pages use CMS storefront routing and templates with Commerce’s product data and behavior. The native product page includes a compare control when the compare feature is enabled. Account owns the sign-in and profile flow that shoppers can reach from the same site layout. [Commerce templates and routes](https://github.com/Digital-Citra-Kreatif/sunrice-commerce/blob/main/docs/templates.md)
 
-## Current and intended package structure
+## The rule for new work
 
-| Area | Current repository | Intended multi-starter layout |
-| --- | --- | --- |
-| Package and import | The root `composer.json` describes one Laravel package. Sela’s provider and importer live in `src/`. Sela registers the slug `sela` when the installed Commerce exposes the registry. | The repository houses multiple independently importable starters. Each starter owns its slug, package registration and importer, with its own install and activation instructions. |
-| Theme and samples | Sela uses `config/sela.php`, `resources/views/`, `public/`, `resources/sample.php` and a Sela sample installer in `src/`. The demo bootstrap uses `bin/` and `demo/stubs/`. | Group each starter’s config, views, styles, scripts, samples, assets and import code together. Namespace view names, config, publish tags and asset destinations by starter to avoid collisions. |
-| Reference and sharing | Sela is the existing starter package. KAIN is Commerce’s core demo and reference. Run `php artisan commerce:install --starter --demo` to install it. | An eventual KAIN export could become its own starter. Extract visual patterns into shared starter code once multiple starters actually reuse them. |
+If a second store would want the behaviour, build it in Commerce behind a setting or component. If it's only the look or placement, it belongs in the starter. Themes restyle with CSS, components and slots; override a template only when the layout genuinely differs, and list each override.
 
-KAIN has no registration in this repository today. The multi-starter layout is an agreed direction. The current Sela source still uses the root package layout. [Commerce installation and core demo](https://github.com/Digital-Citra-Kreatif/sunrice-commerce/blob/main/docs/installation.md)
+In practice:
 
-## Install and register a starter
+- A shopping behaviour, such as a cart count, a sticky buy bar, a gallery counter or a price label, goes to Commerce as a setting, a Blade component or a slot. A store then turns it on, places it and styles it.
+- Identity, session, signup and portal policy go to Sunrice Account. Editable content goes in CMS entries.
+- A store's folder holds its look and placement: layout, CSS, small presentation scripts, copy, assets, sample data and config.
+- Every template a store overrides appears in its README's **Overrides** table with the reason: [Sela](../stores/sela/README.md#overrides) and [KAIN](../stores/kain/README.md#overrides).
 
-Install a compatible starter package with Composer in the Laravel host first. Enable discovery of its service provider or register the provider explicitly. The importer must be available to Artisan. In console boot, the provider registers the importer command and maps a unique slug to its exact command name using `Sunrice\Commerce\Starters\StarterRegistry::register($slug, $command)`. Sela maps `sela` to `sela:import` when the registry class exists. [Sela’s provider](../src/StarterServiceProvider.php)
+## Repository structure
 
-On Commerce versions with the shared registry and command, run these from the host app.
+The repository is one Composer package, `digital-citra-kreatif/sunrice-commerce-starter`, with a shared base and one folder per store. Each store has its own Laravel service provider. Laravel's package discovery registers all of them, and each store stays off until its own `{SLUG}_STOREFRONT` setting is on.
 
-```bash
-php artisan commerce:starter --list
-php artisan commerce:starter sela --dry-run
-php artisan commerce:starter sela
+```
+base/
+  src/                  Sunrice\CommerceStarter: StarterServiceProvider, ImportCommand, SampleCommand,
+                        DemoSample, ActiveStarter, CatalogLink
+  resources/views/      starter::shell (the page shell) and components/ (<x-starter::icon>)
+  public/tokens.css     shared design tokens, staged to public/vendor/sunrice-starter
+stores/
+  sela/                 Sela\Storefront: config/, public/, resources/, src/, tests/, README.md
+  kain/                 Kain\Storefront: config/, public/, resources/, src/, tests/, README.md
+bin/                    demo-install (--store=sela|kain) and import-into-app
+demo/stubs/             host-app stubs the demo installer copies
+tests/import.php        existing-app import check for any store
 ```
 
-With no arguments, `commerce:starter` also lists registered slugs. `sunrice-commerce:starter` is an alias. The command dispatches to the installed starter’s importer, forwards `--dry-run` and `--demo`, and returns the importer’s exit status. Sela’s Composer pin `c9ae927` predates the shared command. On that pin, use `php artisan sela:import` with the same options. [Commerce command and registration](https://github.com/Digital-Citra-Kreatif/sunrice-commerce/blob/main/docs/commands.md#commercestarter)
+**Why one package with per-store providers.** A host adds one Composer repository and one requirement, and every starter is installed and discoverable through `commerce:starter --list`. The base and the stores change together in one pull request and one version, so a base change can't strand a store on an older copy. A monorepo of separately published packages would add a split tool, path repositories, per-package versions and constraints between them, with no benefit while the starters ship together. The cost is that installing the package installs every store's files. No store does anything until its setting is on: until then it only merges config, registers namespaced views and its Artisan commands, and adds its slug to Commerce's `StarterRegistry`. If a store later needs its own release cycle, its folder already has the shape of a package, with its own provider, namespace, config and assets.
 
-- Sela checks for the CMS, Account and Commerce plugins on the panel, the required schema and a Commerce collection. The Artisan `--dry-run` checks prerequisites and prints the plan without publishing files or seeding data. With `--demo --dry-run`, it also checks the demo prerequisites.
-- A default Sela import stages missing config and assets. Existing files, settings and data stay in place. Activate the theme explicitly with `SELA_STOREFRONT=true` and refresh the host configuration.
-- The optional `--demo` adds sample content and first-run simulated checkout and sample account settings. For Sela, use a disposable local or testing app with Indonesian as the primary CMS language, the default catalog configuration, and `SELA_STOREFRONT=true` and `SELA_DEMO=true`. Preview with `--demo --dry-run` before seeding. The first run rejects existing store data or page conflicts. [Sela’s import and activation instructions](../README.md#import-into-an-existing-sunrice-commerce-app)
+**What the base provides.** A store's provider extends `Sunrice\CommerceStarter\StarterServiceProvider` and names its slug, folder, commands and an `activate()` step. The base merges `config/{slug}.php` and loads `{slug}::` views and translations. It publishes the `{slug}-config` and `{slug}-assets` tags, with the store's `public/` going to `public/vendor/{slug}` and the base assets to `public/vendor/sunrice-starter`. It registers the commands and maps the slug to `{slug}:import` in Commerce's `StarterRegistry`. It calls `activate()` only for the one active starter. When two stores are switched on, the first provider booted keeps the site, and the other store's importer warns about the clash and refuses its demo. Helpers cover the usual activation steps: `useLayout()` replaces the default `cms.layout` choice, and `useAppViewFallbacks()` serves app-style view names such as `cms.home` or `errors.404` after the host's own views.
+
+`ImportCommand` (`{slug}:import [--dry-run] [--demo]`) checks the panel plugins, schema and Commerce collection. It prints the plan and stages missing files. With `--demo` it runs `{slug}:sample`. `SampleCommand` runs the store's `DemoSample` under a cache lock. `DemoSample::environmentBlocker()` is the shared demo gate: a local or testing app, the store's settings on, no other active starter and a supported primary CMS language. `storeIsEmpty()` is the shared first-install check that the store has no existing data.
+
+The shell `starter::shell` keeps what every layout needs: Commerce's asset include, the `head` and `scripts` stacks, Commerce's `head` slot, the CMS's SEO tags and site code, the skip link and `<main id="content">`. A store layout extends it and fills the `starter.fonts`, `starter.head`, `starter.header`, `starter.main`, `starter.footer` and `starter.scripts` sections.
+
+| Store | Slug | Settings | Override list |
+| --- | --- | --- | --- |
+| Sela Rajut | `sela` | `SELA_STOREFRONT`, `SELA_DEMO` | [Sela overrides](../stores/sela/README.md#overrides) |
+| KAIN | `kain` | `KAIN_STOREFRONT` | [KAIN overrides](../stores/kain/README.md#overrides) |
+
+KAIN was Commerce's bundled demo, installed with `commerce:install --starter --demo`. It now lives here, and Commerce's install command hands its starter option to `commerce:starter kain`. KAIN carries the shell CSS, menu script and template copy that only its templates use, so it keeps its look once Commerce no longer ships them.
 
 ## Customize a theme safely
 
@@ -51,16 +67,29 @@ With no arguments, `commerce:starter` also lists registered slugs. `sunrice-comm
 | Change | Where it belongs |
 | --- | --- |
 | Sela’s full-bleed gallery, menu placement or mobile cart-badge styling | The Sela theme |
+| KAIN’s mega menu, footer columns or home sections | The KAIN theme |
+| A mobile bottom bar, buy-bar contents, gallery counter or From-price that another store would also show | Commerce, as a setting or component the theme places and styles |
 | A cart count, drawer or toast fix that serves multiple Commerce themes | Commerce, via its native feature or a documented extension point |
 | Signup, session, verification or portal policy behavior | Sunrice Account |
 | A new lookbook layout or an editor’s campaign content | The layout belongs to the starter. Content and media belong in CMS. |
 
-See [Sela’s upstream candidates](upstream-candidates.md) for places where current theme composition could benefit from additional public hooks.
+See the [upstream candidates](upstream-candidates.md) for places where current theme composition could benefit from additional public hooks.
 
-## Add a starter checklist
+## Add a new store folder
+
+1. **Pick a slug.** Use lowercase letters, digits and hyphens, unique among installed starters. It names the folder, the config key, the `{slug}::` views, the publish tags, the commands, `public/vendor/{slug}` and the `{SLUG}_STOREFRONT` setting.
+2. **Create `stores/{slug}/`** with `config/{slug}.php` (at least `'enabled' => env('{SLUG}_STOREFRONT', false)`), `public/`, `resources/views/`, `src/`, `tests/` and a `README.md` with an empty **Overrides** table.
+3. **Add the provider.** Create `src/StarterServiceProvider.php` extending `Sunrice\CommerceStarter\StarterServiceProvider`, with `slug()`, `storePath()`, `commandClasses()` and `activate()`. In `activate()`, call `useLayout('{slug}::layout')` for a namespaced layout, or `useAppViewFallbacks()` for app-style template names. Register slots there too.
+4. **Add the commands.** `ImportStorefront extends ImportCommand` and `InstallSample extends SampleCommand`, each with `SLUG`, `NAME` and, for the importer, `ENV`. Both return the store's `DemoSample`.
+5. **Add the demo.** Create a `DemoSample` whose `blocker()` starts with `environmentBlocker()`, refuses a populated first install with `storeIsEmpty()`, and whose `install()` is safe to repeat. Seed through Commerce and CMS actions, not raw inserts.
+6. **Register it.** Add the namespace to `autoload.psr-4` and the provider to `extra.laravel.providers` in `composer.json`, and the store to `bin/demo-install`, `tests/import.php` and the `package.json` scripts.
+7. **Build the theme.** Use the rule above. Extend `starter::shell` for the layout, set Commerce's and Account's custom properties in the store's CSS, use `<x-starter::icon>` and Commerce components and slots, and list every template override in the README.
+8. **Verify.** Run `composer dump-autoload`, `bin/demo-install --store={slug}` and `commerce:starter --list`. Run `php tests/import.php APP blank|populated {slug}` and the store's seed check. Run a browser suite covering home, navigation, a product, the cart, sign-in, checkout and an order at desktop and mobile widths. Run both existing stores' suites too when `base/` changed.
+
+## Release checklist for a store
 
 - Choose a unique slug and keep package registration, views, config, assets, samples and import code scoped to that starter.
 - Compose native Commerce and Account features, document any revision or feature prerequisites, and use CMS for editorial content.
 - Register the importer and slug through the Laravel provider. Document Composer installation, activation, dry-run behavior and any optional demo setup.
-- Check the installed package appears in `commerce:starter --list` on compatible Commerce. Verify the dry run, default and repeated imports, existing host data and overrides, and demo opt-in on a disposable app.
-- Smoke-test the branded layouts on mobile and desktop, including the native cart feedback, account destinations, checkout and order access. Use the [Sela verification notes](verification.md) as a starting point.
+- Check the installed package appears in `commerce:starter --list`. Verify the dry run, default and repeated imports, existing host data and overrides, and demo opt-in on a disposable app.
+- Smoke-test the branded layouts on mobile and desktop, including the native cart feedback, account destinations, checkout and order access. Use the [verification notes](verification.md) as a starting point.

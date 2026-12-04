@@ -1,5 +1,21 @@
 # Starter verification
 
+## Commerce 0.6 components
+
+Verified for the switch to Commerce's storefront components. The tests used PHP 8.4.1, Laravel 13.45, Sunrice Admin and CMS 0.8.1, Account 0.2.3 and Commerce `dev-main` at `cbd67f5` (PR #104, to be 0.6), with Chromium from Playwright.
+
+- **Fresh demos.** `bin/demo-install` and `bin/demo-install --store=kain` built new Laravel apps that resolved Commerce `dev-main` at `cbd67f5` through `^0.6 || dev-main` (the script now requires `sunrice/commerce:dev-main` in the app first) and ran `commerce:starter sela --demo` and `commerce:starter kain --demo`.
+- **Seed checks.** `php stores/sela/tests/seed.php .demo` and `php stores/kain/tests/seed.php .demo-kain` passed, including the unchanged second run.
+- **Existing apps.** `php tests/import.php` passed on a blank Commerce app built the same way without a demo (`sela:import`, and `commerce:starter kain`), and on the populated demos (`commerce:starter sela` on the KAIN store, `kain:import` on the Sela store, each with the other storefront switched off). `commerce:starter --list` listed `kain` and `sela`, and `commerce:install --starter` stopped with Commerce's pointer to `commerce:starter kain`.
+- **Bootstrap.** `bin/import-into-app --dry-run --store=kain` accepted an app with Commerce `dev-main` (with `BottomNav`) installed and locked, and refused one locked at v0.5.0.
+- **Sela browser suite** (`SELA_REQUIRE_SIZE_GUIDE_POPUP=1`): 10 of 10 tests passed at 1440, 360 and 390px. The suite now checks Commerce's bottom navigation (Koleksi `aria-current="true"` on categories and products, Keranjang `page` on the cart with the live count, Akun to the store portal's sign-in), the swap to the buy bar once the buy form has scrolled past (`html[data-commerce-sticky=buy-bar]`, navigation hidden) and back at the top, the Keranjang link from the `product.buy_bar` slot, Commerce's gallery counter with Sela's “Foto 1 dari 2” announcement, and that the size-guide popup, the last footer link and the add-to-cart toast clear the bars. Account allows five signups an hour per IP, so clear the demo's cache between repeated runs. Each run also orders one Kopi / M Sweater Teduh, so the sample's nine sell out after about nine runs; reseed or restock it.
+- **KAIN browser suite:** 4 of 4 tests passed at 1440 and 390px, with the bottom navigation off (the default) and again with `KAIN_BOTTOM_NAV=true` in the app and the test.
+- **Looks.** Sela's bottom bar matches the previous floating card (the same 70px reserved, insets, current-item fill and count badge), except the Koleksi icon, which is now Commerce's `grid` icon. Product pages now show the bar until the buy form scrolls past, where they used to show nothing until the buy bar. The add-to-cart toast, which Commerce shows at the top, had stretched to the full screen height on Sela's product pages since Commerce 0.5, because Sela's bottom offset also applied to it. It no longer does.
+
+Screenshots: [Sela home, 390px](media/commerce-components/sela-390-home.webp) · [Sela category, 360px](media/commerce-components/sela-360-category.webp) · [Sela product at rest, 390px](media/commerce-components/sela-390-product-rest.webp) · [Sela buy bar, 390px](media/commerce-components/sela-390-product-buy-bar.webp) · [Sela buy bar, 360px](media/commerce-components/sela-360-product-buy-bar.webp) · [Sela home, 1440px](media/commerce-components/sela-1440-home.webp) · [Sela product, 1440px](media/commerce-components/sela-1440-product.webp) · [KAIN home, 390px](media/commerce-components/kain-390-home.webp) · [KAIN product, 390px](media/commerce-components/kain-390-product.webp) · [KAIN product with `KAIN_BOTTOM_NAV`, 390px](media/commerce-components/kain-390-product-bottom-nav.webp) · [KAIN product, 1440px](media/commerce-components/kain-1440-product.webp)
+
+Not covered: Commerce 0.6.0 itself (not tagged yet), a jump over the buy form (see [upstream candidates](upstream-candidates.md#found-while-switching)), PostgreSQL, real email, payments and shipping, and browsers other than Chromium.
+
 ## Shared base, store folders and KAIN
 
 Verified for the restructure into `base/` and `stores/{sela,kain}/` and the KAIN port. The tests used PHP 8.4.1, Laravel 13.45.0, Sunrice Admin and CMS 0.8.1, Account 0.2.3 and Commerce 0.5.0 from Packagist, with Chromium from Playwright 1.65.1.

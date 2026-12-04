@@ -14,7 +14,8 @@
     Styles and scripts: Commerce's commerce.css and commerce.js
     (partials.assets), then public/vendor/kain/kain.css (the site shell:
     header, menu, footer, home, content and search pages) and kain.js (the
-    menu drawer). The font is Plus Jakarta Sans from Google Fonts; delete
+    menu drawer). KAIN_BOTTOM_NAV=true adds Commerce's mobile bottom
+    navigation after the footer. The font is Plus Jakarta Sans from Google Fonts; delete
     the three <link>s below to use the system font, or change
     --commerce-font.
 --}}
@@ -42,6 +43,9 @@
 
 @section('starter.footer')
     @include('cms.partials.store-footer')
+    @if (config('kain.bottom_nav'))
+        <x-commerce::bottom-nav />
+    @endif
 @endsection
 
 @section('starter.scripts')

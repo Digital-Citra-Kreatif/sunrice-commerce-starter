@@ -67,7 +67,9 @@ async function sizeGuidePopup(width) {
         if (mobile) {
             await page.addStyleTag({ content: 'html.sela-site { --sela-safe-left: 16px; --sela-safe-right: 16px; --sela-safe-top: 24px; --sela-safe-bottom: 24px; }' });
             await guide.evaluate((link) => window.scrollBy(0, link.getBoundingClientRect().bottom - innerHeight + 125));
-            await page.locator('.commerce-buy-bar.is-visible').waitFor();
+            // Commerce keeps its bottom navigation up until the buy form has scrolled past the top.
+            await page.locator('.commerce-bottom-nav').waitFor();
+            assert.equal(await page.locator('.commerce-buy-bar.is-visible').count(), 0);
         }
         const restingScroll = await scroll();
         await guide.click();
@@ -111,7 +113,7 @@ async function sizeGuidePopup(width) {
         assert.equal(await scroll(), restingScroll);
         if (mobile) {
             const panel = await dialog.boundingBox();
-            const bar = await page.locator('.commerce-buy-bar.is-visible').boundingBox();
+            const bar = await page.locator('.commerce-bottom-nav').boundingBox();
             assert(panel.y >= 24 && panel.y + panel.height <= bar.y - 7);
         }
         await capture(page, `size-guide-${width}-overflow`);
@@ -163,15 +165,17 @@ async function shoppingFlow(width) {
         assert.deepEqual(await page.locator('.commerce-card__title').allTextContents(), ['Polo Lajur']);
         await visit(page, '/products/category/sweater');
         assert.deepEqual(await page.locator('.commerce-card__title').allTextContents(), ['Sweater Teduh']);
-        if (mobile) assert.equal(await dock.getByRole('link', { name: 'Koleksi' }).getAttribute('aria-current'), 'location');
+        if (mobile) assert.equal(await dock.getByRole('link', { name: 'Koleksi' }).getAttribute('aria-current'), 'true');
         await page.getByRole('link', { name: /Sweater Teduh/ }).click();
         await page.getByRole('heading', { name: 'Sweater Teduh' }).waitFor();
-        assert.equal(await dock.count(), 0);
+        // One sticky bar at a time: the navigation until the buy form scrolls past, then the buy bar.
+        assert.equal(await dock.isVisible(), mobile);
         const floating = page.locator('.commerce-buy-bar');
         if (mobile) {
-            await floating.waitFor();
-            await floating.getByRole('link', { name: 'Keranjang' }).tap({ trial: true });
+            assert.equal(await dock.getByRole('link', { name: 'Koleksi' }).getAttribute('aria-current'), 'true');
+            assert.equal(await page.locator('.commerce-buy-bar.is-visible').count(), 0);
             await page.getByRole('status').filter({ hasText: 'Foto 1 dari 2' }).waitFor();
+            assert.equal(await page.locator('.commerce-gallery__counter').textContent(), '1 / 2');
         }
         await capture(page, `${screen}-product-rest`);
         await page.getByRole('button', { name: 'Berikutnya' }).first().click();
@@ -202,13 +206,18 @@ async function shoppingFlow(width) {
             await page.locator('.commerce-product__summary').scrollIntoViewIfNeeded();
             await capture(page, `${screen}-product-options`);
             await page.locator('footer').scrollIntoViewIfNeeded();
-            await floating.waitFor();
+            await page.locator('.commerce-buy-bar.is-visible').waitFor();
+            assert.equal(await page.locator('html').getAttribute('data-commerce-sticky'), 'buy-bar');
+            await dock.waitFor({ state: 'hidden' });
+            await floating.getByRole('link', { name: 'Keranjang' }).tap({ trial: true });
         }
         const added = page.waitForResponse((response) => response.request().method() === 'POST' && /\/cart\/items$/.test(new URL(response.url()).pathname));
         await (mobile ? floating.getByRole('button', { name: 'Tambah ke keranjang' }) : buy).click();
         assert((await added).status() < 400);
         if (mobile) {
             await page.locator('.commerce-toast').first().waitFor();
+            const toast = await page.locator('.commerce-toast').first().boundingBox();
+            assert(toast.height < 120, 'The add-to-cart toast keeps its own height at the top');
             await floating.getByRole('link', { name: 'Keranjang' }).tap();
             await page.waitForURL('**/cart');
             const cartLink = dock.getByRole('link', { name: /Keranjang/ });
@@ -263,7 +272,7 @@ async function shoppingFlow(width) {
         await visit(page, '/account/profile');
         await page.locator('main').getByText('Profil', { exact: true }).first().waitFor();
         assert.equal(await page.locator('input[name="name"]').inputValue(), 'Pembeli Sela');
-        if (mobile) assert.equal(await dock.getByRole('link', { name: 'Akun' }).getAttribute('aria-current'), 'location');
+        if (mobile) assert.equal(await dock.getByRole('link', { name: 'Akun' }).getAttribute('aria-current'), 'true');
 
         await visit(page, '/checkout');
         assert.equal(await dock.count(), 0);
@@ -315,7 +324,8 @@ async function mobileProduct(width) {
         assert(bounds.height >= 844 / 2);
         assert.equal(await page.locator('.sela-header').isVisible(), false);
         assert.equal(await page.locator('.commerce-breadcrumbs').isVisible(), false);
-        assert.equal(await page.locator('.sela-dock').count(), 0);
+        const dock = page.getByRole('navigation', { name: 'Navigasi belanja' });
+        assert(await dock.isVisible(), 'Commerce shows its bottom navigation until the buy form scrolls past');
         await page.addStyleTag({ content: 'html.sela-site { --sela-safe-left: 16px; --sela-safe-right: 22px; --sela-safe-top: 26px; --sela-safe-bottom: 24px; }' });
         await back.focus();
         assert(await back.evaluate((link) => link.matches(':focus-visible') && getComputedStyle(link).outlineStyle === 'solid'));
@@ -324,7 +334,18 @@ async function mobileProduct(width) {
             assert(rect.width >= 44 && rect.height >= 44 && rect.y >= 38);
             assert(rect.x >= 16 && rect.x + rect.width <= width - 22);
         }
+        const dockBox = await dock.boundingBox();
+        assert(dockBox.x >= 16 && dockBox.x + dockBox.width <= width - 22 && dockBox.y + dockBox.height <= 820);
+        // Scroll the buy form into view, then past the top: Commerce swaps the navigation for the buy bar.
+        const controls = page.locator('.commerce-product__summary [data-commerce-buy-controls]');
+        // Commerce watches the form with an IntersectionObserver, so a jump that skips over the form
+        // goes unnoticed: scroll through it.
+        await controls.scrollIntoViewIfNeeded();
+        await nextFrames(page);
+        await controls.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().bottom + 40));
         const floating = page.locator('.commerce-buy-bar.is-visible');
+        await floating.waitFor();
+        await dock.waitFor({ state: 'hidden' });
         const floatingCart = floating.getByRole('link', { name: 'Keranjang' });
         await floatingCart.tap({ trial: true });
         const bar = await floating.boundingBox();
@@ -334,6 +355,10 @@ async function mobileProduct(width) {
             const rect = await control.boundingBox();
             assert(rect.width >= 44 && rect.height >= 44);
         }
+        await controls.scrollIntoViewIfNeeded();
+        await nextFrames(page);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await dock.waitFor();
 
         const cdp = await page.context().newCDPSession(page);
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: width * .85, y: 160 }] });
@@ -412,7 +437,7 @@ async function mobileNavigation(width) {
         await footerLink.focus();
         assert(await footerLink.evaluate((link) => {
             const rect = link.getBoundingClientRect();
-            const top = document.querySelector('.sela-dock').getBoundingClientRect().top;
+            const top = document.querySelector('.commerce-bottom-nav').getBoundingClientRect().top;
             return rect.top >= 0 && rect.bottom <= top && document.elementFromPoint(rect.left + 4, rect.top + 4) === link;
         }), 'Keyboard focus on the final footer link clears the 24px inset and dock');
         await page.getByLabel('Menu', { exact: true }).click();
@@ -438,12 +463,15 @@ async function mobileNavigation(width) {
         }), 'The native filter apply control sits above the shopping navigation');
         await page.keyboard.press('Escape');
         assert(await filters.evaluate((button) => document.activeElement === button));
+        // Signed out, Commerce's Akun goes to the store portal's sign-in with a return address.
         await dock.getByRole('link', { name: 'Akun' }).tap();
-        await page.waitForURL(signIn);
+        await page.waitForURL((url) => signIn.test(url.pathname));
     } finally {
         await browser.close();
     }
 }
+
+const nextFrames = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 async function placeOrder(page, screen) {
     await page.getByRole('button', { name: 'Tambah alamat' }).click();

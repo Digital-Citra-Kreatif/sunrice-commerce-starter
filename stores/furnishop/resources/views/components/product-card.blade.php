@@ -18,6 +18,8 @@
         : $card->price['formatted']);
     $productUrl = $entry->url();
     $maxSwatches = 4;
+    // "Sold out" only when no finish can be bought (every variant out of stock, none on backorder).
+    $soldOut = $card?->soldOut() ?? false;
 
     /** @var array<int, array{label: string, hex: string, url: string|null, image: string|null}> $swatches */
     $swatches = [];
@@ -47,13 +49,16 @@
     }
 @endphp
 
-<article class="fs-card group" data-fs-card>
+<article @class(["fs-card group", "fs-card--sold-out" => $soldOut]) data-fs-card>
     <div class="fs-card__media-wrap relative aspect-square w-full rounded-[16px] bg-surface-card overflow-hidden">
         <a href="{{ $productUrl }}" class="fs-card__media-link block w-full h-full" aria-label="{{ $entry->title }}" data-fs-card-link>
             @if ($images->isNotEmpty())
                 <img class="fs-card__img w-full h-full object-cover" src="{{ $images[0]->url('medium') ?: $images[0]->url() }}" alt="" loading="lazy" width="600" height="600" data-fs-card-image>
             @endif
         </a>
+        @if ($soldOut)
+            <span class="fs-card__badge fs-card__badge--sold-out">{{ __('furnishop::theme.sold_out_badge') }}</span>
+        @endif
 
         @if ($card && commerce_feature('wishlist') && \Illuminate\Support\Facades\Route::has('commerce.wishlist.add'))
             <div class="fs-card__wishlist absolute flex items-center justify-center">

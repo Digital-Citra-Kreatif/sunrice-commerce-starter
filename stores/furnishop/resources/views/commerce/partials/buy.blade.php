@@ -1,7 +1,10 @@
 {{--
     The buying block (<x-commerce::product>). $product: ProductView.
-    Furnishop: the price with its badges on one line and the stock line under it, then the rating
-    (links to #reviews) and the component's slot; $sizeGuide (a slot) sits under the variant picker.
+    Furnishop: the price with its badges on one line, then the rating (links to #reviews) and the
+    component's slot; $sizeGuide (a slot) sits under the variant picker. The stock line ("Only 2 left")
+    sits right above the quantity and Add to cart: one low-stock message, where the shopper decides
+    (Commerce 0.6.21 drops the limit line's repeat of it). A sold-out finish shows Commerce's sold-out
+    block (partials.sold-out, with the back-in-stock form) in their place.
 --}}
 @php($default = $product->defaultVariant())
 @if ($product->isVariable() && isset($errors) && $errors->hasAny(['variant', 'email']))
@@ -11,13 +14,12 @@
 @if ($product->price['isRange'] && ! request()->filled('variant') && ! old('variant'))
     @php($variantPrice = null)
 @endif
-<div class="commerce-buy" data-commerce-product="{{ $product->id() }}">
-    {{-- Price with its badges (Sale) on one line, and the stock line ("Only 2 left") right under it, above the fold. --}}
+<div @class(['commerce-buy', 'commerce-buy--sold-out' => $product->cta['type'] === 'cart' && $product->variantSoldOut($default)]) data-commerce-product="{{ $product->id() }}">
+    {{-- Price with its badges (Sale) on one line, above the fold. --}}
     <div class="fs-pdp-price-row">
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.price'), ['variantPrice' => $variantPrice, 'updateVariantPrice' => $product->isVariable()])
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.badges'))
     </div>
-    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
     @if (commerce_feature('reviews') && $product->product->rating_count > 0)
         {{-- The rating the reviews section (partials.reviews) summarises; links down to it. --}}
         @php($ratingAverage = (float) $product->product->rating_average)
@@ -75,6 +77,8 @@
                         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.field-error'), ['name' => 'gift_card.message'])</label>
                 </fieldset>
             @endif
+            {{-- "Only 2 left" (or "Available on backorder") right above the quantity and Add to cart. --}}
+            @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
             @include(\Sunrice\Commerce\Storefront\Layout::view('product.buy-controls'))
             {{-- The sticky buy bar's product summary (thumbnail, title, variant, price): commerce.js copies it into the bar. --}}
             @include(\Sunrice\Commerce\Storefront\Layout::view('partials.buy-bar'))
@@ -86,6 +90,11 @@
                 @include(\Sunrice\Commerce\Storefront\Layout::view('partials.add-recovery'))
             @endif
         </form>
+        {{-- Sold out: "Sold out", the note and "Email me when it's back" in the quantity's and Add to cart's place. --}}
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.sold-out'), [
+            'soldOutNote' => __('furnishop::theme.sold_out_piece'),
+            'soldOutVariantNote' => __('furnishop::theme.sold_out_finish'),
+        ])
         {{-- A question before buying: WhatsApp with the product, chosen finish and quantity filled in
              (Commerce's product-aware button; nothing when the store has no WhatsApp number). --}}
         <x-commerce::whatsapp :entry="$product->entry" variant="plain" class="fs-pdp-whatsapp" :label="__('furnishop::theme.whatsapp_ask')" />
@@ -94,10 +103,11 @@
             <div class="commerce-add">@include(\Sunrice\Commerce\Storefront\Layout::view('partials.variant-picker'))</div>
         @endif
         {{ $sizeGuide ?? '' }}
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.cta'))
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock-alert'))
     @endif
 
-    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock-alert'))
     @if (! $product->isVariable() && $default?->sku)
         <p class="commerce-sku">{{ __('commerce::storefront.product.sku') }}: <span data-commerce-sku>{{ $default->sku }}</span></p>
     @endif

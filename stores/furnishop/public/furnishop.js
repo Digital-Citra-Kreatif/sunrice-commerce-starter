@@ -275,19 +275,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (records.some((r) => !bar.contains(r.target))) sync();
         }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-busy'] });
     }
-    // Address dialog (checkout): a close (×) at the top right, doing exactly what Cancel does.
-    document.querySelectorAll('[data-commerce-address-dialog]').forEach((dialog) => {
-        const header = dialog.querySelector(':scope > header');
-        const cancel = dialog.querySelector('[data-commerce-cancel-address]');
-        if (!header || !cancel || header.querySelector('.fs-dialog-close')) return;
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'fs-dialog-close';
-        close.setAttribute('aria-label', cancel.textContent.trim() || 'Close');
-        close.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-        close.addEventListener('click', () => cancel.click());
-        header.appendChild(close);
-    });
     // My Account tabs (phones): when they scroll sideways, the current tab starts in view.
     document.querySelectorAll('[data-fs-account-tabs]').forEach((tabs) => {
         const current = tabs.querySelector('[aria-current="page"]');

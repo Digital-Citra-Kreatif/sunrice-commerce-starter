@@ -8214,19 +8214,35 @@ html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart,
         border-radius: 999px;
     }
 
-    /* The shared stepper sets its input size with !important. 36px buttons: easy to hit, still one row. */
+    /* The shared stepper sets its input size with !important. A compact 30px pill: it sits
+       beside the line total and doesn't outweigh the product name. */
     html.commerce-site .commerce-cart__lines .commerce-stepper input {
-        width: 32px !important;
-        min-height: 36px !important;
-        height: 36px;
-        font-size: 15px;
+        width: 26px !important;
+        min-height: 30px !important;
+        height: 30px;
+        font-size: 13.5px;
     }
 
     html.commerce-site .commerce-cart__lines .commerce-stepper :is(button, .commerce-stepper__button) {
-        width: 36px;
-        height: 36px;
-        min-height: 36px;
-        font-size: 18px;
+        width: 30px;
+        height: 30px;
+        min-height: 30px;
+        font-size: 15px;
+    }
+
+    /* Keep the tap target near 44px without making the pill bigger. */
+    html.commerce-site .commerce-cart__lines .commerce-stepper__button {
+        position: relative;
+    }
+
+    html.commerce-site .commerce-cart__lines .commerce-stepper__button::after {
+        content: "";
+        position: absolute;
+        inset: -7px -4px;
+    }
+
+    html.commerce-site .commerce-cart__lines .commerce-stepper {
+        overflow: visible;
     }
 
     /* The line's message ("Your cart was updated.", "Only 2 left") spans the line under the photo,
@@ -8304,6 +8320,14 @@ html.commerce-site .commerce-cart__lines .commerce-line-notice__message .commerc
 }
 
 /* Minimal header on cart and checkout ------------------------------------- */
+/* Solid: the page title must not show through while scrolling. */
+.fs-header--minimal,
+.fs-header--minimal::before {
+    background: var(--commerce-bg, #fff);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
 .fs-header__bar--minimal {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -8372,4 +8396,9 @@ html.commerce-site .commerce-cart__lines .commerce-line-notice__message .commerc
     letter-spacing: .04em;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
+}
+
+/* Cart: no "Continue shopping" link under the lines; the minimal header's back arrow leads to the shop. */
+html.commerce-site .commerce-cart__continue {
+    display: none;
 }

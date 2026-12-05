@@ -1,3 +1,79 @@
+// Variant picker (Commerce's partials.variant-picker script, which Furnishop's override printed inline): picks the
+// variant from the chosen options, updates price, stock, quantity limits and the stock alert, and announces
+// commerce:variant ({initial: true} first). furnishop.js is deferred in <head>, so this still runs after the page is
+// parsed and before commerce.js (deferred, later in the page), like the inline script did; it moved here to keep the
+// product page's HTML in one round trip. Keep it in step with Commerce's copy on upgrades.
+document.querySelectorAll('[data-commerce-picker]').forEach(function (picker) {
+    var data = JSON.parse(picker.dataset.commercePicker);
+    var root = picker.closest('[data-commerce-product]');
+    function chosen() {
+        var out = {};
+        data.options.forEach(function (o) {
+            var checked = picker.querySelector('input[data-commerce-option="' + o.id + '"]:checked');
+            out[o.id] = checked ? checked.value : '';
+        });
+        return out;
+    }
+    function update(initial) {
+        var c = chosen();
+        var match = data.variants.find(function (v) { return Object.keys(c).every(function (k) { return v.options[k] === c[k]; }); });
+        var input = root.querySelector('[data-commerce-variant]');
+        if (input) input.value = match ? match.id : '';
+        var none = picker.querySelector('[data-commerce-unavailable]');
+        none.hidden = !!match || Object.values(c).some(function (v) { return !v; });
+        var amount = root.querySelector('[data-commerce-amount]');
+        if (match && amount && match.price_formatted) amount.textContent = match.price_formatted;
+        var compare = root.querySelector('[data-commerce-compare]');
+        if (compare) compare.hidden = !(match && match.compare_at);
+        if (match && compare && match.compare_at) compare.textContent = match.compare_at;
+        var sku = root.querySelector('[data-commerce-sku]');
+        if (sku && match) sku.textContent = match.sku || '';
+        var alert = root.querySelector('[data-commerce-stock-alert]');
+        var variantField = alert?.querySelector('[data-commerce-stock-alert-variant]');
+        var alertSelect = variantField?.querySelector('select');
+        var needsAlert = false;
+        if (alertSelect) {
+            alertSelect.value = match ? String(match.id) : '';
+            needsAlert = alertSelect.value !== '';
+            alert.hidden = !needsAlert;
+            variantField.hidden = true;
+        }
+        var status = needsAlert ? 'out_of_stock' : match?.stock;
+        var stock = root.querySelector('[data-commerce-stock]');
+        if (stock?.dataset.inStock) {
+            stock.hidden = !status;
+            stock.classList.remove('commerce-stock--in_stock', 'commerce-stock--out_of_stock', 'commerce-stock--backorder', 'commerce-stock--low');
+            if (status) stock.classList.add('commerce-stock--' + status);
+            // The variant's own line ("Only 2 left"), worked out by the server as catalog.show_stock allows (Commerce 0.6.1).
+            var own = match && status === match.stock && typeof match.stock_message === 'string';
+            if (own && match.low_stock) stock.classList.add('commerce-stock--low');
+            var text = own ? match.stock_message : ({ in_stock: stock.dataset.inStock, out_of_stock: stock.dataset.outOfStock, backorder: stock.dataset.backorder })[status] || '';
+            if (stock.textContent !== text) stock.textContent = text;
+        }
+        var quantity = root.querySelector('input[name=quantity]');
+        if (quantity && match) {
+            // max: what one add can take (the per-order maximum, or the stock left without backorders).
+            var max = 'max' in match ? match.max : match.max_qty;
+            quantity.min = match.min_qty;
+            quantity.step = match.qty_step;
+            if (max == null) quantity.removeAttribute('max');
+            else quantity.max = max;
+            if (max != null && Number(quantity.value) > max) quantity.value = Math.max(max, match.min_qty);
+            if (!quantity.value || !quantity.validity.valid) quantity.value = match.min_qty;
+        }
+        var button = root.querySelector('button.commerce-add__button');
+        if (button) button.disabled = !match || status === 'out_of_stock';
+        root.dispatchEvent(new CustomEvent('commerce:variant', { detail: match ? { ...match, initial: Boolean(initial) } : null, bubbles: true }));
+    }
+    picker.addEventListener('change', function (event) {
+        var input = event.target;
+        var chosen = input.closest('fieldset') && input.closest('fieldset').querySelector('[data-commerce-chosen]');
+        if (chosen && input.dataset.label) chosen.textContent = input.dataset.label;
+        update();
+    });
+    update(true);
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     // Header search drawer toggle
     const searchToggle = document.querySelector('[data-fs-search-toggle]');

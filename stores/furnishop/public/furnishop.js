@@ -321,3 +321,14 @@ document.addEventListener('DOMContentLoaded', () => {
         dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     });
 });
+
+/* Bottom bar WhatsApp: on a product page, follow the product-aware "Ask about this piece" link
+   (product, chosen finish and quantity), kept in step as the shopper changes options. */
+(() => {
+    const bar = document.querySelector('[data-fs-bar-whatsapp]');
+    const product = document.querySelector('.fs-pdp-whatsapp');
+    if (!bar || !product) return;
+    const sync = () => { if (product.href) bar.href = product.href; };
+    sync();
+    new MutationObserver(sync).observe(product, { attributes: true, attributeFilter: ['href'] });
+})();

@@ -10130,3 +10130,8 @@ html.commerce-site .fs-pdp-whatsapp svg {
         --sunrice-whatsapp-bottom: calc(16px + var(--fs-mobile-nav-height, 64px));
     }
 }
+
+/* Bottom bar: the WhatsApp tab's glyph in WhatsApp green, the label like the other tabs. */
+html.commerce-site .fs-mobile-bar__item--whatsapp .fs-mobile-bar__pill svg {
+    color: #1fa855;
+}

@@ -1,0 +1,35 @@
+{{-- Furnishop copy of account::auth.code (Account package), only the duplicate status removed. Enter the emailed sign-in code. $email (where it went), $open (every address gets a code: visitors can register), $remember ("Keep me signed in" as ticked when it was asked for). --}}
+@extends(\Sunrice\Account\View\Layout::site())
+@include(\Sunrice\Account\View\Layout::view('partials.push-styles'))
+
+@section('content')
+    <section class="account-auth">
+        <h1 class="account-auth__title">{{ __('account::auth.code.title') }}</h1>
+        {{-- Furnishop: "A code is on its way to …" repeats the line below it; drop just that status
+             (errors and other messages, e.g. "wait a minute", still show). --}}
+        @if (in_array(session('account.status'), [__('account::auth.code.sent_open', ['email' => $email]), __('account::auth.code.sent', ['email' => $email])], true))
+            @php(session()->now('account.status', null))
+        @endif
+        @include(\Sunrice\Account\View\Layout::view('partials.messages'))
+        <p>{{ __(($open ?? false) ? 'account::auth.code.where_open' : 'account::auth.code.where', ['email' => $email]) }}</p>
+        <form method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.code.consume') }}" class="account-form">
+            @csrf
+            <label class="account-field"><span>{{ __('account::auth.code.label') }}</span>
+                <input type="text" name="code" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'code']) required inputmode="numeric" autocomplete="one-time-code" maxlength="20" autofocus>
+                @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'code'])
+            </label>
+            <label class="account-check"><input type="checkbox" name="remember" value="1" @checked(old('remember', $remember))> {{ __('account::auth.login.remember') }}</label>
+            <button type="submit" class="account-button account-button--primary">{{ __('account::auth.code.submit') }}</button>
+        </form>
+        <form method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.code.send') }}" class="account-auth__resend">
+            @csrf
+            {{-- A new code asked for too soon shows above, with the page's messages. --}}
+            <input type="hidden" name="email" value="{{ $email }}">
+            @if ($remember)
+                <input type="hidden" name="remember" value="1">
+            @endif
+            <button type="submit" class="account-link">{{ __('account::auth.code.resend') }}</button>
+        </form>
+        <p class="account-auth__alt"><a href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.login') }}">{{ __('account::auth.reset.back') }}</a></p>
+    </section>
+@endsection

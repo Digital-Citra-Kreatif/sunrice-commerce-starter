@@ -64,6 +64,7 @@ While `FURNISHOP_STOREFRONT` is on:
 - The templates are served under their app-style names after the app's own views (like KAIN), and `vendor/account/*` is served for Account's `account::` views after the app's `resources/views/vendor/account` and before Account's own.
 - The header's mega menu starts with **Shop all**, the products collection's listing page (`MegaMenu::modifyTreeUsing`).
 - Commerce's `storefront.theme.shipping_estimate` and `secure_checkout` strings use Furnishop's wording.
+- The shop search treats common Indonesian furniture words as their English product words (`commerce.catalog.search_synonyms`: kursi → chair, meja → table, jati → teak, lampu → lamp…; Commerce 0.6.8).
 
 ## Overrides
 
@@ -78,7 +79,7 @@ Furnishop replaces many of Commerce's storefront templates: its catalog, product
 | `cms.collections.products.show` | Commerce's `storefront.product` | The editorial product page: gallery, buying block, service note, specifications, reviews and "Pairs well with". Below 64rem it is app-style: no site header (its menu button floats over the photo), an edge-to-edge swipe carousel with the "1 / 4" counter and no thumbnails, share and save buttons on the photo, and a rounded panel with category, rating, title and price above the fold. |
 | `cms.taxonomies.product_categories.show`, `.brands.show`, `.product_tags.show` | Commerce's `storefront.category`, `brand`, `tag` | Category, maker and tag pages in the catalog frame, with the category banner. |
 | `cms.partials.catalog`, `cms.partials.editorial-sections` | Nothing; shared partials of the templates above | The catalog frame (category links first in the filter, toolbar, grid or list) and the repeatable editorial sections. |
-| `cms.search` | The CMS's search page | Products as cards, then pages, in Furnishop's look. |
+| `cms.search` | The CMS's search page | Products as cards, then pages, in Furnishop's look. With no results it offers the shop search's products for the same words, or its "Did you mean" correction. |
 | `errors.404` | Laravel's 404 page | Search and links back to the shop, in the site layout. |
 | `commerce.partials.product-card`, `products`, `product-table`, `badges`, `price` | Commerce's listing partials | Furnishop's card (square photo, finish swatches, save heart) and list view; the count moves to the toolbar; the featured badge is hidden; a variant price change is announced. |
 | `commerce.partials.listing-toolbar` | Nothing; new | Result count, filter button, sort joined to the filter form, grid and list switch. |

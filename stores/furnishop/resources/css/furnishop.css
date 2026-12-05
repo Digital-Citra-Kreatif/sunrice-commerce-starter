@@ -8069,3 +8069,56 @@ html.commerce-site .account-auth .account-auth__title {
         padding-top: 10px;
     }
 }
+
+/* Toasts ------------------------------------------------------------------
+   Commerce puts the add-to-cart and wishlist confirmations under the header.
+   On phones and tablets they sit just above whichever bottom bar is showing
+   (the bottom navigation, or the add-to-cart bar that takes its place), where
+   the thumb is. A toast with an action (View cart, View wishlist) opens it
+   from anywhere in its box, not only from the small icon. */
+@media (width < 64rem) {
+    html.commerce-site .commerce-toast,
+    html.commerce-site :is(.commerce-toast--cart-success, .commerce-toast--collection-success) {
+        top: auto;
+        bottom: calc(max(var(--fs-mobile-nav-height, 0px), var(--commerce-buy-bar-space, 0px)) + 12px);
+        left: 12px;
+        right: 12px;
+        margin-inline: auto;
+        border-radius: 14px;
+    }
+}
+
+html.commerce-site .commerce-toast--with-action {
+    cursor: pointer;
+}
+
+/* The action link's hit area covers the whole toast. */
+html.commerce-site .commerce-toast--with-action :is(.commerce-toast__cart, .commerce-toast__action)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart, .commerce-toast__action) {
+    background: var(--commerce-surface);
+}
+
+/* Lightbox: swipe between photos (furnishop.js); vertical gestures stay with the browser. */
+.commerce-gallery__lightbox[open] {
+    touch-action: pan-y pinch-zoom;
+}
+
+.commerce-gallery__lightbox [data-commerce-gallery-zoom].is-swiping {
+    transition: none;
+}
+
+.commerce-gallery__lightbox [data-commerce-gallery-zoom] {
+    transition: transform .2s ease, opacity .2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .commerce-gallery__lightbox [data-commerce-gallery-zoom] {
+        transition: none;
+    }
+}

@@ -62,6 +62,7 @@ While `FURNISHOP_STOREFRONT` is on:
 - The templates are served under their app-style names after the app's own views (like KAIN), and `vendor/account/*` is served for Account's `account::` views after the app's `resources/views/vendor/account` and before Account's own.
 - The header's mega menu starts with **Shop all**, the products collection's listing page (`MegaMenu::modifyTreeUsing`).
 - Commerce's `storefront.theme.shipping_estimate` and `secure_checkout` strings use Furnishop's wording.
+- Below 64rem, Commerce's add-to-cart and wishlist toasts sit just above the bottom navigation or add-to-cart bar instead of under the header, and a toast with an action opens it from anywhere in its box. The photo lightbox swipes left and right (`furnishop.js`, through Commerce's lightbox previous / next buttons).
 
 ## Overrides
 

@@ -161,4 +161,48 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+    // Lightbox: swipe left or right to change photo. The photo follows the finger, then
+    // Commerce's own previous / next buttons in the lightbox change it (and the counter).
+    document.querySelectorAll('[data-commerce-gallery-lightbox]').forEach((lightbox) => {
+        const zoom = lightbox.querySelector('[data-commerce-gallery-zoom]');
+        const step = (dir) => lightbox.querySelector(`[data-commerce-gallery-step="${dir}"]`);
+        if (!zoom || !step(1)) return;
+        let x0 = null;
+        let y0 = 0;
+        let horizontal = null;
+        lightbox.addEventListener('touchstart', (event) => {
+            if (event.touches.length !== 1) { x0 = null; return; }
+            x0 = event.touches[0].clientX;
+            y0 = event.touches[0].clientY;
+            horizontal = null;
+            zoom.classList.add('is-swiping');
+        }, { passive: true });
+        lightbox.addEventListener('touchmove', (event) => {
+            if (x0 === null || event.touches.length !== 1) return;
+            const dx = event.touches[0].clientX - x0;
+            const dy = event.touches[0].clientY - y0;
+            if (horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) horizontal = Math.abs(dx) > Math.abs(dy);
+            if (horizontal) zoom.style.transform = `translateX(${dx}px)`;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', (event) => {
+            if (x0 === null) return;
+            const dx = event.changedTouches[0].clientX - x0;
+            zoom.classList.remove('is-swiping');
+            zoom.style.transform = '';
+            if (horizontal && Math.abs(dx) > 40) {
+                step(dx < 0 ? 1 : -1).click();
+                zoom.animate?.([{ opacity: 0.4, transform: `translateX(${dx < 0 ? 40 : -40}px)` }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
+            }
+            x0 = null;
+        });
+        lightbox.addEventListener('touchcancel', () => { x0 = null; zoom.classList.remove('is-swiping'); zoom.style.transform = ''; });
+    });
+
+    // A toast with an action opens it from anywhere in its box (the link's hit area is stretched in CSS;
+    // this covers taps on the message text in browsers that place the text above it).
+    document.addEventListener('click', (event) => {
+        const box = event.target.closest('.commerce-toast--with-action');
+        if (!box || event.target.closest('a, button')) return;
+        box.querySelector('.commerce-toast__cart, .commerce-toast__action')?.click();
+    });
 });

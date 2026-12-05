@@ -23,10 +23,10 @@ fi
 
 repo_state="$(php -r '
     $read = static fn (string $file): array => json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    // The starters need Commerce 0.6.15 or later 0.6 (bottom navigation, buy-bar slot, gallery counter, KAIN removed; 0.6.1–0.6.7: phone fixes; 0.6.8–0.6.10: shop search; 0.6.12: My Account opens on Orders, order cards; 0.6.15: account address popup like checkout)
+    // The starters need Commerce 0.6.16 or later 0.6 (bottom navigation, buy-bar slot, gallery counter, KAIN removed; 0.6.1–0.6.7: phone fixes; 0.6.8–0.6.10: shop search; 0.6.12: My Account opens on Orders, order cards; 0.6.15: account address popup like checkout; 0.6.16: sunrice:assets keeps the storefront theme)
     // and Account 0.3. The app must already have them: this script does not upgrade packages.
     $manifest = $read($argv[1])["require"];
-    if (($manifest["sunrice/commerce"] ?? null) !== "^0.6.15" || ($manifest["sunrice/account"] ?? null) !== "^0.3") {
+    if (($manifest["sunrice/commerce"] ?? null) !== "^0.6.16" || ($manifest["sunrice/account"] ?? null) !== "^0.3") {
         fwrite(STDERR, "Unexpected Commerce or Account requirement in the starter manifest.\n");
         exit(1);
     }
@@ -34,10 +34,10 @@ repo_state="$(php -r '
     $locked = array_column($read("composer.lock")["packages"], null, "name");
     foreach (["sunrice/commerce" => "0\\.6", "sunrice/account" => "0\\.3"] as $package => $minor) {
         $matches = static fn (?string $version): bool => $version !== null && preg_match("/^v?$minor\\.(\\d+)\$/", $version, $m) === 1
-            && ($package !== "sunrice/commerce" || (int) $m[1] >= 15);
+            && ($package !== "sunrice/commerce" || (int) $m[1] >= 16);
         $installed = \Composer\InstalledVersions::isInstalled($package) ? \Composer\InstalledVersions::getPrettyVersion($package) : null;
         if (! $matches($installed) || ! $matches($locked[$package]["version"] ?? null)) {
-            fwrite(STDERR, "This app must already install and lock sunrice/commerce 0.6.15 or later 0.6 and sunrice/account 0.3. No packages were changed.\n");
+            fwrite(STDERR, "This app must already install and lock sunrice/commerce 0.6.16 or later 0.6 and sunrice/account 0.3. No packages were changed.\n");
             exit(1);
         }
     }

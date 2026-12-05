@@ -56,6 +56,12 @@ Desktop should be 95 or more. Total blocking time is usually 0–20 ms because t
 - Product cards use `url('medium')`, not the original.
 - The **LCP image** (usually the home hero) gets `fetchpriority="high"`, no `loading="lazy"`, and `sizes="100vw"` when it's full-bleed. Everything below the fold gets `loading="lazy"`.
 - Every `<img>` has `width` and `height` (or a CSS `aspect-ratio`) so nothing shifts.
+- **Hero photos are 1920×1080** with an 800 px copy (`{name}.webp` + `{name}-800.webp`, and AVIF siblings for a bundled fallback in a `<picture>`). The home page preloads its hero in `<head>` (`@push('head')`, `<link rel="preload" as="image" imagesrcset imagesizes="100vw" fetchpriority="high">`, the same srcset as the `<img>`), so the LCP request doesn't wait for the header's markup to be parsed. Furnishop's `living-room` hero was regenerated at 1920×1080 from the 1376×768 original with Real-ESRGAN x2 (then Lanczos to 1920×1080); replace it with a real 1920 photo when one exists.
+
+### 3b. Nothing moves when the scripts arrive
+
+- `commerce.js` and the theme script are `defer`: a phone may paint the page before they run. Anything a script turns on must look the same before it runs. Commerce's mega menu does this from 0.6.32 (with scripting on, phones show the menu button and keep the drawer off the screen before `.is-ready`); a theme that restyles the ready button gives the not-ready one the same size (`.fs-mega:is(.is-ready, [data-commerce-mega="on"]:not(.is-ready)) .commerce-mega__toggle`), and theme overrides of `partials.mega-menu.menu` have no `hidden` on the button (Tailwind's preflight makes `[hidden]` `!important`).
+- Check with commerce.js blocked (`Network.setBlockedURLs`) at 390 px: the header boxes must match the loaded page. Lighthouse's `layout-shifts` audit names the element when one doesn't.
 
 ### 4. Little CSS and script, nothing third-party in the head
 

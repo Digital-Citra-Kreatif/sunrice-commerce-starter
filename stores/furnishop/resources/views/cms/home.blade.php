@@ -15,6 +15,15 @@
     $heroSecondaryLink = $heroSecondaryLink !== '' && \Sunrice\Cms\Support\SafeUrl::isSafe($heroSecondaryLink) ? $heroSecondaryLink : null;
     $heroSecondaryButton = trim((string) ($values['hero_secondary_button'] ?? ''));
     $freeDelivery = app(\Furnishop\Storefront\FreeDelivery::class);
+    // Hero photo: the CMS image (srcset of its 800/1600 copies and the 1920×1080 original), else the bundled
+    // public/images/living-room (1920×1080 and an 800 copy, AVIF + WebP). It is the page's LCP: preloaded in <head>
+    // with the same srcset/sizes, fetchpriority high, never lazy, width/height for no shift.
+    $heroMedia = $heroImage instanceof \Sunrice\Admin\Media\Media ? $heroImage : null;
+    $heroWidth = (int) ($heroMedia?->width ?: 1920);
+    $heroHeight = (int) ($heroMedia?->height ?: 1080);
+    $fsImage = fn (string $file): string => asset('vendor/furnishop/images/'.$file).'?v='.(@filemtime(public_path('vendor/furnishop/images/'.$file)) ?: '1');
+    $heroAvifSet = $fsImage('living-room-800.avif').' 800w, '.$fsImage('living-room.avif').' 1920w';
+    $heroWebpSet = $fsImage('living-room-800.webp').' 800w, '.$fsImage('living-room.webp').' 1920w';
 
     $structure = app(\Sunrice\Commerce\Catalog\StorefrontStructure::class);
     $catTax = $structure->taxonomy((string) config('commerce.catalog.category_taxonomy', 'product_categories'));
@@ -41,18 +50,40 @@
     $storePhone = (string) ($store['phone'] ?? '');
 @endphp
 
+@push('head')
+    @if ($heroMedia !== null)
+        <link rel="preload" as="image" href="{{ $heroMedia->url() }}" imagesrcset="{{ $heroMedia->srcset() }}" imagesizes="100vw" fetchpriority="high">
+    @else
+        <link rel="preload" as="image" type="image/avif" href="{{ $fsImage('living-room.avif') }}" imagesrcset="{{ $heroAvifSet }}" imagesizes="100vw" fetchpriority="high">
+    @endif
+@endpush
+
 @section('content')
     @include(\Sunrice\Commerce\Storefront\Layout::view('partials.assets'))
 
     <section class="fs-home-hero relative w-full flex flex-col justify-end overflow-hidden bg-ink" aria-labelledby="fs-home-title">
-        <img
-            src="{{ $heroImage instanceof \Sunrice\Admin\Media\Media ? $heroImage->url() : asset('vendor/furnishop/images/living-room.webp') }}"
-            srcset="{{ $heroImage instanceof \Sunrice\Admin\Media\Media ? $heroImage->srcset() : asset('vendor/furnishop/images/living-room-800.webp').' 800w, '.asset('vendor/furnishop/images/living-room.webp').' 1376w' }}"
-            sizes="100vw"
-            alt="{{ $heroImage instanceof \Sunrice\Admin\Media\Media ? ($heroImage->altIn() ?? '') : 'Linen sofa and travertine coffee table in a sunlit living room' }}"
-            width="1376" height="768" fetchpriority="high"
-            class="fs-home-hero__image absolute inset-0 w-full h-full object-cover"
-        >
+        @if ($heroMedia !== null)
+            <img
+                src="{{ $heroMedia->url() }}"
+                srcset="{{ $heroMedia->srcset() }}"
+                sizes="100vw"
+                alt="{{ $heroMedia->altIn() ?? '' }}"
+                width="{{ $heroWidth }}" height="{{ $heroHeight }}" fetchpriority="high"
+                class="fs-home-hero__image absolute inset-0 w-full h-full object-cover"
+            >
+        @else
+            <picture>
+                <source type="image/avif" srcset="{{ $heroAvifSet }}" sizes="100vw">
+                <img
+                    src="{{ $fsImage('living-room.webp') }}"
+                    srcset="{{ $heroWebpSet }}"
+                    sizes="100vw"
+                    alt="Linen sofa on a teak frame and a travertine coffee table in a sunlit living room"
+                    width="1920" height="1080" fetchpriority="high"
+                    class="fs-home-hero__image absolute inset-0 w-full h-full object-cover"
+                >
+            </picture>
+        @endif
         <div class="fs-home-hero__shade absolute inset-0" aria-hidden="true"></div>
 
         <div class="fs-home-hero__content relative z-10">

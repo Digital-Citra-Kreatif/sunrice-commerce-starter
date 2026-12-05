@@ -1,5 +1,5 @@
 {{--
-    Furnishop's copy of Commerce's partials.mega-menu.menu (0.6.16). One change: a `brand` slot
+    Furnishop's copy of Commerce's partials.mega-menu.menu (0.6.32: no `hidden` on the menu button). One change: a `brand` slot
     replaces the drawer's text title, so the phone drawer opens on the store's wordmark (as in the
     header) rather than "Main menu". Without the slot it shows $menuLabel like Commerce's.
     Keep the rest in step with Commerce on upgrades (git diff vOLD vNEW -- resources/views/storefront/partials/mega-menu/).
@@ -8,7 +8,7 @@
 @php($slots = $__laravel_slots ?? [])
 @include($L::view('partials.assets'))
 <nav {{ $attributes->class(['commerce-mega', 'commerce-mega--'.$layout])->merge(['id' => $menuId, 'aria-label' => $menuLabel])->style(['--commerce-mega-columns: '.$columns]) }} data-commerce-mega="{{ $interactive ? 'on' : 'off' }}">
-    <button type="button" class="commerce-mega__toggle" data-commerce-mega-toggle aria-expanded="false" aria-controls="{{ $menuId }}-drawer" hidden>
+    <button type="button" class="commerce-mega__toggle" data-commerce-mega-toggle aria-expanded="false" aria-controls="{{ $menuId }}-drawer">
         @include($L::view('partials.icon'), ['name' => 'menu'])
         <span class="commerce-mega__toggle-label">{{ __('commerce::storefront.mega_menu.open') }}</span>
     </button>

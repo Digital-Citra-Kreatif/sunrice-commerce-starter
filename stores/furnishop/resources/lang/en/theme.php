@@ -8,10 +8,11 @@ return [
     'main_menu' => 'Main menu',
     'not_found_text' => 'The page you are looking for may have moved or no longer exists.',
     'not_found_title' => 'Page not found',
+    'link_copied' => 'Link copied',
     'search_hint' => 'Type what you are looking for: a product, a colour, a page.',
     'search_nothing' => 'Nothing found for “:query”',
     'search_tips' => 'Check the spelling, or try a more general word like “shirt” or “jacket”.',
+    'share' => 'Share',
     'shop_now' => 'Shop now',
     'skip' => 'Skip to content',
-    'we_accept' => 'We accept',
 ];

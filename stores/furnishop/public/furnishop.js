@@ -59,14 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
         dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
     }
 
-    // Back-to-top smooth scroll
-    document.querySelectorAll('[data-fs-top]').forEach((btn) => {
-        btn.addEventListener('click', () => window.scrollTo({
-            top: 0,
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        }));
-    });
-
     // Plinth storefront (Stitch "Storefront — Editorial Reference"): tabs, swatches, bag drawer
     const storefront = document.querySelector('[data-plinth-storefront]');
     if (storefront) {
@@ -147,4 +139,26 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+    // Product page share button: the system share sheet, else copy the link.
+    document.querySelectorAll('[data-fs-share]').forEach((btn) => {
+        const status = btn.parentElement?.querySelector('[data-fs-share-status]');
+        btn.addEventListener('click', async () => {
+            const data = { title: btn.dataset.shareTitle || document.title, url: btn.dataset.shareUrl || location.href };
+            if (navigator.share) {
+                try { await navigator.share(data); } catch (e) { /* closed */ }
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(data.url);
+                if (status) {
+                    status.textContent = btn.dataset.copiedLabel || 'Link copied';
+                    setTimeout(() => { status.textContent = ''; }, 3000);
+                }
+                btn.classList.add('is-copied');
+                setTimeout(() => btn.classList.remove('is-copied'), 1500);
+            } catch (e) {
+                window.prompt('', data.url);
+            }
+        });
+    });
 });

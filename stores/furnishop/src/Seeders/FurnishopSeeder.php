@@ -1063,6 +1063,10 @@ class FurnishopSeeder extends Seeder
             'name' => 'Furnishop',
             'description' => 'Solid teak furniture and linen upholstery, made in Jepara and Bandung. Delivered and placed by our own team across Java and Bali.',
         ]);
+        // The share image for pages without one of their own (Settings → SEO): the living room, cropped to 1200×630.
+        if (app(SiteSettings::class)->image === null) {
+            app(SaveSettings::class)->handle(app(SiteSettings::class), ['image' => $this->shareImage()]);
+        }
 
         $this->page($pages, 'about', 'About Furnishop', [
             'intro' => 'We started in 2014 with a small workshop in Jepara and one sofa design. We still make everything we sell.',
@@ -1476,6 +1480,25 @@ class FurnishopSeeder extends Seeder
     protected function scene(string $name, string $alt): int
     {
         return $this->asset("room-{$name}", self::storePath("public/images/{$name}.webp"), $alt);
+    }
+
+    /** public/images/share.jpg (1200×630, from the living-room scene) as a media file, once. */
+    protected function shareImage(): int
+    {
+        $existing = Media::query()->where('filename', 'furnishop-share.jpg')->value('id');
+        if ($existing !== null) {
+            return (int) $existing;
+        }
+        $this->folder ??= (int) (MediaFolder::query()->where('name', 'Furnishop')->whereNull('parent_id')->value('id')
+            ?? app(SaveMediaFolder::class)->handle('Furnishop')->id);
+        $tmp = tempnam(sys_get_temp_dir(), 'furni');
+        copy(self::storePath('public/images/share.jpg'), (string) $tmp);
+        $alt = 'The Senja sofa in oatmeal linen with the Lembah travertine coffee table in a sunlit room';
+        $media = app(UploadMedia::class)->handle(new UploadedFile((string) $tmp, 'furnishop-share.jpg', 'image/jpeg', null, true),
+            ['folder_id' => $this->folder, 'alt' => $alt, 'title' => 'Furnishop']);
+        @unlink((string) $tmp);
+
+        return $media->id;
     }
 
     protected static function storePath(string $path): string

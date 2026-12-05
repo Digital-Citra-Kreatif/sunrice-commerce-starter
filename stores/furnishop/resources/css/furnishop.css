@@ -8712,3 +8712,27 @@ html.commerce-site .commerce-cart__lines .commerce-cart__price del {
     color: var(--commerce-muted);
     font-size: .85em;
 }
+
+@media (width < 64rem) {
+    /* The product name, option and price use the full width beside the photo (over the empty space under
+       the bin), so a sale price fits "new  old" on one line; only the name keeps clear of the bin. */
+    html.commerce-site .commerce-cart__lines .commerce-cart__info {
+        grid-area: auto;
+        grid-row: 1;
+        grid-column: 2 / -1;
+    }
+
+    html.commerce-site .commerce-cart__lines td.commerce-cart__remove {
+        position: relative;
+        z-index: 1;
+    }
+
+    html.commerce-site .commerce-cart__lines .commerce-cart__info > a {
+        padding-right: 40px;
+    }
+
+    html.commerce-site .commerce-cart__lines .commerce-cart__price {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+}

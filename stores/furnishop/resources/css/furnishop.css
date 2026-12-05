@@ -561,17 +561,30 @@ body.fs-is-home .fs-header::before {
         color: var(--commerce-ink);
     }
 
+    /* "Shop all Living": a plain text link with an arrow under the tiles, not a button. */
     .fs-mega .commerce-mega__all {
         display: inline-flex;
         align-items: center;
+        gap: 6px;
         min-height: 40px;
-        margin-top: 12px;
-        padding: 0 16px;
-        border: 1px solid var(--commerce-line);
-        border-radius: 999px;
+        margin-top: 6px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
         font-size: 14px;
-        font-weight: 500;
+        font-weight: 600;
+        color: var(--commerce-ink);
         text-decoration: none;
+    }
+
+    .fs-mega .commerce-mega__all::after {
+        content: "";
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m0 0-6-6m6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m0 0-6-6m6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
     }
 
     .fs-mega.is-ready .fs-mega__extra {

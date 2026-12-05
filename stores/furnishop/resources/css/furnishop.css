@@ -8695,3 +8695,20 @@ html.commerce-site {
 html.commerce-site {
     --commerce-stock-low: #9a3b26;
 }
+
+/* Cart: a sale item's unit price reads "new price, old price" on one line (old struck through, on the
+   right) instead of stacked. The line total keeps the old total above the new one. */
+html.commerce-site .commerce-cart__lines .commerce-cart__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+}
+
+html.commerce-site .commerce-cart__lines .commerce-cart__price del {
+    display: inline;
+    order: 1;
+    margin: 0;
+    color: var(--commerce-muted);
+    font-size: .85em;
+}

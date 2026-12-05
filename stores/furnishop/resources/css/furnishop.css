@@ -8207,7 +8207,10 @@ html.commerce-site .account-auth .account-auth__title {
 
     /* The line's message ("Your cart was updated.", "Only 2 left") spans the line under the photo,
        not squeezed under the stepper. */
-    html.commerce-site .commerce-cart__lines tr {
+    /* Commerce 0.6.1 swaps in its own areas when a line has a message (a :has() rule that outranks a plain
+       tr selector), which scrambled this layout; match its selector so Furnishop's areas stay. */
+    html.commerce-site .commerce-cart__lines tr,
+    html.commerce-site .commerce-cart__lines tr:has(> .commerce-cart__qty > .commerce-line-notice:not([hidden])) {
         grid-template-areas:
             "thumb info remove"
             "thumb qty total"

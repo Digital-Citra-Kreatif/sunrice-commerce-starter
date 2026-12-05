@@ -98,7 +98,7 @@ This path uses anonymous HTTPS Git through Composer and needs no GitHub account 
 
 - Edit the store name, logo and announcement in the CMS `site` global, the footer text and social links in the `footer` global, and the header and footer in the `main` and `footer` menus. The home hero is a field on the seeded home page. Its tiles, flash sale, new arrivals, best sellers and brands follow the catalog.
 - Restyle with Commerce’s custom properties (`--commerce-accent`, `--commerce-font` and the rest) in a stylesheet loaded after `public/vendor/kain/kain.css`, or set `commerce.storefront.skin`. To change a template, run `php artisan vendor:publish --tag=kain-views`, which copies the templates into `resources/views`, where they take precedence. Then edit that copy and note it in your project.
-- KAIN loads Plus Jakarta Sans from Google Fonts. Remove the three font links in `cms.layout` (after publishing it) to use the system font.
+- KAIN self-hosts Plus Jakarta Sans in `public/vendor/kain/fonts`. Remove the `starter.fonts` section of `cms.layout` (after publishing it) to use the system font.
 
 ## Compatibility
 

@@ -50,6 +50,10 @@ async function shell(width) {
         assert.equal(await page.locator('link[href*="/vendor/kain/kain.css"]').count(), 1);
         assert.equal(await page.locator('script[src*="/vendor/kain/kain.js"]').count(), 1);
         assert.equal(await page.getByRole('link', { name: 'Langsung ke konten' }).count(), 1);
+        // Plus Jakarta Sans is self-hosted (docs/performance.md): a versioned preload, no font CDN.
+        assert.equal(await page.locator('link[rel="preload"][href*="/vendor/kain/fonts/plus-jakarta-sans-latin.woff2?v="]').count(), 1);
+        assert.doesNotMatch(await page.content(), /fonts\.(googleapis|gstatic)\.com/);
+        assert.ok(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('800 16px "Plus Jakarta Sans"'); }));
         // Commerce's bottom navigation is opt-in (KAIN_BOTTOM_NAV=true in the app; set it here too).
         const bottomNav = page.locator('nav.commerce-bottom-nav');
         assert.equal(await bottomNav.count(), process.env.KAIN_BOTTOM_NAV === 'true' ? 1 : 0);

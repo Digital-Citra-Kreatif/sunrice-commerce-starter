@@ -8773,19 +8773,116 @@ html.commerce-site {
     text-transform: uppercase;
 }
 
-html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock {
-    margin: 6px 0 0;
+/* The stock line sits right above the quantity and Add to cart (buy.blade.php): one low-stock message,
+   where the shopper decides. At the max it is said once, a little firmer (commerce-stock--at-max, 0.6.21). */
+html.commerce-site .fs-pdp-purchase .commerce-buy .commerce-stock {
+    margin: 14px 0 0;
     font-size: 13.5px;
     font-weight: 500;
 }
 
-/* "In stock" says nothing on a product page; "Only 2 left", out of stock and backorder do. */
-html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock--in_stock:not(.commerce-stock--low) {
+/* "In stock" says nothing on a product page; "Only 2 left" and backorder do (sold out: the sold-out block). */
+html.commerce-site .fs-pdp-purchase .commerce-buy .commerce-stock--in_stock:not(.commerce-stock--low) {
     display: none;
 }
 
-html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock--low {
+html.commerce-site .fs-pdp-purchase .commerce-buy .commerce-stock--low {
     color: #9a3b26;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-buy .commerce-stock--at-max {
+    font-weight: 600;
+}
+
+/* Sold out (Commerce 0.6.21 partials.sold-out): a quiet card in the quantity's and Add to cart's place,
+   "Email me when it's back" as the page's one filled button. */
+html.commerce-site .fs-pdp-purchase .commerce-sold-out {
+    margin: 16px 0 0;
+    padding: 16px;
+    gap: 4px;
+    border: 1px solid #ece5da;
+    border-radius: 16px;
+    background: #f7f3ed;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-sold-out__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #161412;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-sold-out__note {
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #6b645c;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-sold-out .commerce-stock-alert {
+    gap: 10px;
+    margin-top: 10px;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-sold-out .commerce-field > span {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #6b645c;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-sold-out .commerce-field input {
+    background: #fff;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-stock-alert__submit {
+    width: 100%;
+    min-height: 48px;
+    padding: .625rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: #161412;
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+@media (hover: hover) {
+    html.commerce-site .fs-pdp-purchase .commerce-stock-alert__submit:hover {
+        background: #3a3834;
+    }
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-stock-alert__done {
+    font-size: 13.5px;
+    color: #2f6b3f;
+}
+
+/* The buy bar while sold out: one full-width "Notify me" (or a greyed-out "Sold out"). */
+html.commerce-site .commerce-buy-bar--sold-out .commerce-add__button[aria-disabled="true"] {
+    background: #b8b2a9;
+}
+
+/* Listing cards: "Sold out" only when no finish can be bought (Commerce's ProductView::soldOut()). */
+.fs-card__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .94);
+    color: #161412;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+.fs-card--sold-out .fs-card__img {
+    opacity: .72;
 }
 
 /* Bottom toasts (success and errors): just above whichever bar shows (the bottom navigation, or the add-to-cart bar that
@@ -10274,4 +10371,122 @@ html.commerce-site .fs-catalog-toolbar__select:is(:focus, :focus-visible) {
 html.commerce-site .fs-catalog-toolbar__sort:has(.fs-catalog-toolbar__select:focus-visible) {
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+
+/* Checkout terms popup (Furnishop's checkout/terms-dialog view): the address popup's shell, with
+   readable text: sentence-case section headings, comfortable paragraphs, a full-width Close below. */
+html.commerce-site .fs-terms-dialog {
+    display: none;
+    flex-direction: column;
+    width: min(560px, calc(100% - 32px));
+    max-height: min(720px, calc(100dvh - 48px));
+    padding: 0;
+    overflow: hidden;
+}
+
+html.commerce-site .fs-terms-dialog[open] {
+    display: flex;
+}
+
+html.commerce-site .fs-terms-dialog > header {
+    flex: none;
+    min-height: 64px;
+    padding: 12px 20px 12px 24px;
+    border-bottom: 1px solid var(--commerce-line);
+}
+
+html.commerce-site .fs-terms-dialog > header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--commerce-ink);
+}
+
+html.commerce-site .fs-terms-dialog > header form {
+    margin: 0 0 0 auto;
+}
+
+html.commerce-site .fs-terms-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 24px 24px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #4a4844;
+}
+
+html.commerce-site .fs-terms-dialog__body > :first-child {
+    margin-top: 0;
+}
+
+html.commerce-site .fs-terms-dialog__body p,
+html.commerce-site .fs-terms-dialog__body ul,
+html.commerce-site .fs-terms-dialog__body ol {
+    margin: 0 0 10px;
+}
+
+html.commerce-site .fs-terms-dialog__body :is(h2, h3, h4) {
+    margin: 22px 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--commerce-ink);
+}
+
+html.commerce-site .fs-terms-dialog__intro {
+    color: var(--commerce-muted);
+}
+
+html.commerce-site .fs-terms-dialog__body a {
+    color: var(--commerce-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html.commerce-site .fs-terms-dialog__footer {
+    flex: none;
+    padding: 12px 24px 16px;
+    border-top: 1px solid var(--commerce-line);
+}
+
+html.commerce-site .fs-terms-dialog__footer form,
+html.commerce-site .fs-terms-dialog__footer .commerce-button {
+    width: 100%;
+    margin: 0;
+}
+
+/* Phones: full screen like the address popup. */
+@media (width < 600px) {
+    html.commerce-site .fs-terms-dialog {
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    html.commerce-site .fs-terms-dialog > header {
+        padding: 10px 12px 10px 16px;
+    }
+
+    html.commerce-site .fs-terms-dialog > header h2 {
+        font-size: 17px;
+    }
+
+    html.commerce-site .fs-terms-dialog__body {
+        padding: 16px;
+    }
+
+    html.commerce-site .fs-terms-dialog__footer {
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    }
 }

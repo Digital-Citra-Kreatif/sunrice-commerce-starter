@@ -8912,3 +8912,68 @@ html.commerce-site .commerce-cart__lines td.commerce-cart__total del {
         padding-bottom: 24px;
     }
 }
+
+/* Form fields: one shape everywhere (the voucher field's): 12px corners, ~44px tall, light border.
+   Search bars and the newsletter keep their pill shape on purpose. */
+html.commerce-site :is(.commerce-field, .commerce-checkout, .commerce-checkout-address-dialog, .account-form, .account-field)
+    :is(input:not([type=checkbox], [type=radio], [type=hidden], [type=range], [type=color]), select, textarea) {
+    border-radius: 12px !important;
+    min-height: 44px;
+    padding: 10px 12px;
+}
+
+html.commerce-site :is(.commerce-field, .commerce-checkout, .commerce-checkout-address-dialog) textarea {
+    min-height: 88px;
+}
+
+/* Field labels: quiet sentence case instead of spaced capitals, so a long form reads quickly. */
+html.commerce-site .commerce-field > span:not(.commerce-field__error) {
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #5b5954;
+}
+
+html.commerce-site .commerce-field {
+    gap: 4px;
+}
+
+/* Address dialog on phones: a plain full screen (no floating card, rounded corners or double
+   padding); header and buttons fixed, the form scrolls between them. */
+@media (width < 600px) {
+    html.commerce-site .commerce-checkout-address-dialog:not(.commerce-checkout-terms-dialog) {
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    html.commerce-site .commerce-checkout-address-dialog header {
+        padding: 14px 16px;
+    }
+
+    html.commerce-site .commerce-checkout-address-dialog h2 {
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    html.commerce-site .commerce-checkout-address-dialog__body {
+        padding: 12px 16px 16px;
+    }
+
+    html.commerce-site .commerce-checkout-address-dialog__body .commerce-field + .commerce-field,
+    html.commerce-site .commerce-checkout-address-dialog__body .commerce-field {
+        margin-block: 0 12px;
+    }
+
+    html.commerce-site .commerce-checkout-address-dialog footer {
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    }
+}

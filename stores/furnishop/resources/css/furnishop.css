@@ -10544,7 +10544,7 @@ html.commerce-site .fs-wishlist-toolbar__sort:has(.fs-catalog-toolbar__select:fo
         zoom: .875;
         min-height: 50px;
         padding-right: calc(var(--fs-space-6) / .875);
-/* Listing pagination (Commerce >= 0.6.24, partials.listing-pager; docs/listing-pagination.md in Commerce).
+/* Listing pagination (Commerce >= 0.6.26, partials.listing-pager; docs/listing-pagination.md in Commerce).
    Furnishop uses the default, infinite scroll: the next 12 load as the shopper nears the end of the grid,
    then after 3 pages a Load more button takes over (footer stays reachable). The button is Furnishop's
    outlined button, centred, with "Showing 12 of 14 products" above it; the spinner is ink; the numbered

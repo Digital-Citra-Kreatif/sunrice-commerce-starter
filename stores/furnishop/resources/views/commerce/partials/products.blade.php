@@ -31,7 +31,7 @@
             'icon' => 'search',
         ])
     @else
-        {{-- Commerce's listing pagination (0.6.24): infinite scroll by default, Load more, or numbered pages
+        {{-- Commerce's listing pagination (0.6.26): infinite scroll by default, Load more, or numbered pages
              (docs/listing-pagination.md). The pager partial wraps the grid; the toolbar count follows. --}}
         @if ($paginate)
             @include($L::view('partials.listing-pager'), ['position' => 'start'])

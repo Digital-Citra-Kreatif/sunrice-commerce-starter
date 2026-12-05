@@ -36,6 +36,8 @@ final class StarterServiceProvider extends BaseProvider
     {
         // cms.layout is already Commerce's and Account's default layout name.
         $this->useAppViewFallbacks();
+        // Add-to-cart and wishlist toasts sit above the bottom bar on phones, where the thumb is (Commerce 0.6.1).
+        config(['commerce.storefront.toast_position' => 'bottom']);
         $this->app->booted(function (): void {
             $this->overridePackageViews('account', $this->storePath().'/resources/views/vendor/account');
             $this->overridePackageTranslations($this->storePath().'/resources/lang');

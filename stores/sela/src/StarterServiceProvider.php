@@ -30,6 +30,8 @@ final class StarterServiceProvider extends BaseProvider
         // Sela's CMS templates (cms.sela-home, cms.sela-editorial) are saved as app-style names.
         $this->useAppViewFallbacks();
         $this->useLayout('sela::layout');
+        // Add-to-cart and wishlist toasts sit above the bottom bar on phones, where the thumb is (Commerce 0.6.1).
+        config(['commerce.storefront.toast_position' => 'bottom']);
         Commerce::registerStorefrontSlot('product.after_summary', 'sela::size-guide-link');
         Commerce::registerStorefrontSlot('product.buy_bar', 'sela::buy-bar-cart');
         if (config('sela.demo')) {

@@ -79,16 +79,23 @@
                     var stock = root.querySelector('[data-commerce-stock]');
                     if (stock?.dataset.inStock) {
                         stock.hidden = !status;
-                        stock.classList.remove('commerce-stock--in_stock', 'commerce-stock--out_of_stock', 'commerce-stock--backorder');
+                        stock.classList.remove('commerce-stock--in_stock', 'commerce-stock--out_of_stock', 'commerce-stock--backorder', 'commerce-stock--low');
                         if (status) stock.classList.add('commerce-stock--' + status);
-                        stock.textContent = ({ in_stock: stock.dataset.inStock, out_of_stock: stock.dataset.outOfStock, backorder: stock.dataset.backorder })[status] || '';
+                        // The variant's own line ("Only 2 left"), worked out by the server as catalog.show_stock allows (Commerce 0.6.1).
+                        var own = match && status === match.stock && typeof match.stock_message === 'string';
+                        if (own && match.low_stock) stock.classList.add('commerce-stock--low');
+                        var text = own ? match.stock_message : ({ in_stock: stock.dataset.inStock, out_of_stock: stock.dataset.outOfStock, backorder: stock.dataset.backorder })[status] || '';
+                        if (stock.textContent !== text) stock.textContent = text;
                     }
                     var quantity = root.querySelector('input[name=quantity]');
                     if (quantity && match) {
+                        // max: what one add can take (the per-order maximum, or the stock left without backorders).
+                        var max = 'max' in match ? match.max : match.max_qty;
                         quantity.min = match.min_qty;
                         quantity.step = match.qty_step;
-                        if (match.max_qty == null) quantity.removeAttribute('max');
-                        else quantity.max = match.max_qty;
+                        if (max == null) quantity.removeAttribute('max');
+                        else quantity.max = max;
+                        if (max != null && Number(quantity.value) > max) quantity.value = Math.max(max, match.min_qty);
                         if (!quantity.value || !quantity.validity.valid) quantity.value = match.min_qty;
                     }
                     var button = root.querySelector('button.commerce-add__button');

@@ -8070,56 +8070,16 @@ html.commerce-site .account-auth .account-auth__title {
     }
 }
 
-/* Toasts ------------------------------------------------------------------
-   Commerce puts the add-to-cart and wishlist confirmations under the header.
-   On phones and tablets they sit just above whichever bottom bar is showing
-   (the bottom navigation, or the add-to-cart bar that takes its place), where
-   the thumb is. A toast with an action (View cart, View wishlist) opens it
-   from anywhere in its box, not only from the small icon. */
+/* Toasts: Commerce 0.6.1 puts them above the bottom bar (commerce.storefront.toast_position 'bottom',
+   set by the provider); Furnishop's own bottom navigation adds its height. The add-to-cart bar
+   replaces that navigation on the product page and is already counted by Commerce. */
 @media (width < 64rem) {
-    html.commerce-site .commerce-toast,
-    html.commerce-site :is(.commerce-toast--cart-success, .commerce-toast--collection-success) {
-        top: auto;
-        bottom: calc(max(var(--fs-mobile-nav-height, 0px), var(--commerce-buy-bar-space, 0px)) + 12px);
-        left: 12px;
-        right: 12px;
-        margin-inline: auto;
-        border-radius: 14px;
+    html.commerce-site body:has(.fs-mobile-bar) {
+        --commerce-toast-bottom-offset: var(--fs-mobile-nav-height, 0px);
     }
-}
 
-html.commerce-site .commerce-toast--with-action {
-    cursor: pointer;
-}
-
-/* The action link's hit area covers the whole toast. */
-html.commerce-site .commerce-toast--with-action :is(.commerce-toast__cart, .commerce-toast__action)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-}
-
-html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart, .commerce-toast__action) {
-    background: var(--commerce-surface);
-}
-
-/* Lightbox: swipe between photos (furnishop.js); vertical gestures stay with the browser. */
-.commerce-gallery__lightbox[open] {
-    touch-action: pan-y pinch-zoom;
-}
-
-.commerce-gallery__lightbox [data-commerce-gallery-zoom].is-swiping {
-    transition: none;
-}
-
-.commerce-gallery__lightbox [data-commerce-gallery-zoom] {
-    transition: transform .2s ease, opacity .2s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .commerce-gallery__lightbox [data-commerce-gallery-zoom] {
-        transition: none;
+    html.commerce-site[data-commerce-sticky] body:has(.fs-mobile-bar) {
+        --commerce-toast-bottom-offset: 0px;
     }
 }
 
@@ -8286,39 +8246,6 @@ html.commerce-site .commerce-cart__lines tr {
     scroll-margin-top: calc(var(--commerce-header, 64px) + 16px);
 }
 
-/* The line message as a quiet band; "updated" fades away, warnings stay. */
-html.commerce-site .commerce-cart__lines .commerce-line-notice__message {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: rgb(138 90 0 / .08);
-    font-size: 12.5px;
-}
-
-html.commerce-site .commerce-cart__lines .commerce-line-notice__message--done {
-    background: rgb(46 125 50 / .08);
-    color: #2e6b33;
-    animation: fs-notice-out .4s ease 3.5s forwards;
-}
-
-html.commerce-site .commerce-cart__lines .commerce-line-notice__message .commerce-icon {
-    width: 14px;
-    height: 14px;
-    flex: none;
-}
-
-@keyframes fs-notice-out {
-    to { opacity: 0; height: 0; padding-block: 0; margin: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    html.commerce-site .commerce-cart__lines .commerce-line-notice__message--done {
-        animation-duration: 0s;
-    }
-}
-
 /* Minimal header on cart and checkout ------------------------------------- */
 /* Solid: the page title must not show through while scrolling. */
 .fs-header--minimal,
@@ -8380,34 +8307,12 @@ html.commerce-site .commerce-cart__lines .commerce-line-notice__message .commerc
     }
 }
 
-/* Lightbox photo number ("2 / 4") */
-.fs-lightbox-counter {
-    position: absolute;
-    left: 50%;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    margin: 0;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgb(0 0 0 / .55);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: .04em;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
-}
 
 /* Cart: no "Continue shopping" link under the lines; the minimal header's back arrow leads to the shop. */
 html.commerce-site .commerce-cart__continue {
     display: none;
 }
 
-/* Filters: hide a facet with no options (an empty "Sizes" in a category without sizes).
-   Commerce 0.6.1 stops rendering it; this covers 0.6.0. Remove after the upgrade. */
-html.commerce-site details.commerce-filters__group:not(.commerce-filters__price, .commerce-filters__availability):not(:has(input, a)) {
-    display: none;
-}
 
 /* Sort select on phones: phone fields are 16px (!important) so iOS doesn't zoom in on focus,
    which made "Price: high to low" bigger than "Filters" (14px). Keep 16px for iOS and draw it at

@@ -8408,3 +8408,14 @@ html.commerce-site .commerce-cart__continue {
 html.commerce-site details.commerce-filters__group:not(.commerce-filters__price, .commerce-filters__availability):not(:has(input, a)) {
     display: none;
 }
+
+/* Sort select on phones: phone fields are 16px (!important) so iOS doesn't zoom in on focus,
+   which made "Price: high to low" bigger than "Filters" (14px). Keep 16px for iOS and draw it at
+   14px with zoom (layout follows, unlike transform). */
+@media (max-width: 40rem) {
+    html.commerce-site .fs-listing .fs-catalog-toolbar__select {
+        zoom: .875;
+        min-height: 50px;
+        padding-right: calc(var(--fs-space-6) / .875);
+    }
+}

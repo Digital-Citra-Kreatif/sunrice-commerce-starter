@@ -27,6 +27,8 @@
                         @checked(($defaultOptions[$option['id']] ?? null) === $value['id']) @if (! $buyable) aria-describedby="{{ $inputId }}-soldout" @endif required>
                     @if ($isSwatch)
                         <label for="{{ $inputId }}" class="commerce-picker__swatch" style="--swatch: {{ $swatches[$value['id']] ?? 'transparent' }}" title="{{ $value['label'] }}"><span class="commerce-visually-hidden">{{ $value['label'] }}</span></label>
+                        {{-- Furnishop: every swatch is named under its circle (a colour alone doesn't say "Smoked Teak"). --}}
+                        <span class="fs-swatch-caption" aria-hidden="true">{{ $value['label'] }}</span>
                     @else
                         <label for="{{ $inputId }}">{{ $value['label'] }}</label>
                     @endif

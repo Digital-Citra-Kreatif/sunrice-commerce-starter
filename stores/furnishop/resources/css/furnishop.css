@@ -8736,3 +8736,42 @@ html.commerce-site .commerce-cart__lines .commerce-cart__price del {
         white-space: nowrap;
     }
 }
+
+/* Swatches with their names under them: a column per value, the name small and centred, two lines at most. */
+html.commerce-site .commerce-picker__option--swatches .commerce-picker__value {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 64px;
+    vertical-align: top;
+}
+
+.fs-swatch-caption {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 64px;
+    color: var(--commerce-muted);
+    font-size: 11.5px;
+    line-height: 1.25;
+    text-align: center;
+}
+
+html.commerce-site .commerce-picker__value input:checked ~ .fs-swatch-caption {
+    color: var(--commerce-ink);
+    font-weight: 600;
+}
+
+/* The chosen name beside "Finish" says the same thing again: the captions replace it, and the
+   label takes its own line above the swatches. */
+html.commerce-site .commerce-picker__option--swatches .commerce-picker__chosen {
+    display: none;
+}
+
+html.commerce-site .commerce-picker__option--swatches legend {
+    float: none;
+    width: 100%;
+    margin: 0 0 .625rem;
+}

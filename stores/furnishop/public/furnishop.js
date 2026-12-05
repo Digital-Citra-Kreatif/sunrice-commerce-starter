@@ -161,23 +161,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-    // Cart: a quantity change reloads the page at #cart-line-N, which jumps the screen. Until Commerce
-    // updates cart lines in place (0.6.2), come back to the same scroll position instead.
-    // REMOVE once the store runs Commerce 0.6.2.
-    const cartLines = document.querySelector('.commerce-cart__lines');
-    if (cartLines) {
-        const key = 'fs-cart-scroll';
-        cartLines.addEventListener('submit', () => {
-            try { sessionStorage.setItem(key, String(window.scrollY)); } catch (e) { /* private mode */ }
-        }, true);
-        let saved = null;
-        try { saved = sessionStorage.getItem(key); sessionStorage.removeItem(key); } catch (e) { /* private mode */ }
-        if (saved !== null && /^#cart-line-\d+$/.test(location.hash)) {
-            const y = Number(saved);
-            const restore = () => window.scrollTo({ top: y, behavior: 'instant' });
-            restore();
-            requestAnimationFrame(restore);
-            window.addEventListener('load', () => requestAnimationFrame(restore), { once: true });
-        }
-    }
 });

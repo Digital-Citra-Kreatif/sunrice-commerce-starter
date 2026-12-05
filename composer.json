@@ -7,7 +7,7 @@
         "dompdf/dompdf": "^3.1",
         "laravel/framework": "^13.0",
         "sunrice/account": "^0.3",
-        "sunrice/commerce": "^0.6.1"
+        "sunrice/commerce": "^0.6.2"
     },
     "autoload": {
         "psr-4": {

@@ -18,6 +18,7 @@ Desktop should be 95 or more. Total blocking time is usually 0–20 ms because t
 
 - **Self-host every web font** in `stores/{slug}/public/fonts/` (published to `public/vendor/{slug}/fonts`). Don't link Google Fonts or any other font CDN: the CSS is a render-blocking request to another origin, followed by a second connection for the files. On Furnishop that cost about 750 ms on mobile before anything painted.
 - Declare the faces in an inline `<style>` in the layout's `starter.fonts` section, with the `unicode-range` subsets Google Fonts serves (usually `latin` and `latin-ext`). Use a variable font with one `font-weight` range (`400 700`) instead of one file per weight.
+- **Version every font URL** with `?v={{ filemtime(...) }}` in both the preload and the `@font-face`, like the stylesheets. Static files are cached for a month, so a regenerated icon subset under the same name keeps the old file in browsers, and a new icon shows as its name ("IOS_SHARE") until the cache expires.
 - **Preload only the file the first screen needs** (normally the `latin` text font), with `as="font" type="font/woff2" crossorigin`.
 - Text fonts use `font-display: swap`.
 - Put a `README.md` in `public/fonts/` naming each file, its source, the axes and subset, and its license (Inter: SIL OFL 1.1; Material Symbols: Apache 2.0).
@@ -29,10 +30,10 @@ Desktop should be 95 or more. Total blocking time is usually 0–20 ms because t
 - Cut it to the icons the store uses with Google Fonts' `icon_names` parameter (names in **alphabetical order**), download the woff2 it links to and self-host it:
 
   ```
-  https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_upward,favorite,favorite_border,grid_view,home,person,search,shopping_bag,straighten&display=block
+  https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=favorite,favorite_border,grid_view,home,ios_share,person,search,shopping_bag,straighten&display=block
   ```
 
-  Furnishop's nine icons came to 4.8 KB.
+  Furnishop's nine icons come to under 5 KB.
 - Collect the names from **templates and scripts**, including names a script swaps in (Furnishop's `furnishop.js` turns `favorite` into `favorite_border`). Check the rendered pages too:
 
   ```bash
@@ -101,7 +102,7 @@ Local Lighthouse, mobile, median of 3 runs, on a RunCloud staging host:
 | Catalog | 71 (LCP 8.6 s, 1.4 MB) | 99–100 (LCP 1.8 s, 304 KB) |
 | Product | 57 (FCP 8.3 s, LCP 9.0 s, 1.5 MB) | 99–100 (LCP 1.7 s, 339 KB) |
 
-Desktop went from 84–94 to 100 on all three. The changes: self-hosted Inter with a preload, a 9-icon Material Symbols subset instead of the full font, and `srcset` on the home page's hero, room tiles and editorial photos.
+Desktop went from 84–94 to 100 on all three. The changes: self-hosted Inter with a preload, a Material Symbols subset of the store's icons instead of the full font, and `srcset` on the home page's hero, room tiles and editorial photos.
 
 ## Known gaps
 

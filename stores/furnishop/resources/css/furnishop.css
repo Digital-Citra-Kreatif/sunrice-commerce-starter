@@ -2221,13 +2221,6 @@ body.fs-is-home .fs-header::before {
     min-width: 0;
 }
 
-.fs-footer__identity .fs-icon-btn {
-    min-width: 44px;
-    min-height: 44px;
-    border: 1px solid var(--commerce-line);
-    border-radius: 999px;
-}
-
 .fs-footer__cols {
     display: grid;
     gap: 1.5rem clamp(1rem, 2.5vw, 2rem);
@@ -2246,12 +2239,18 @@ body.fs-is-home .fs-header::before {
     }
 }
 
+.fs-footer__col {
+    display: grid;
+    align-content: start;
+    gap: .75rem;
+}
+
 .fs-footer__col-title {
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: #a3a09a;
-    margin: 0 0 16px;
+    margin: 0;
     font-weight: 600;
 }
 
@@ -2259,9 +2258,8 @@ body.fs-is-home .fs-header::before {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: .375rem;
+    display: grid;
+    gap: .5rem;
 }
 
 .fs-footer__col a {
@@ -2316,13 +2314,6 @@ body.fs-is-home .fs-header::before {
     gap: .375rem 1rem;
 }
 
-.fs-footer__payments li {
-    padding: .25rem .625rem;
-    border: 1px solid var(--commerce-line);
-    border-radius: 999px;
-    line-height: 1.4;
-}
-
 @media (max-width: 40rem) {
     .fs-footer__bottom {
         align-items: flex-start;
@@ -2346,15 +2337,6 @@ body.fs-is-home .fs-header::before {
     align-items: center;
     font-size: 11.5px;
     color: #8a8884;
-}
-
-.fs-footer__payments {
-    display: flex;
-    gap: .375rem;
-    flex-wrap: wrap;
-    list-style: none;
-    margin: 0;
-    padding: 0;
 }
 
 /* Shared Buttons, Forms, Notices & Surfaces -------------------------------- */
@@ -5878,11 +5860,15 @@ a.fs-pdp-brand:hover {
     .fs-footer__cols a {
         display: inline-flex;
         align-items: center;
-        min-height: 36px;
+        min-height: 28px;
+    }
+
+    .fs-footer__col ul {
+        gap: .25rem;
     }
 
     .fs-footer__cols {
-        gap: 1.5rem 1rem;
+        gap: 1.75rem 1rem;
     }
 }
 
@@ -7867,4 +7853,199 @@ html.commerce-site .fs-catalog-toolbar__filter .fs-catalog-filters__count {
 html.commerce-site .account-auth .account-auth__title {
     font-weight: 500;
     letter-spacing: -0.02em;
+}
+
+/* Product page on phones and tablets (reference: an app-style product page) -----
+   No site header: the photo carousel runs edge to edge from the top, with the
+   header's menu button floating on the left and share and save on the right.
+   No thumbnails: swipe the photos (Commerce's scroll-snap gallery) with the
+   "1 / 4" counter. The heading panel overlaps the photo with rounded corners,
+   so the photo, category, rating, title and price fit above the fold.
+   Scoped with :has() so only pages with the product layout change. */
+.fs-pdp-heading__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+}
+
+.fs-pdp-heading__rating,
+.fs-pdp-media__actions {
+    display: none;
+}
+
+@media (width < 64rem) {
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-announcement {
+        display: none;
+    }
+
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header {
+        position: absolute;
+        inset: 0 0 auto;
+        background: transparent;
+        border-color: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header::before,
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header__bar :is(.fs-logo, .fs-header__right) {
+        display: none;
+    }
+
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header__bar {
+        height: 76px;
+        pointer-events: none;
+    }
+
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header__bar .fs-mega {
+        pointer-events: auto;
+    }
+
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-mega.is-ready .commerce-mega__toggle,
+    .fs-pdp-float {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--commerce-ink);
+        box-shadow: 0 2px 10px rgb(0 0 0 / .1);
+    }
+
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .commerce-main {
+        padding-top: 0;
+    }
+
+    html.commerce-site .fs-pdp-layout--with-media {
+        row-gap: 0;
+        padding-top: 0;
+    }
+
+    /* The photo stage: edge to edge, no rounding, no thumbnails or arrows. */
+    html.commerce-site .fs-pdp-layout--with-media > .fs-pdp-media {
+        position: relative;
+        top: auto;
+        margin-inline: calc(var(--commerce-gutter) * -1);
+    }
+
+    html.commerce-site .fs-pdp-layout--with-media .fs-pdp-media :is(.commerce-gallery__stage, .commerce-gallery__main, .commerce-gallery__slide) {
+        border-radius: 0;
+    }
+
+    html.commerce-site .fs-pdp-layout--with-media .fs-pdp-media :is(.commerce-gallery__thumbs, .commerce-gallery__arrow) {
+        display: none !important;
+    }
+
+    html.commerce-site .fs-pdp-layout--with-media .commerce-gallery__slide,
+    html.commerce-site .fs-pdp-layout--with-media .commerce-gallery__slide img {
+        width: 100%;
+        height: min(125vw, calc(100svh - 260px));
+        aspect-ratio: auto;
+        max-height: none;
+        object-fit: cover !important;
+    }
+
+    html.commerce-site .fs-pdp-layout--with-media .commerce-gallery__counter {
+        right: 16px;
+        bottom: 40px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgb(0 0 0 / .45);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: .04em;
+    }
+
+    .fs-pdp-media__actions {
+        position: absolute;
+        top: 16px;
+        right: var(--commerce-gutter);
+        z-index: 2;
+        display: flex;
+        gap: 12px;
+    }
+
+    .fs-pdp-float .material-symbols-outlined {
+        font-size: 22px;
+    }
+
+    .fs-pdp-float--wishlist :is(form, button) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+    }
+
+    .fs-pdp-float--wishlist .commerce-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    .fs-pdp-float--wishlist button[aria-pressed="true"] .commerce-icon {
+        fill: currentColor;
+    }
+
+    /* The heading panel slides up over the photo. */
+    html.commerce-site .fs-pdp-layout--with-media > .fs-pdp-heading {
+        position: relative;
+        z-index: 1;
+        margin: -24px calc(var(--commerce-gutter) * -1) 0;
+        padding: 22px var(--commerce-gutter) 4px;
+        border-radius: 24px 24px 0 0;
+        background: var(--commerce-bg, #fff);
+        gap: 10px;
+    }
+
+    html.commerce-site .fs-pdp-layout--with-media .fs-pdp-category {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--commerce-muted);
+    }
+
+    .fs-pdp-heading__rating {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        color: var(--commerce-muted);
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .fs-pdp-heading__rating strong {
+        color: var(--commerce-ink);
+        font-weight: 500;
+    }
+
+    .fs-pdp-heading__star {
+        color: #a8863f;
+        font-size: 16px;
+        line-height: 1;
+    }
+
+    /* The rating moved up beside the category; the save button floats on the photo. */
+    html.commerce-site .fs-pdp-layout--with-media .fs-pdp-summary .fs-pdp-rating,
+    html.commerce-site .fs-pdp-layout--with-media .fs-pdp-summary .commerce-product__actions .commerce-wishlist-button {
+        display: none;
+    }
+
+    html.commerce-site .fs-pdp-layout--with-media > .fs-pdp-summary {
+        padding-top: 10px;
+    }
 }

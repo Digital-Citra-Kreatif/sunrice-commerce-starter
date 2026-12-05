@@ -36,6 +36,10 @@
     $hasSpecifications = filled($content['specifications']);
     $hasMedia = $gallery->isNotEmpty() || filled($content['video']);
     $productCopy = cms_global('storefront_pages')['product'] ?? [];
+    $ratingCount = $product && commerce_feature('reviews') ? (int) $product->product->rating_count : 0;
+    $ratingLabel = $ratingCount > 0 ? number_format((float) $product->product->rating_average, 1, $locale === 'id' ? ',' : '.', '') : null;
+    $wishlistProductId = $projectedProduct?->id ?? ($product ? $product->product->id : null);
+    $showWishlist = $wishlistProductId !== null && commerce_feature('wishlist');
 @endphp
 
 @push('head')
@@ -65,21 +69,47 @@
 
         <section @class(['fs-pdp-layout', 'fs-pdp-layout--with-media' => $hasMedia]) aria-labelledby="product-title">
             <header class="fs-pdp-heading">
-                {{-- The category above the title (the brand only when the product has no category). --}}
-                @if ($categoryUrl)
-                    <a class="fs-pdp-brand fs-pdp-category" href="{{ $categoryUrl }}">{{ $category->title($locale) }}</a>
-                @elseif ($category)
-                    <p class="fs-pdp-brand fs-pdp-category">{{ $category->title($locale) }}</p>
-                @elseif ($brandUrl)
-                    <a class="fs-pdp-brand" href="{{ $brandUrl }}">{{ $brand->title($locale) }}</a>
-                @elseif ($brand)
-                    <p class="fs-pdp-brand">{{ $brand->title($locale) }}</p>
-                @endif
+                <div class="fs-pdp-heading__row">
+                    {{-- The category above the title (the brand only when the product has no category). --}}
+                    @if ($categoryUrl)
+                        <a class="fs-pdp-brand fs-pdp-category" href="{{ $categoryUrl }}">{{ $category->title($locale) }}</a>
+                    @elseif ($category)
+                        <p class="fs-pdp-brand fs-pdp-category">{{ $category->title($locale) }}</p>
+                    @elseif ($brandUrl)
+                        <a class="fs-pdp-brand" href="{{ $brandUrl }}">{{ $brand->title($locale) }}</a>
+                    @elseif ($brand)
+                        <p class="fs-pdp-brand">{{ $brand->title($locale) }}</p>
+                    @endif
+                    @if ($ratingLabel !== null)
+                        {{-- Phones: the short rating beside the category (the full one stays in the buying block on wide screens). --}}
+                        <a class="fs-pdp-heading__rating" href="#reviews">
+                            <span class="fs-pdp-heading__star" aria-hidden="true">★</span>
+                            <span class="commerce-visually-hidden">{{ __('commerce::storefront.reviews.average', ['rating' => $ratingLabel, 'count' => $ratingCount]) }}</span>
+                            <span aria-hidden="true"><strong>{{ $ratingLabel }}</strong> ({{ $ratingCount }})</span>
+                        </a>
+                    @endif
+                </div>
                 <h1 class="fs-pdp-title" id="product-title">{{ $entry->title }}</h1>
             </header>
             @if ($hasMedia)
                 <div class="fs-pdp-media">
                     @include($L::view('partials.product-gallery'))
+                    {{-- Phones: share and save float over the photo (the site header is hidden there; its menu button floats on the left). --}}
+                    <div class="fs-pdp-media__actions">
+                        <button type="button" class="fs-pdp-float" data-fs-share data-share-title="{{ $entry->title }}" data-share-url="{{ url()->current() }}" data-copied-label="{{ __('furnishop::theme.link_copied') }}" aria-label="{{ __('furnishop::theme.share') }}">
+                            <span class="material-symbols-outlined" aria-hidden="true">ios_share</span>
+                        </button>
+                        @if ($showWishlist)
+                            <div class="fs-pdp-float fs-pdp-float--wishlist">
+                                @include($L::view('partials.wishlist-button'), [
+                                    'productId' => $wishlistProductId,
+                                    'saved' => app(\Sunrice\Commerce\Wishlist\WishlistManager::class)->has($wishlistProductId),
+                                    'compact' => true,
+                                ])
+                            </div>
+                        @endif
+                        <p class="commerce-visually-hidden" role="status" data-fs-share-status></p>
+                    </div>
                 </div>
             @endif
 

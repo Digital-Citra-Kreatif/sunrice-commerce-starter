@@ -1,5 +1,7 @@
 {{--
     Site footer: store name and contact details, footer menu columns, legal row.
+    No payment-method badges and no back-to-top button: checkout shows the
+    payment methods, and the bottom navigation is always in reach on phones.
     Used by cms.layout via <x-furnishop::site-footer />.
 --}}
 @php
@@ -10,10 +12,6 @@
     $social = collect(is_iterable($footer['social'] ?? null) ? $footer['social'] : [])
         ->filter(fn ($link) => is_array($link) && is_string($link['url'] ?? null) && preg_match('#^(https?://|mailto:|/)#i', $link['url']) === 1);
     $localePrefix = \Sunrice\Cms\Support\Locales::prefix(app()->getLocale());
-    $paymentManager = app(\Sunrice\Commerce\Payments\PaymentManager::class);
-    $payments = commerce_feature('payments')
-        ? collect($paymentManager->all())->filter(fn ($m) => $paymentManager->isActive($m))->map(fn ($m) => $paymentManager::titleOf($m))->filter()->unique()->values()
-        : collect();
     $store = app(\Sunrice\Commerce\Settings\StoreSettings::class)->section('general');
     $storeEmail = (string) ($store['email'] ?? '');
     $storePhone = (string) ($store['phone'] ?? '');
@@ -37,18 +35,15 @@
                         <a href="mailto:{{ $storeEmail }}">{{ $storeEmail }}</a>
                     @endif
                 </address>
-                <button type="button" class="fs-icon-btn self-start" data-fs-top aria-label="{{ __('Back to top') }}">
-                    <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
-                </button>
             </div>
 
             @if ($footerMenu !== [])
                 <nav class="fs-footer__cols" aria-label="{{ __('furnishop::theme.footer_menu') }}">
                     @foreach ($footerMenu as $col)
-                        <div class="fs-footer__col flex flex-col gap-2.5">
+                        <div class="fs-footer__col">
                             <h2 class="fs-footer__col-title">{{ $col['label'] }}</h2>
                             @if ($col['children'] !== [])
-                                <ul class="flex flex-col gap-2">
+                                <ul>
                                     @foreach ($col['children'] as $child)
                                         <li><a class="text-[13px] text-obsidian-ink hover:text-vermilion transition-colors duration-150" href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif>{{ $child['label'] }}</a></li>
                                     @endforeach
@@ -66,13 +61,6 @@
                 <a href="{{ url($localePrefix.'/privacy-policy') }}">{{ __('Privacy Policy') }}</a>
                 <a href="{{ url($localePrefix.'/terms-and-conditions') }}">{{ __('Terms & Conditions') }}</a>
             </div>
-            @if ($payments->isNotEmpty())
-                <ul class="fs-footer__payments" aria-label="{{ __('furnishop::theme.we_accept') }}">
-                    @foreach ($payments as $title)
-                        <li>{{ $title }}</li>
-                    @endforeach
-                </ul>
-            @endif
             @if ($social->isNotEmpty())
                 <nav class="fs-footer__social" aria-label="{{ __('Social media') }}">
                     @foreach ($social as $link)

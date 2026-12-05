@@ -85,8 +85,8 @@ See the [upstream candidates](upstream-candidates.md) for places where current t
 4. **Add the commands.** `ImportStorefront extends ImportCommand` and `InstallSample extends SampleCommand`, each with `SLUG`, `NAME` and, for the importer, `ENV`. Both return the store's `DemoSample`.
 5. **Add the demo.** Create a `DemoSample` whose `blocker()` starts with `environmentBlocker()`, refuses a populated first install with `storeIsEmpty()`, and whose `install()` is safe to repeat. Seed through Commerce and CMS actions, not raw inserts.
 6. **Register it.** Add the namespace to `autoload.psr-4` and the provider to `extra.laravel.providers` in `composer.json`, and the store to `bin/demo-install`, `tests/import.php` and the `package.json` scripts.
-7. **Build the theme.** Use the rule above. Extend `starter::shell` for the layout, set Commerce's and Account's custom properties in the store's CSS, use `<x-starter::icon>` and Commerce components and slots, and list every template override in the README.
-8. **Verify.** Run `composer dump-autoload`, `bin/demo-install --store={slug}` and `commerce:starter --list`. Run `php tests/import.php APP blank|populated {slug}` and the store's seed check. Run a browser suite covering home, navigation, a product, the cart, sign-in, checkout and an order at desktop and mobile widths. Run both existing stores' suites too when `base/` changed.
+7. **Build the theme.** Use the rule above and the [performance rules](performance.md): self-hosted fonts, inline SVG or subset icons, `srcset` on large images. Extend `starter::shell` for the layout, set Commerce's and Account's custom properties in the store's CSS, use `<x-starter::icon>` and Commerce components and slots, and list every template override in the README.
+8. **Verify.** Run `composer dump-autoload`, `bin/demo-install --store={slug}` and `commerce:starter --list`. Run `php tests/import.php APP blank|populated {slug}` and the store's seed check. Run a browser suite covering home, navigation, a product, the cart, sign-in, checkout and an order at desktop and mobile widths. Run both existing stores' suites too when `base/` changed. Run Lighthouse on home, a catalog page and a product page at mobile and desktop, and meet the [budget](performance.md#budget).
 
 ## Release checklist for a store
 
@@ -94,4 +94,5 @@ See the [upstream candidates](upstream-candidates.md) for places where current t
 - Compose native Commerce and Account features, document any revision or feature prerequisites, and use CMS for editorial content.
 - Register the importer and slug through the Laravel provider. Document Composer installation, activation, dry-run behavior and any optional demo setup.
 - Check the installed package appears in `commerce:starter --list`. Verify the dry run, default and repeated imports, existing host data and overrides, and demo opt-in on a disposable app.
+- Meet the [performance budget](performance.md#budget) on mobile: no font CDN, no full icon font, responsive images.
 - Smoke-test the branded layouts on mobile and desktop, including the native cart feedback, account destinations, checkout and order access. Use the [verification notes](verification.md) as a starting point.

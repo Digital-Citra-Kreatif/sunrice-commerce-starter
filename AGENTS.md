@@ -10,6 +10,16 @@ If a second store would want the behaviour, build it in Commerce behind a settin
 - A store folder holds only its look and placement: layout, styles, scripts, assets, copy, sample data, config and its importer subclass.
 - Every template a store overrides is listed in that store's README under **Overrides**, with the reason. Add the entry in the same change as the override.
 
+## Performance is part of done
+
+Read [Performance](docs/performance.md) before adding fonts, icons, images or scripts to a store. A store passes when home, catalog and product score 90+ on mobile Lighthouse (aim for 99).
+
+- Self-host fonts in `stores/{slug}/public/fonts/` with inline `@font-face` and a preload. Never link Google Fonts or another font CDN.
+- Icons: `<x-starter::icon>` (inline SVG). If a design needs Material Symbols, ship an `icon_names` subset, never the full ~1.1 MB font. Adding an icon to a template means regenerating the subset in the same change.
+- Images: `srcset` + `sizes` on every large image (`$media->srcset()` for CMS media, a committed `-800.webp` copy for static ones). The LCP image gets `fetchpriority="high"` and no lazy loading; everything below the fold is lazy.
+- No third-party CSS or scripts in a starter's head. Scripts are `defer`.
+- Measure with local Lighthouse (3 runs, median) on a deployed demo, then check icons and fonts in a browser at 390 and 1440 px.
+
 ## Repository layout
 
 - `base/` is shared by every store: the page shell (`starter::shell`), Blade components (`<x-starter::icon>`), design tokens (`base/public/tokens.css`) and the importer framework in `base/src/` (import and sample commands, the demo gate, `StarterRegistry` registration, one active storefront at a time).

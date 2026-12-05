@@ -2556,14 +2556,123 @@ body.fs-is-home .fs-header::before {
 /* Search Drawer & Search Page --------------------------------------------- */
 .fs-search-drawer__hint {
     max-width: 680px;
-    margin: 10px auto 0;
+    margin: 4px auto 0;
     font-size: 12.5px;
     color: #8c857c;
     text-align: center;
 }
 
 .fs-search-drawer__hint a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
     color: #161412;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Popular searches under the field: one tap to a result list. The live results panel covers them. */
+.fs-search-drawer__popular {
+    max-width: 680px;
+    margin: 14px auto 0;
+}
+
+.fs-search-drawer__popular-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #8c857c;
+}
+
+.fs-search-drawer__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-search-drawer__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--commerce-line);
+    border-radius: 999px;
+    background: #fbfaf8;
+    color: #161412;
+    font-size: 14px;
+    text-decoration: none;
+    position: relative;
+}
+
+/* 44px tap area around the 36px chip. */
+.fs-search-drawer__chip::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+}
+
+@media (hover: hover) {
+    .fs-search-drawer__chip:hover {
+        border-color: #161412;
+    }
+}
+
+/* Live search panel (Commerce's .commerce-search__*): rounded, the first products with photos. */
+.fs-search-drawer .commerce-search__feedback {
+    top: calc(100% + 8px);
+    z-index: 5;
+}
+
+.fs-search-drawer .commerce-search__result {
+    --commerce-search-thumb: 56px;
+    --commerce-search-thumb-radius: 8px;
+    --commerce-search-thumb-bg: #f3f1ed;
+    --commerce-search-hover: #f6f4f0;
+    border-radius: 14px;
+    border-color: var(--commerce-line);
+    box-shadow: 0 12px 32px rgb(22 20 18 / .12);
+    max-height: min(64dvh, 560px);
+}
+
+.fs-search-drawer .commerce-search__product-link {
+    min-height: 68px;
+    padding: 6px 14px;
+}
+
+.fs-search-drawer .commerce-search__product-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #161412;
+}
+
+.fs-search-drawer .commerce-search__product-price {
+    font-size: 14px;
+    color: #4a453f;
+}
+
+.fs-search-drawer .commerce-search__summary {
+    min-height: 48px;
+    padding: 6px 14px;
+    font-size: 14px;
+}
+
+.fs-search-drawer .commerce-search__summary a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.commerce-empty__suggestion a {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -8620,10 +8729,6 @@ html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock--low {
         text-decoration: none;
     }
 
-    /* Room for the bar under the summary. */
-    html.commerce-site body:has(.fs-cart-bar:not([hidden])) .commerce-cart-page {
-        padding-bottom: 88px;
-    }
 
     @media (prefers-reduced-motion: reduce) {
         .fs-cart-bar:not([hidden]) {
@@ -8781,4 +8886,17 @@ html.commerce-site .commerce-picker__option--swatches legend {
    (the unit price beside the photo already shows the saving). The visually hidden label stays. */
 html.commerce-site .commerce-cart__lines td.commerce-cart__total del {
     display: none;
+}
+
+/* Cart on phones: the page ends just under the order summary (no reserved band for the floating bar,
+   which steps aside once the summary's Checkout comes into view). */
+@media (width < 64rem) {
+    html.commerce-site .commerce-cart-page {
+        padding-bottom: 0;
+    }
+
+    html.commerce-site main:has(> .commerce-cart-page),
+    html.commerce-site main:has(.commerce-cart-page) {
+        padding-bottom: 24px;
+    }
 }

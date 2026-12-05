@@ -99,10 +99,21 @@
     <div class="fs-search-drawer" id="fs-header-search" data-fs-search-drawer hidden>
         <form class="fs-search-drawer__form" method="GET" action="{{ $searchUrl }}" role="search" data-commerce-product-search="{{ commerce_url('commerce.api.product-search.count') }}">
             <label class="commerce-visually-hidden" for="commerce-header-q">{{ __('commerce::storefront.listing.search') }}</label>
-            <input id="commerce-header-q" type="search" name="q" value="{{ request()->url() === $searchUrl ? request('q') : '' }}" placeholder="Search sofas, dining tables, teak chairs…" autocomplete="off" maxlength="100">
-            <button type="submit" class="commerce-button commerce-button--primary">Search</button>
+            <input id="commerce-header-q" type="search" name="q" value="{{ request()->url() === $searchUrl && is_string(request('q')) ? request('q') : '' }}" placeholder="{{ __('furnishop::theme.search_placeholder') }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="100">
+            <button type="submit" class="commerce-button commerce-button--primary">{{ __('commerce::storefront.theme.search') }}</button>
             @include($L::view('partials.product-search-feedback'))
         </form>
+        {{-- Popular searches: one tap to a result list (the store's words, furnishop::theme.popular_search_terms). --}}
+        @if (is_array($popular = __('furnishop::theme.popular_search_terms')) && $popular !== [])
+            <nav class="fs-search-drawer__popular" aria-label="{{ __('furnishop::theme.popular_searches') }}">
+                <span class="fs-search-drawer__popular-label">{{ __('furnishop::theme.popular_searches') }}</span>
+                <ul class="fs-search-drawer__chips">
+                    @foreach ($popular as $term)
+                        <li><a class="fs-search-drawer__chip" href="{{ $searchUrl.'?'.http_build_query(['q' => $term]) }}">{{ $term }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
         <p class="fs-search-drawer__hint"><a href="{{ $siteSearchUrl }}">{{ __('Search all pages') }}</a></p>
     </div>
 </header>

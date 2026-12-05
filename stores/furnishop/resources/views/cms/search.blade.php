@@ -39,9 +39,19 @@
                 </div>
             </div>
         @elseif ($results->isEmpty())
+            {{-- The page search matches whole words as typed; the shop's own search (Commerce 0.6.8) also knows
+                 plurals, synonyms ("kursi" → chair), categories and typos: offer its products or its correction. --}}
+            @php
+                $shopUrl = \Furnishop\Storefront\StarterServiceProvider::productsListingUrl();
+                $productCount = class_exists(\Sunrice\Commerce\Catalog\ProductSearch::class) ? \Sunrice\Commerce\Catalog\ProductQuery::make()->search($query)->count() : 0;
+                $suggested = $productCount === 0 && class_exists(\Sunrice\Commerce\Catalog\ProductSearch::class) ? app(\Sunrice\Commerce\Catalog\ProductSearch::class)->suggest($query) : null;
+            @endphp
             @include($L::view('partials.empty'), [
                 'title' => __('furnishop::theme.search_nothing', ['query' => $query]),
                 'text' => __('furnishop::theme.search_tips'),
+                'suggestion' => $productCount > 0
+                    ? ['url' => $shopUrl.'?'.http_build_query(['q' => $query]), 'label' => trans_choice('furnishop::theme.search_products_instead', $productCount, ['count' => $productCount, 'query' => $query])]
+                    : ($suggested === null ? null : ['url' => url()->current().'?'.http_build_query(['q' => $suggested]), 'label' => __('commerce::storefront.theme.search_did_you_mean', ['query' => $suggested])]),
                 'action' => ['url' => app(\Sunrice\Commerce\Storefront\ShoppingDestination::class)->url(), 'label' => __('Browse furniture')],
             ])
         @else

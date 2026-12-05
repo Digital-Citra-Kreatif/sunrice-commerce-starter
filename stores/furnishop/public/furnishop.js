@@ -7,9 +7,25 @@ document.addEventListener('DOMContentLoaded', () => {
             searchDrawer.hidden = !open;
             searchToggle.setAttribute('aria-expanded', String(open));
             if (open) {
-                searchDrawer.querySelector('input[type="search"]')?.focus();
+                const input = searchDrawer.querySelector('input[type="search"]');
+                if (input) {
+                    input.focus();
+                    // The caret after the current search, so typing adds to it (it started before the text).
+                    const end = input.value.length;
+                    try { input.setSelectionRange(end, end); } catch (error) { /* not a text field */ }
+                }
             }
         };
+        // A tap outside the header (the page under the drawer) closes it.
+        document.addEventListener('pointerdown', (event) => {
+            if (searchDrawer.hidden || searchDrawer.contains(event.target) || searchToggle.contains(event.target)) return;
+            if (event.target.closest?.('[data-commerce-header]')) return;
+            setSearchOpen(false);
+        });
+        // Back to a page kept in memory (bfcache): start with the drawer closed.
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted && !searchDrawer.hidden) setSearchOpen(false);
+        });
         searchToggle.setAttribute('role', 'button');
         searchToggle.addEventListener('click', (event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -170,7 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const labelEl = cartBar.querySelector('[data-fs-cart-bar-label]');
         let watched = null;
         const io = 'IntersectionObserver' in window
-            ? new IntersectionObserver((entries) => entries.forEach((e) => cartBar.classList.toggle('is-away', e.isIntersecting)))
+            // Away while the summary's Checkout is on screen or already scrolled past (the end of the page
+            // then shows the summary itself, so no space is kept free for the bar).
+            ? new IntersectionObserver((entries) => entries.forEach((e) => cartBar.classList.toggle('is-away', e.isIntersecting || e.boundingClientRect.top < 0)))
             : null;
         const sync = () => {
             const summary = document.querySelector('[data-commerce-summary]');

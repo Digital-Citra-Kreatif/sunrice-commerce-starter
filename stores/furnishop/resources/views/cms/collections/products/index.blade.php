@@ -8,11 +8,13 @@
             ->where('handle', (string) (config('commerce.catalog.collections', ['products'])[0] ?? 'products'))
             ->first();
         $shopUrl = $shopCollection?->listingUrl() ?? url('/products');
-        $search = trim((string) request('q'));
+        $search = is_string(request('q')) ? trim(request('q')) : '';
         $copy = cms_global('storefront_pages')['catalog'] ?? [];
         $pageTitle = $search !== ''
-            ? 'Results for &ldquo;'.e($search).'&rdquo;'
+            ? e(__('commerce::storefront.theme.results_for', ['query' => $search]))
             : e(filled($copy['heading'] ?? null) ? $copy['heading'] : 'All Furniture');
+        // The browser tab and history name the search too, not just "Products".
+        $seoTitle = $search !== '' ? __('commerce::storefront.theme.results_for', ['query' => $search]) : null;
 
         $categories = $catTax === null ? collect() : \Sunrice\Cms\Models\Term::query()
             ->where('taxonomy_id', $catTax->id)

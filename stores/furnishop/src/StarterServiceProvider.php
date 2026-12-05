@@ -38,6 +38,33 @@ final class StarterServiceProvider extends BaseProvider
         $this->useAppViewFallbacks();
         // Add-to-cart and wishlist toasts sit above the bottom bar on phones, where the thumb is (Commerce 0.6.1).
         config(['commerce.storefront.toast_position' => 'bottom']);
+        // Product names are English; shoppers often search in Indonesian. Each group is searched as one
+        // word (Commerce 0.6.8's catalog.search_synonyms): "kursi" finds chairs, "meja makan" dining tables.
+        config(['commerce.catalog.search_synonyms' => [
+            ...(array) config('commerce.catalog.search_synonyms', []),
+            ['kursi', 'chair', 'armchair', 'seat'],
+            ['meja', 'table'],
+            ['makan', 'dining'],
+            ['sofa', 'couch', 'settee'],
+            ['jati', 'teak'],
+            ['kayu', 'wood', 'wooden'],
+            ['lampu', 'lamp', 'light', 'lighting', 'pendant'],
+            ['gantung', 'pendant'],
+            ['tempat', 'tidur', 'ranjang', 'kasur', 'bed'],
+            ['nakas', 'bedside'],
+            ['lemari', 'cabinet', 'wardrobe', 'sideboard', 'storage'],
+            ['rak', 'shelf', 'bookshelf', 'shelving'],
+            ['buku', 'book'],
+            ['cermin', 'kaca', 'mirror'],
+            ['sudut', 'corner'],
+            ['kopi', 'coffee'],
+            ['santai', 'lounge'],
+            ['baca', 'reading'],
+            ['putih', 'white', 'ivory'],
+            ['hitam', 'black', 'charcoal'],
+            ['hijau', 'green', 'sage'],
+            ['batu', 'stone', 'travertine'],
+        ]]);
         $this->app->booted(function (): void {
             $this->overridePackageViews('account', $this->storePath().'/resources/views/vendor/account');
             $this->overridePackageTranslations($this->storePath().'/resources/lang');

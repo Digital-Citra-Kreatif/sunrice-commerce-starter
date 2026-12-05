@@ -10135,3 +10135,15 @@ html.commerce-site .fs-pdp-whatsapp svg {
 html.commerce-site .fs-mobile-bar__item--whatsapp .fs-mobile-bar__pill svg {
     color: #1fa855;
 }
+
+/* Product page "Pairs well with": the same heading-to-grid space as the home sections (24px),
+   a little more on desktop. The heading had no gap to the cards. */
+html.commerce-site .fs-pdp-related > .fs-section__title {
+    margin-bottom: 24px;
+}
+
+@media (width >= 64rem) {
+    html.commerce-site .fs-pdp-related > .fs-section__title {
+        margin-bottom: 32px;
+    }
+}

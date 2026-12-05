@@ -194,4 +194,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (records.some((r) => !cartBar.contains(r.target))) sync();
         }).observe(document.querySelector('.commerce-cart-page') || document.body, { childList: true, subtree: true });
     }
+    // Cart: when "Your cart was updated." has faded, take it out of the layout for good (hidden), so the
+    // line closes up on every browser, not only where the CSS fold-away animates height.
+    document.addEventListener('animationend', (event) => {
+        if (event.animationName !== 'commerce-line-notice-out') return;
+        const el = event.target;
+        if (!(el instanceof HTMLElement)) return;
+        if (el.matches('.commerce-line-notice')) el.hidden = true;
+        else if (el.matches('.commerce-line-notice__message--done')) el.remove();
+    });
 });

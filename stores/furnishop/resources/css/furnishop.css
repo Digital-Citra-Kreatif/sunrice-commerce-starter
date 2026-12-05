@@ -8977,3 +8977,18 @@ html.commerce-site .commerce-field {
         padding: 12px 16px max(12px, env(safe-area-inset-bottom));
     }
 }
+
+/* Checkout's floating bar (furnishop.js): the cart bar's look; its button is a real button. */
+@media (width < 64rem) {
+    .fs-cart-bar--checkout .fs-cart-bar__checkout {
+        border: 0;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .fs-cart-bar--checkout .fs-cart-bar__checkout:disabled {
+        opacity: .6;
+    }
+}

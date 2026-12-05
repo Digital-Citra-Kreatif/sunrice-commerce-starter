@@ -232,4 +232,47 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         trigger.click();
     });
+    // Checkout (phones): the same floating bar as the cart, with the order total (after discounts and
+    // shipping, copied from the summary whenever Commerce updates it) and Place order. Its button presses
+    // the form's own Place order, so validation, terms and the busy state are the form's. It steps aside
+    // once the real button is on screen or scrolled past.
+    const placeOrder = document.querySelector('.commerce-checkout__submit');
+    if (placeOrder && !document.querySelector('[data-fs-cart-bar]')) {
+        const bar = document.createElement('div');
+        bar.className = 'fs-cart-bar fs-cart-bar--checkout';
+        bar.hidden = true;
+        bar.innerHTML = '<p class="fs-cart-bar__total"><span class="fs-cart-bar__label"></span><strong></strong></p>'
+            + '<button type="button" class="fs-cart-bar__checkout"></button>';
+        document.body.appendChild(bar);
+        const label = bar.querySelector('.fs-cart-bar__label');
+        const amount = bar.querySelector('strong');
+        const button = bar.querySelector('button');
+        button.addEventListener('click', () => {
+            const real = document.querySelector('.commerce-checkout__submit');
+            if (!real || real.disabled) { real?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+            real.click();
+        });
+        let watched = null;
+        const io = 'IntersectionObserver' in window
+            ? new IntersectionObserver((entries) => entries.forEach((e) => bar.classList.toggle('is-away', e.isIntersecting || e.boundingClientRect.top < 0)))
+            : null;
+        const sync = () => {
+            const total = document.querySelector('[data-commerce-summary] .commerce-totals__total');
+            const real = document.querySelector('.commerce-checkout__submit');
+            if (!total || !real) { bar.hidden = true; return; }
+            const t = total.querySelector('dt')?.textContent.trim() || '';
+            const v = total.querySelector('dd')?.textContent.trim() || '';
+            const b = real.textContent.trim();
+            if (label.textContent !== t) label.textContent = t;
+            if (amount.textContent !== v) amount.textContent = v;
+            if (button.textContent !== b) button.textContent = b;
+            if (button.disabled !== real.disabled) button.disabled = real.disabled;
+            if (bar.hidden) bar.hidden = false;
+            if (io && watched !== real) { if (watched) io.unobserve(watched); io.observe(real); watched = real; }
+        };
+        sync();
+        new MutationObserver((records) => {
+            if (records.some((r) => !bar.contains(r.target))) sync();
+        }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-busy'] });
+    }
 });

@@ -288,4 +288,16 @@ document.addEventListener('DOMContentLoaded', () => {
         close.addEventListener('click', () => cancel.click());
         header.appendChild(close);
     });
+    // My Account tabs (phones): when they scroll sideways, the current tab starts in view.
+    document.querySelectorAll('[data-fs-account-tabs]').forEach((tabs) => {
+        const current = tabs.querySelector('[aria-current="page"]');
+        if (!current || tabs.scrollWidth <= tabs.clientWidth) return;
+        const item = current.parentElement;
+        tabs.scrollLeft = Math.max(0, item.offsetLeft - (tabs.clientWidth - item.offsetWidth) / 2);
+    });
+    // Forms that ask before doing something final (deleting a saved address).
+    document.addEventListener('submit', (event) => {
+        const form = event.target.closest?.('form[data-fs-confirm]');
+        if (form && !window.confirm(form.dataset.fsConfirm)) event.preventDefault();
+    });
 });

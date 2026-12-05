@@ -3,6 +3,11 @@
 // Furnishop template copy (furnishop::theme.*) for the header, footer, search and 404 pages.
 // Commerce 0.6 dropped these storefront.theme.* strings along with its bundled KAIN theme.
 return [
+    'account_hello' => 'Hi, :name',
+    'account_welcome' => 'Welcome back',
+    'address_default' => 'Default',
+    'address_delete_confirm' => 'Delete this address?',
+    'addresses_empty_text' => 'Save an address once and choose it at checkout next time.',
     'back_to_cart' => 'Back to cart',
     'back_home' => 'Back to the home page',
     'continue_shopping' => 'Continue shopping',

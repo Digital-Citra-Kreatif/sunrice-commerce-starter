@@ -1,14 +1,21 @@
 {{--
     $wishlist, $products, $shareUrl, $readOnly and $ownerName for a shared account wishlist.
     Each product is the catalog's own card (its heart removes it), with no extra buttons:
-    the wishlist looks like the product grid.
+    the wishlist looks like the product grid. Signed in, it sits in the My Account frame
+    (<x-furnishop::account-side>: greeting and tabs), so it reads as the account's Wishlist tab.
 --}}
 @extends(\Sunrice\Commerce\Storefront\Layout::name())
 
 @section('content')
     @php($L = \Sunrice\Commerce\Storefront\Layout::class)
     @include($L::view('partials.assets'))
-    <section class="commerce-wishlist fs-flow-page" data-plinth-wishlist>
+    @php($inAccount = ! $readOnly && commerce_customer() !== null)
+    @if ($inAccount)
+        <section class="account fs-account fs-editorial-account fs-account--wishlist">
+            <x-furnishop::account-side />
+            <div class="account__page">
+    @endif
+    <section @class(['commerce-wishlist', 'fs-flow-page' => ! $inAccount]) data-plinth-wishlist>
         @php($sharedNotice = __('commerce::storefront.wishlist.shared'))
         {{-- Furnishop: the flow pages' page head, with the count by the title and Commerce's share action beside it. --}}
         <x-furnishop::page-head :page="$readOnly ? null : 'wishlist'">
@@ -37,4 +44,8 @@
             </div>
         @endif
     </section>
+    @if ($inAccount)
+            </div>
+        </section>
+    @endif
 @endsection

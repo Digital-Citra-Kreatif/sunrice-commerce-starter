@@ -9026,3 +9026,652 @@ html.commerce-site .commerce-checkout-address-dialog > header {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
+
+/* My Account (Furnishop's account layout and <x-furnishop::account-side>) -------------------------
+   Phones: a one-line greeting, one row of tabs that scrolls sideways if needed (current one underlined),
+   then the page. Wide screens: the greeting and a list menu in a sticky side column, Sign out last.
+   Rules are scoped under html.commerce-site .fs-account so they outrank Account's package CSS and the
+   older .fs-editorial-account rules; the wishlist page uses the same frame without Account's CSS. */
+html.commerce-site .fs-account {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+html.commerce-site .fs-account__side {
+    min-width: 0;
+}
+
+html.commerce-site .fs-account__hello {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin: 0 0 12px;
+}
+
+html.commerce-site .fs-account__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #f1ece3;
+    color: #161412;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+html.commerce-site .fs-account__who {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.3;
+}
+
+html.commerce-site .fs-account__greeting {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--commerce-ink);
+}
+
+html.commerce-site .fs-account__email {
+    overflow: hidden;
+    color: var(--commerce-muted);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.commerce-site .fs-account .fs-account-nav {
+    position: static;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+html.commerce-site .fs-account .fs-account-nav__list {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0 calc(-1 * var(--commerce-gutter));
+    padding: 0 var(--commerce-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    list-style: none;
+    border-bottom: 1px solid var(--commerce-line);
+}
+
+html.commerce-site .fs-account .fs-account-nav__list::-webkit-scrollbar {
+    display: none;
+}
+
+html.commerce-site .fs-account .fs-account-nav .account-nav__item {
+    flex: 1 0 auto;
+}
+
+html.commerce-site .fs-account .fs-account-nav .account-nav__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 0;
+    background: transparent;
+    color: var(--commerce-muted);
+    font-size: 14.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: inset 0 -2px 0 transparent;
+}
+
+html.commerce-site .fs-account .fs-account-nav .account-nav__link.is-active {
+    background: transparent;
+    color: var(--commerce-ink);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--commerce-ink);
+}
+
+html.commerce-site .fs-account .fs-account-nav__signout {
+    display: none;
+}
+
+html.commerce-site .fs-account > .account__page {
+    min-width: 0;
+    padding-top: 20px;
+}
+
+html.commerce-site .fs-account .fs-account-title,
+html.commerce-site .fs-account .commerce-account-order__head h1 {
+    margin: 0 0 16px;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    text-transform: none;
+}
+
+html.commerce-site .fs-account .commerce-account-order__head h1 {
+    margin: 0;
+}
+
+/* Sign out on phones: the end of the Profile page, a quiet outlined button. */
+html.commerce-site .fs-account-signout-block {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--commerce-line);
+}
+
+html.commerce-site .fs-account-signout-block__button {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid #dbd4c9;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--commerce-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    html.commerce-site .fs-account .fs-account-nav .account-nav__link:hover {
+        color: var(--commerce-ink);
+    }
+
+    html.commerce-site .fs-account-signout-block__button:hover {
+        border-color: var(--commerce-ink);
+    }
+}
+
+/* No sticky grey on a tapped tab (Account's own :hover isn't limited to mouse screens). */
+@media (hover: none) {
+    html.commerce-site .fs-account .fs-account-nav .account-nav__link:hover:not(.is-active) {
+        background: transparent;
+        color: var(--commerce-muted);
+    }
+}
+
+@media (min-width: 64rem) {
+    html.commerce-site .fs-account {
+        grid-template-columns: 248px minmax(0, 1fr);
+        gap: 56px;
+    }
+
+    html.commerce-site .fs-account__side {
+        position: sticky;
+        top: 112px;
+    }
+
+    html.commerce-site .fs-account__hello {
+        margin-bottom: 20px;
+    }
+
+    html.commerce-site .fs-account .fs-account-nav__list {
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        border: 0;
+    }
+
+    html.commerce-site .fs-account .fs-account-nav .account-nav__link {
+        justify-content: flex-start;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 12px;
+        box-shadow: none;
+    }
+
+    html.commerce-site .fs-account .fs-account-nav .account-nav__link.is-active {
+        background: #f4f1ea;
+        box-shadow: none;
+    }
+
+    html.commerce-site .fs-account .fs-account-nav__signout {
+        display: block;
+        margin-top: 12px;
+        padding: 12px 0 0;
+        border-top: 1px solid var(--commerce-line);
+    }
+
+    html.commerce-site .fs-account-signout {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: var(--commerce-muted);
+        font: inherit;
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    html.commerce-site .fs-account > .account__page {
+        padding-top: 0;
+    }
+
+    html.commerce-site .fs-account .fs-account-title,
+    html.commerce-site .fs-account .commerce-account-order__head h1 {
+        font-size: 32px;
+        font-weight: 400;
+    }
+
+    html.commerce-site .fs-account-signout-block {
+        display: none;
+    }
+
+    @media (hover: hover) {
+        html.commerce-site .fs-account .fs-account-nav .account-nav__link:hover:not(.is-active),
+        html.commerce-site .fs-account-signout:hover {
+            background: #f7f5f0;
+            color: var(--commerce-ink);
+        }
+    }
+}
+
+/* Orders: Commerce's order cards in Furnishop's shape. */
+html.commerce-site .fs-account .commerce-order-cards {
+    gap: 12px;
+}
+
+html.commerce-site .fs-account .commerce-order-card {
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--commerce-line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+html.commerce-site .fs-account .commerce-order-card__number {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+html.commerce-site .fs-account .commerce-order-card__items {
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+html.commerce-site .fs-account .commerce-order-card__thumb {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: #f4f1ea;
+}
+
+html.commerce-site .fs-account .commerce-order-card__name {
+    font-size: 14px;
+    color: var(--commerce-ink);
+}
+
+html.commerce-site .fs-account .commerce-order-card__foot {
+    padding-top: 12px;
+    border-top: 1px solid var(--commerce-line);
+    font-size: 14px;
+}
+
+html.commerce-site .fs-account .commerce-order-card__total {
+    font-weight: 600;
+}
+
+html.commerce-site .fs-account .commerce-order-card__view {
+    font-weight: 600;
+    color: var(--commerce-ink);
+}
+
+@media (hover: hover) {
+    html.commerce-site .fs-account .commerce-order-card:hover {
+        border-color: #b9b1a5;
+    }
+}
+
+/* Order status badges: colour by state on Furnishop's pill. */
+html.commerce-site .commerce-status--completed { background: #edf5ef; border-color: #cfe3d4; color: #2f6a3f; }
+html.commerce-site :is(.commerce-status--processing, .commerce-status--quoted, .commerce-status--accepted) { background: #eef2f8; border-color: #d3dceb; color: #284a78; }
+html.commerce-site :is(.commerce-status--pending, .commerce-status--requested, .commerce-status--on_hold) { background: #fbf4e6; border-color: #efdcb5; color: #7a4d06; }
+html.commerce-site :is(.commerce-status--cancelled, .commerce-status--failed, .commerce-status--refunded, .commerce-status--declined, .commerce-status--expired) { background: #f3f2f0; border-color: #e2dfda; color: #6b6760; }
+
+html.commerce-site .fs-account .fs-account-filters {
+    margin-bottom: 12px;
+}
+
+/* An order in My Account: states as a card, items with photos, delivery, actions. */
+html.commerce-site .fs-account .commerce-account__back {
+    margin: -8px 0 4px;
+    color: var(--commerce-muted);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+html.commerce-site .fs-account .commerce-account-order__date {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+html.commerce-site .fs-account .account__page > .commerce-order__states {
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 16px;
+    border-radius: 16px;
+    background: #f8f6f2;
+    font-size: 14px;
+}
+
+html.commerce-site .fs-account .commerce-order__states dd {
+    font-weight: 600;
+}
+
+html.commerce-site .fs-account .commerce-account-order__box {
+    margin-top: 24px;
+}
+
+html.commerce-site .fs-account .commerce-account-order__box h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+html.commerce-site .fs-account .commerce-order__items {
+    border-top: 0;
+}
+
+html.commerce-site .fs-account .commerce-order__items td {
+    padding-block: 12px;
+    vertical-align: middle;
+}
+
+html.commerce-site .fs-account .commerce-order__items--photos .commerce-order__thumb img {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    background: #f4f1ea;
+}
+
+html.commerce-site .fs-account .commerce-order__items--photos td.commerce-order__thumb {
+    width: 60px;
+}
+
+@media (width < 40rem) {
+    /* The quantity × price under the name, the line total on the right. */
+    html.commerce-site .fs-account .commerce-order__items--photos tr {
+        display: grid;
+        grid-template-columns: 60px minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        grid-template-areas: "thumb title total" "thumb qty total";
+        column-gap: 12px;
+        align-items: center;
+        padding-block: 12px;
+        border-bottom: 1px solid var(--commerce-line);
+    }
+
+    html.commerce-site .fs-account .commerce-order__items--photos td {
+        padding: 0;
+        border: 0;
+    }
+
+    html.commerce-site .fs-account .commerce-order__items--photos td.commerce-order__thumb { grid-area: thumb; }
+    html.commerce-site .fs-account .commerce-order__items--photos td:nth-child(2) { grid-area: title; align-self: end; }
+    html.commerce-site .fs-account .commerce-order__items--photos td:nth-child(3) { grid-area: qty; align-self: start; font-size: 13px; text-align: left; }
+    html.commerce-site .fs-account .commerce-order__items--photos td:nth-child(4) { grid-area: total; align-self: center; }
+}
+
+html.commerce-site .fs-account .commerce-account-order__address {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+html.commerce-site .fs-account .account__page > .commerce-order__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+html.commerce-site .fs-account .account__page > .commerce-order__actions > :is(form, a.commerce-button) {
+    flex: 1 1 160px;
+}
+
+html.commerce-site .fs-account .account__page > .commerce-order__actions .commerce-button {
+    width: 100%;
+    min-height: 46px;
+}
+
+/* Addresses: open cards with a Default badge, small pill buttons. */
+html.commerce-site .fs-account .fs-account-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+html.commerce-site .fs-account .fs-account-head .fs-account-title {
+    margin: 0;
+}
+
+html.commerce-site .fs-pill-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #dbd4c9;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--commerce-ink);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+}
+
+/* 44px tap area around the 40px pill. */
+html.commerce-site .fs-pill-button::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+}
+
+html.commerce-site .fs-pill-button--quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--commerce-muted);
+}
+
+@media (hover: hover) {
+    html.commerce-site .fs-pill-button:hover {
+        border-color: var(--commerce-ink);
+    }
+
+    html.commerce-site .fs-pill-button--quiet:hover {
+        border-color: transparent;
+        color: #a8392b;
+    }
+}
+
+html.commerce-site .fs-account .fs-address-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+@media (min-width: 48rem) {
+    html.commerce-site .fs-account .fs-address-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+html.commerce-site .fs-account .fs-address-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--commerce-line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+html.commerce-site .fs-address-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+html.commerce-site .fs-address-card__label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+html.commerce-site .fs-address-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+html.commerce-site .fs-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #f1ece3;
+    color: #4a4640;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+html.commerce-site .fs-address-card__text {
+    color: #3a3834;
+    font-size: 14px;
+    font-style: normal;
+    line-height: 1.6;
+}
+
+html.commerce-site .fs-address-card__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+html.commerce-site .fs-address-card__actions form {
+    margin: 0;
+}
+
+html.commerce-site .fs-account .commerce-address-book__form {
+    scroll-margin-top: 96px;
+    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: 16px;
+}
+
+html.commerce-site .fs-account .commerce-address-book__form h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* Profile: the forms as the checkout's cards; section headings in sentence case. */
+html.commerce-site .fs-account .account__page > form {
+    padding: 16px;
+    border: 1px solid var(--commerce-line);
+    border-radius: 16px;
+}
+
+html.commerce-site .fs-account .account__page > .account__title {
+    margin: 0 0 16px;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+}
+
+html.commerce-site .fs-account .account__subtitle {
+    margin: 28px 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+html.commerce-site .fs-account .account-field > span {
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #5b5954;
+}
+
+html.commerce-site .fs-account .account-form .account-button {
+    width: 100%;
+    min-height: 46px;
+}
+
+@media (min-width: 64rem) {
+    html.commerce-site .fs-account .account__page > form,
+    html.commerce-site .fs-account .commerce-address-book__form {
+        padding: 24px;
+    }
+
+    html.commerce-site .fs-account .account__page > .account__title {
+        font-size: 32px;
+        font-weight: 400;
+    }
+
+    html.commerce-site .fs-account .account__page > form {
+        max-width: 640px;
+    }
+
+    html.commerce-site .fs-account .account-form .account-button {
+        justify-self: start;
+        align-self: flex-start;
+        width: auto;
+        min-width: 200px;
+    }
+}
+
+/* The wishlist inside the account frame: the account's title size, a three-column grid beside the menu. */
+html.commerce-site .fs-account--wishlist .plinth-page-head {
+    margin-bottom: 16px;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+html.commerce-site .fs-account--wishlist .plinth-page-title {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+}
+
+@media (min-width: 64rem) {
+    html.commerce-site .fs-account--wishlist .plinth-page-title {
+        font-size: 32px;
+        font-weight: 400;
+    }
+
+    html.commerce-site .fs-account--wishlist .fs-catalog-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

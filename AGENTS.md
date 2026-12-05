@@ -25,3 +25,7 @@ Read [Performance](docs/performance.md) before adding fonts, icons, images or sc
 - `base/` is shared by every store: the page shell (`starter::shell`), Blade components (`<x-starter::icon>`), design tokens (`base/public/tokens.css`) and the importer framework in `base/src/` (import and sample commands, the demo gate, `StarterRegistry` registration, one active storefront at a time).
 - `stores/{slug}/` is one store: `config/`, `public/`, `resources/`, `src/` and `tests/`, plus a README with its overrides. Keep each store's views, config, assets, sample content, translations and importer scoped to its slug.
 - Change `base/` only for something every store uses. Check both stores' browser suites when you do.
+
+## Touch screens
+
+- Wrap `:hover` rules in `@media (hover: hover) { … }`. On phones a tapped button keeps its hover colour until the next tap elsewhere, so a dark button turns grey after Add to cart and looks disabled. Rules that share a selector with an active state (`:is(:hover, .is-active)`) may stay as they are.

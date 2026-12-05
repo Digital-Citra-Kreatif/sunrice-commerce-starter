@@ -83,7 +83,7 @@
                  `brand` slot) and ends with the footer menu's useful pages and the showroom's contact line. --}}
             <x-commerce::mega-menu source="menu" menu="main" :depth="2" :images="true" :columns="3" class="fs-mega" id="fs-mega" :label="__('furnishop::theme.menu')">
                 <x-slot name="brand">
-                    <a class="fs-logo fs-mega__brand font-serif text-[22px] font-semibold tracking-[-0.02em] text-obsidian-ink" href="{{ $home }}" aria-label="{{ $storeName }} Home">
+                    <a class="fs-mega__brand font-serif text-[22px] font-semibold tracking-[-0.02em] text-obsidian-ink" href="{{ $home }}" aria-label="{{ $storeName }} Home">
                         @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
                             <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
                         @else

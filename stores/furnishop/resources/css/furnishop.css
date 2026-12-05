@@ -470,8 +470,14 @@ body.fs-is-home .fs-header::before {
     }
 
     .fs-mega .fs-mega__brand {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
         font-size: 22px;
         line-height: 1;
+        color: var(--commerce-ink);
+        text-decoration: none;
+        pointer-events: auto;
     }
 
     .fs-mega .commerce-mega__close {

@@ -27,6 +27,24 @@
     // Cart and checkout get a distraction-free header (like Shopify's checkout): a way back to the
     // shop, the logo and, at checkout, a secure note. No announcement, menu, search, icons or bottom bar.
     $minimal = $isCart || $isCheckout;
+    // Phone menu extras: the footer menu's pages that aren't shop, account or legal links (those are the
+    // categories above, the bottom bar and the footer's legal row), grouped as in the footer; the store's
+    // phone (Settings → Store) and WhatsApp number (Settings → Site); languages only with more than one.
+    $localePrefix = \Sunrice\Cms\Support\Locales::prefix(app()->getLocale());
+    $menuGroups = $minimal ? [] : collect(cms_menu('footer'))
+        ->map(fn ($col) => [
+            'label' => (string) ($col['label'] ?? ''),
+            'links' => collect($col['children'] ?? [])->filter(function ($link) use ($localePrefix) {
+                $path = trim((string) parse_url((string) ($link['url'] ?? ''), PHP_URL_PATH), '/');
+                $path = $localePrefix !== '' ? preg_replace('#^'.preg_quote(trim($localePrefix, '/'), '#').'(/|$)#', '', $path) : $path;
+
+                return filled($link['url'] ?? null) && preg_match('#^(products|account|cart|wishlist|compare|brands|search|privacy-policy|terms-and-conditions)(/|$)#', (string) $path) !== 1;
+            })->values()->all(),
+        ])
+        ->filter(fn ($group) => $group['links'] !== [])->values()->all();
+    $storePhone = (string) (app(\Sunrice\Commerce\Settings\StoreSettings::class)->section('general')['phone'] ?? '');
+    $whatsappNumber = app(\Sunrice\Cms\Site\WhatsApp::class)->number();
+    $hasLanguages = count(\Sunrice\Cms\Support\Locales::all()) > 1;
 @endphp
 
 @if ($minimal)
@@ -61,7 +79,61 @@
     <div class="fs-header__bar grid w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-[72px] grid-cols-3 items-center">
         {{-- Left: Commerce's mega menu (the main menu with category photos; a drawer on phones). "Shop all" comes first (Furnishop\Storefront\StarterServiceProvider). --}}
         <div class="fs-header__left flex items-center gap-6">
-            <x-commerce::mega-menu source="menu" menu="main" :depth="2" :images="true" :columns="3" class="fs-mega" id="fs-mega" :label="__('furnishop::theme.main_menu')" />
+            {{-- Phones: the drawer opens on the wordmark (Furnishop's commerce.partials.mega-menu.menu adds the
+                 `brand` slot) and ends with the footer menu's useful pages and the showroom's contact line. --}}
+            <x-commerce::mega-menu source="menu" menu="main" :depth="2" :images="true" :columns="3" class="fs-mega" id="fs-mega" :label="__('furnishop::theme.menu')">
+                <x-slot name="brand">
+                    <a class="fs-logo fs-mega__brand font-serif text-[22px] font-semibold tracking-[-0.02em] text-obsidian-ink" href="{{ $home }}" aria-label="{{ $storeName }} Home">
+                        @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
+                            <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
+                        @else
+                            {{ $storeName }}
+                        @endif
+                    </a>
+                </x-slot>
+                @if ($menuGroups !== [] || $storePhone !== '' || $whatsappNumber !== null || $hasLanguages)
+                    <x-slot name="after">
+                        <div class="fs-mega__extra">
+                            @if ($menuGroups !== [])
+                                <nav class="fs-mega__more" aria-label="{{ __('furnishop::theme.footer_menu') }}">
+                                    @foreach ($menuGroups as $group)
+                                        <div class="fs-mega__group">
+                                            <h2 class="fs-mega__group-title">{{ $group['label'] }}</h2>
+                                            <ul class="fs-mega__group-links">
+                                                @foreach ($group['links'] as $link)
+                                                    <li><a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif>{{ $link['label'] }}</a></li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endforeach
+                                </nav>
+                            @endif
+                            @if ($storePhone !== '' || $whatsappNumber !== null)
+                                <div class="fs-mega__contact">
+                                    <p class="fs-mega__contact-text">{{ __('furnishop::theme.showroom_hours') }}@if ($storePhone !== '')<br>{{ $storePhone }}@endif</p>
+                                    <div class="fs-mega__contact-actions">
+                                        @if ($storePhone !== '')
+                                            <a class="fs-mega__contact-link" href="tel:{{ preg_replace('/[^0-9+]/', '', $storePhone) }}" aria-label="{{ __('furnishop::theme.call_us') }} {{ $storePhone }}">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+                                                <span>{{ __('furnishop::theme.call_us') }}</span>
+                                            </a>
+                                        @endif
+                                        @if ($whatsappNumber !== null)
+                                            <a class="fs-mega__contact-link" href="{{ \Sunrice\Cms\Site\WhatsApp::link($whatsappNumber) }}" target="_blank" rel="noopener">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9.5 9.5c.3 1.6 1.9 3.6 4 4.5l1.2-1.1 1.8.8c-.2 1-1 1.6-2 1.6-3 0-6.4-3.4-6.4-6.4 0-1 .6-1.8 1.6-2l.8 1.8z"/></svg>
+                                                <span>WhatsApp</span>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+                            @if ($hasLanguages)
+                                <x-sunrice-cms::language-switcher class="fs-mega__languages" />
+                            @endif
+                        </div>
+                    </x-slot>
+                @endif
+            </x-commerce::mega-menu>
         </div>
 
         {{-- Centered wordmark --}}

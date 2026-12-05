@@ -353,7 +353,13 @@ body.fs-is-home .fs-header::before {
     transition: opacity 0.2s ease;
 }
 
-.fs-mega .commerce-mega__link:hover,
+@media (hover: hover) {
+    .fs-mega .commerce-mega__link:hover {
+        opacity: 0.6;
+        text-decoration: none;
+    }
+}
+
 .fs-mega .commerce-mega__item.is-current > .commerce-mega__link,
 .fs-mega .commerce-mega__link[aria-current] {
     opacity: 0.6;
@@ -443,6 +449,230 @@ body.fs-is-home .fs-header::before {
 
     .fs-mega .commerce-mega__drawer-title {
         font-size: 15px;
+        font-weight: 600;
+    }
+}
+
+/* Phone menu drawer: the wordmark in the head, 52px rows on hairlines with a 48px chevron button, "Shop all"
+   as the first, primary row, then the footer's pages and the showroom's contact line (.fs-mega__extra). */
+.fs-mega__extra {
+    display: none;
+}
+
+@media (width < 64rem) {
+    .fs-mega.is-ready .commerce-mega__drawer {
+        padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    .fs-mega.is-ready .commerce-mega__drawer-head {
+        min-height: 64px;
+        padding: 0 6px 0 20px;
+    }
+
+    .fs-mega .fs-mega__brand {
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    .fs-mega .commerce-mega__close {
+        width: 48px;
+        height: 48px;
+        border-radius: 999px;
+    }
+
+    .fs-mega .commerce-mega__close .commerce-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    .fs-mega .commerce-mega__list {
+        padding-top: 16px;
+    }
+
+    .fs-mega .commerce-mega__item {
+        border-bottom: 1px solid var(--commerce-line);
+    }
+
+    .fs-mega .commerce-mega__item > .commerce-mega__link {
+        display: flex;
+        align-items: center;
+        min-height: 52px;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .fs-mega .commerce-mega__item.is-current > .commerce-mega__link,
+    .fs-mega .commerce-mega__item > .commerce-mega__link[aria-current] {
+        opacity: 1;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .fs-mega .commerce-mega__item > .commerce-mega__trigger {
+        width: 48px;
+        height: 52px;
+        margin-right: -14px;
+        color: var(--commerce-ink);
+    }
+
+    .fs-mega .commerce-mega__item > .commerce-mega__trigger .commerce-icon--chevron {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* "Shop all": the first row as the primary action, a dark bar with an arrow. */
+    .fs-mega .commerce-mega__item--shop-all {
+        margin-bottom: 6px;
+        border-bottom: 0;
+    }
+
+    .fs-mega .commerce-mega__item--shop-all > .commerce-mega__link {
+        justify-content: space-between;
+        padding: 0 18px;
+        border-radius: 12px;
+        background: var(--commerce-ink);
+        color: var(--commerce-accent-fg, #fff);
+        font-weight: 600;
+    }
+
+    .fs-mega .commerce-mega__item--shop-all > .commerce-mega__link::after {
+        content: "";
+        width: 20px;
+        height: 20px;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m0 0-6-6m6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m0 0-6-6m6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    .fs-mega .commerce-mega__item--shop-all > .commerce-mega__link[aria-current] {
+        opacity: 1;
+    }
+
+    .fs-mega .commerce-mega__panel {
+        padding: 2px 0 20px;
+    }
+
+    .fs-mega .commerce-mega__columns--flat {
+        gap: 14px 12px;
+    }
+
+    .fs-mega .commerce-mega__column .commerce-mega__heading {
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--commerce-ink);
+    }
+
+    .fs-mega .commerce-mega__all {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        margin-top: 12px;
+        padding: 0 16px;
+        border: 1px solid var(--commerce-line);
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .fs-mega.is-ready .fs-mega__extra {
+        display: grid;
+        gap: 24px;
+        margin-top: 28px;
+    }
+
+    .fs-mega__more {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 16px;
+    }
+
+    .fs-mega__group-title {
+        margin: 0 0 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--commerce-eyebrow);
+    }
+
+    .fs-mega__group-links {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .fs-mega__group-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 14.5px;
+        line-height: 1.25;
+        color: var(--commerce-ink);
+        text-decoration: none;
+    }
+
+    .fs-mega__group-links a[aria-current] {
+        font-weight: 600;
+    }
+
+    .fs-mega__contact {
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--commerce-surface);
+    }
+
+    .fs-mega__contact-text {
+        margin: 0 0 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--commerce-muted);
+    }
+
+    .fs-mega__contact-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .fs-mega__contact-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--commerce-line);
+        border-radius: 999px;
+        background: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--commerce-ink);
+        text-decoration: none;
+    }
+
+    .fs-mega__languages ul {
+        display: flex;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .fs-mega__languages :is(a, [aria-current]) {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid var(--commerce-line);
+        border-radius: 999px;
+        font-size: 14px;
+        color: var(--commerce-ink);
+        text-decoration: none;
+    }
+
+    .fs-mega__languages [aria-current] {
+        border-color: var(--commerce-ink);
         font-weight: 600;
     }
 }

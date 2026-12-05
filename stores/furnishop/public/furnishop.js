@@ -224,6 +224,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Phone menu: tapping a main category (Living, Dining…) opens its subcategories instead of leaving
     // the menu; each panel ends with "Shop all Living" for the category page itself.
     const megaPhone = window.matchMedia('(max-width: 1023.98px)');
+    // On phones the menu's drawer is a modal panel named "Menu" (its head shows the wordmark, not a title);
+    // on wide screens it is only the row of links, so the dialog role comes off.
+    const megaDrawer = document.querySelector('.fs-mega [data-commerce-mega-drawer]');
+    if (megaDrawer) {
+        const dialogRole = () => {
+            if (megaPhone.matches) {
+                megaDrawer.setAttribute('role', 'dialog');
+                megaDrawer.setAttribute('aria-modal', 'true');
+                megaDrawer.setAttribute('aria-label', megaDrawer.dataset.label || 'Menu');
+            } else {
+                ['role', 'aria-modal', 'aria-label'].forEach((name) => megaDrawer.removeAttribute(name));
+            }
+        };
+        dialogRole();
+        megaPhone.addEventListener('change', dialogRole);
+    }
     document.addEventListener('click', (event) => {
         if (!megaPhone.matches || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
         const link = event.target.closest?.('.fs-mega .commerce-mega__item--parent > .commerce-mega__link');

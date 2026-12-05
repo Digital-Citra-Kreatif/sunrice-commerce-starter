@@ -30,7 +30,7 @@
                 @endif
                 <address class="fs-footer__contact">
                     <span>Jl. Ir. H. Juanda No. 108, Dago, Bandung 40135</span>
-                    <span>Showroom open daily, 09:00–19:00 WIB</span>
+                    <span>{{ __('furnishop::theme.showroom_hours') }}</span>
                     @if ($storePhone !== '')
                         <a href="tel:{{ preg_replace('/[^0-9+]/', '', $storePhone) }}">{{ $storePhone }}</a>
                     @endif

@@ -109,6 +109,8 @@ The tested baseline is Laravel 13.45.0, PHP 8.4.1, Sunrice Admin 0.8.1, CMS 0.8.
 | 0.6 | Supported, with Account 0.3. |
 | 0.5 | Not supported by this version. Pin the package to a commit from before the switch to Commerce's components (it requires Commerce `^0.5.0`). |
 
+The package also requires `spatie/laravel-responsecache` (`^8.4`), so Sunrice CMS's whole-page cache can be switched on without a Composer change. It does nothing until `SUNRICE_PAGE_CACHE=true` or Settings → Cache turns it on; see the [production server checklist](docs/performance.md#production-server-checklist).
+
 Furnishop's account templates use Account 0.3, and the stores are tested on it, so the package requires `^0.3` although Commerce 0.6 still accepts Account 0.2.
 
 Commerce 0.6 removes its bundled KAIN theme and adds the storefront components both stores now use: `<x-commerce::bottom-nav>`, one sticky bar at a time (`html[data-commerce-sticky]`, `--commerce-sticky-space`), the `product.buy_bar` slot and the gallery counter. Sela's own bottom bar and product script depended on 0.5 markup, so keeping 0.5 support would mean shipping both versions of each; the package requires 0.6 instead.
@@ -144,7 +146,7 @@ Furnishop's stylesheet is built from `stores/furnishop/resources/css/furnishop.c
 
 - [Storefront architecture and starter author guide](docs/storefront-architecture.md), including the rule for new work and how to add a store
 - [Sela](stores/sela/README.md), [KAIN](stores/kain/README.md) and [Furnishop](stores/furnishop/README.md), with each store’s overrides
-- [Performance](docs/performance.md): the mobile budget, fonts, icons and images, and how to measure
+- [Performance](docs/performance.md): the mobile budget, fonts, icons and images, how to measure, and the [production server checklist](docs/performance.md#production-server-checklist) (whole-page cache, `artisan optimize`, queue worker, OPcache, long-lived static caching)
 - [Verification results](docs/verification.md)
 - [Upstream candidates](docs/upstream-candidates.md)
 - [Sela photography and fonts](docs/assets.md)

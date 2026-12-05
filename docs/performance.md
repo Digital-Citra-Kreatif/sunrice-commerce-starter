@@ -61,7 +61,109 @@ Desktop should be 95 or more. Total blocking time is usually 0–20 ms because t
 
 - Ship one built stylesheet per store (Tailwind output committed to `public/`) after Commerce's `commerce.css`. Don't add a second framework or a CDN stylesheet.
 - Scripts are `defer` (or at the end of the body), small, and only for presentation. No sliders, animation libraries, analytics or chat widgets in a starter's layout. A host adds its own tracking.
-- Static files under `public/vendor/{slug}` are versioned with `?v={{ filemtime(...) }}`, so hosts can cache them for a long time.
+- Static files under `public/vendor/{slug}` are versioned with `?v={{ filemtime(...) }}`, so hosts can cache them for a year (see [Production server checklist](#production-server-checklist)).
+
+## Production server checklist
+
+A 99 on Lighthouse is the front end's half. On the server, a store also needs the steps below. They come from the Furnishop staging host (RunCloud, nginx + Apache hybrid, PHP 8.4 FPM), where they took uncached pages from ~85–140 ms TTFB to ~65–80 ms and kept pages to ~25–45 ms.
+
+### 1. Whole-page cache
+
+The package requires `spatie/laravel-responsecache`, so Sunrice CMS's whole-page cache is available in every app, but it stays **off** until you turn it on:
+
+```dotenv
+SUNRICE_PAGE_CACHE=true
+```
+
+(or Settings → Cache → Whole-page cache in the panel, which wins over the env value). Commerce keeps it cart-safe: `commerce.*` routes and any visitor with a cart, wishlist, comparison or account cookie never get or make kept pages, product and listing pages live 300 s (`COMMERCE_PRODUCT_PAGES_TTL`) and are cleared on stock and price changes, and every visitor gets their own CSRF token. `/search?q=` is never kept.
+
+Settings → Cache → Preloading can warm the cache after clearing, after content changes and hourly or daily. Preloading runs in queued jobs, so it needs the queue worker (§3) and the scheduler cron (`* * * * * php artisan schedule:run`).
+
+Deploys must ship the `vendor/spatie` folder with the rest of `vendor/`: with the cache on, a missing package throws at boot.
+
+### 2. Laravel caches in every deploy
+
+End every deploy with:
+
+```bash
+php artisan migrate --force
+php artisan optimize          # config, routes, events, views
+php artisan cache:clear       # drops kept pages built from the old templates
+php artisan queue:restart     # the worker keeps the old code in memory until told
+```
+
+Not `optimize:clear` as the last step: uncached config and routes cost ~30–50 ms on every request. After editing `.env`, run `php artisan optimize` again (cached config ignores `.env`). `artisan optimize` is safe with Sunrice and Commerce (CMS pages use a catch-all route, and the packages read env only in config files).
+
+### 3. Database queue and a supervised worker
+
+Commerce's order emails and Account's sign-in codes are queued (`ShouldQueue`). With `QUEUE_CONNECTION=sync` they are sent inside the checkout or sign-in request, so a slow mail server slows the shopper down, and a failure becomes their error page. Use the database queue (Laravel 13's default migrations already create `jobs`, `job_batches` and `failed_jobs`; on an older app run `php artisan make:queue-table && php artisan migrate`):
+
+```dotenv
+QUEUE_CONNECTION=database
+```
+
+and one supervised worker per app (RunCloud: Supervisor job; plain servers: a `supervisord` program or systemd unit), running as the app's user, auto-start and auto-restart:
+
+```bash
+/path/to/php /home/runcloud/webapps/{app}/artisan queue:work database --sleep=3 --tries=3 --max-time=3600 --memory=256
+```
+
+Use the absolute `artisan` path: RunCloud's Supervisor jobs start in `/`. `--max-time` and `--memory` recycle the worker regularly; `queue:restart` in the deploy makes it pick up new code at once. Check it with a real job: request a sign-in code at `/account/login` (with `MAIL_MAILER=log` the mail lands in the log), see the `jobs` table drain within seconds and `failed_jobs` stay empty. `commerce:doctor` reports the worker's heartbeat.
+
+### 4. OPcache big enough for Laravel
+
+A Sunrice + Commerce app loads ~2,500–3,000 PHP files, and OPcache is shared by every app on the same PHP-FPM master. Distribution defaults (128–192 MB, `max_accelerated_files` 7963) fill up after two or three such apps; a full cache restarts itself and every app recompiles. Size it for the whole server, for example:
+
+```ini
+opcache.memory_consumption=384
+opcache.interned_strings_buffer=32   ; or more
+opcache.max_accelerated_files=20000
+opcache.validate_timestamps=1
+opcache.revalidate_freq=0            ; deploys rsync files without reloading FPM
+```
+
+On RunCloud, put these in an extra file such as `/etc/php84rc/conf.d/zz-opcache-tuning.ini` (RunCloud's own `opcache.ini` stays untouched), run `php-fpm -t`, then reload FPM gracefully. Check free RAM first: the cache is one shared block per PHP version, not per pool. Read the result with `opcache_get_status()` from a temporary file served by the app (delete it afterwards): `num_cached_keys` well below `max_cached_keys`, free memory left, `oom_restarts` 0.
+
+### 5. Long-lived caching for versioned static files
+
+Every stylesheet, script and font a starter links carries `?v={{ filemtime(...) }}`, CMS media URLs carry `?v=<media version>` (raised when a file is replaced or optimised), and Vite bundles have a content hash in the name. Those URLs never change content, so they can be cached for a year with `immutable`. Files without a version (`/vendor/{slug}/images/*.webp`, `favicon.ico`, images pasted with a bare URL) keep a shorter lifetime (30 days), because they can change in place. HTML stays `no-cache`.
+
+On RunCloud's nginx (which already sets `expires 1M` on static files) this takes two extra files. An http-level map, `/etc/nginx-rc/extra.d/furnishop_staging.location.http.static-cache-map.conf`:
+
+```nginx
+map "$uri|$arg_v" $furnishop_staging_static_long {
+    default                                                   0;
+    "~^/(vendor|build|fonts|storage)/[^|]*\|[A-Za-z0-9._-]+$" 1;
+    "~^/build/assets/"                                        1;
+    "~^/vendor/[^|]+/assets/[^/|]+-[A-Za-z0-9_-]{8}\.(css|js|mjs|woff2?|svg|png|webp|avif|jpe?g)\|" 1;
+}
+map $furnishop_staging_static_long $furnishop_staging_static_expires { default 1M; 1 off; }
+map $furnishop_staging_static_long $furnishop_staging_static_cc { default "max-age=2592000"; 1 "public, max-age=31536000, immutable"; }
+```
+
+and, inside RunCloud's static-file location, `/etc/nginx-rc/extra.d/furnishop_staging.location.static.long-cache.conf`:
+
+```nginx
+location ~ ^/(vendor|build|fonts|storage)/ {
+    expires $furnishop_staging_static_expires;
+    more_set_headers "Cache-Control: $furnishop_staging_static_cc";
+    try_files $uri @proxy;
+}
+```
+
+(Shown for the `furnishop_staging` app: use the app's own name in the file names and variables, so maps don't clash between apps.) Why it looks like this:
+
+- `expires` would overwrite any `Cache-Control` set before it, and a second `expires` in the same location is a config error, so the nested location sets `expires off` for versioned files and lets headers-more write the header.
+- headers-more (built into RunCloud's nginx) replaces the header without dropping the server's `add_header` lines (X-Frame-Options, X-Robots-Tag); a plain `add_header` in a location would drop them.
+- `if ($arg_v)` blocks don't work here: `try_files` isn't inherited into an `if`, so missing files and routes that end in `.svg` (the admin's `/admin/branding/icon.svg`) would 404 in nginx instead of reaching Laravel.
+
+Run `nginx-rc -t` before `systemctl reload nginx-rc`, then check with `curl -sI -H 'Accept-Encoding: br, gzip'`: a `?v=` stylesheet shows `public, max-age=31536000, immutable` and still `content-encoding: br` (or `gzip` from the `.gz` sibling), the same file without `?v=` shows `max-age=2592000`, a missing `?v=` file is Laravel's 404, and HTML is `no-cache, private`.
+
+This is only safe while every version moves forward on change: deploys publish theme files with `rsync --no-times` (so `filemtime` is the deploy time), and a regenerated font or icon subset changes its `?v=` in the same deploy.
+
+### 6. Redis only with its own database and prefix
+
+Redis is faster than the file cache, but on a shared server it's shared by every app: Laravel's `cache:clear` on the redis store runs `FLUSHDB`, which empties every app's keys in that database. Switch `CACHE_STORE`/`SESSION_DRIVER` to redis only with a dedicated `REDIS_CACHE_DB` (and `REDIS_DB`) index for this app, its own `REDIS_PREFIX`, and the server's Redis password. Otherwise stay on `file`; with the whole-page cache on, the difference is small.
 
 ## Measure
 

@@ -145,11 +145,14 @@ class FurnishopSeeder extends Seeder
                     ['handle' => 'body', 'type' => 'rich_text', 'label' => 'Body'],
                 ]],
                 ['handle' => 'home', 'title' => 'Home page', 'fields' => [
+                    ['handle' => 'hero_eyebrow', 'type' => 'text', 'label' => 'Hero eyebrow', 'instructions' => 'Short line above the title, e.g. where pieces are made.'],
                     ['handle' => 'hero_title', 'type' => 'text', 'label' => 'Hero title'],
-                    ['handle' => 'hero_text', 'type' => 'textarea', 'label' => 'Hero text'],
+                    ['handle' => 'hero_text', 'type' => 'textarea', 'label' => 'Hero text', 'instructions' => 'One short line. Delivery terms are already in the announcement bar and the facts strip.'],
                     $image('hero_image', 'Hero image'),
                     ['handle' => 'hero_button', 'type' => 'text', 'label' => 'Hero button'],
                     ['handle' => 'hero_link', 'type' => 'text', 'label' => 'Hero link', 'translatable' => false],
+                    ['handle' => 'hero_secondary_button', 'type' => 'text', 'label' => 'Hero second button'],
+                    ['handle' => 'hero_secondary_link', 'type' => 'text', 'label' => 'Hero second link', 'translatable' => false],
                     ['handle' => 'body', 'type' => 'rich_text', 'label' => 'Editorial note'],
                 ]],
                 ['handle' => 'color', 'title' => 'Finish', 'fields' => [
@@ -1043,11 +1046,14 @@ class FurnishopSeeder extends Seeder
         $email = self::STORE_EMAIL;
 
         $home = $this->page($pages, 'home', 'Home', [
+            'hero_eyebrow' => 'Made in Jepara · Upholstered in Bandung',
             'hero_title' => 'Solid teak furniture, made in Java.',
-            'hero_text' => 'Sofas, dining tables, beds and storage built in our Jepara workshop and upholstered in Bandung. Free delivery and placement across Java and Bali on orders over '.FreeDelivery::PLACEHOLDER.'.',
+            'hero_text' => 'Sofas, dining tables, beds and storage from our own workshop.',
             'hero_image' => $this->scene('living-room', 'Senja sofa in oatmeal linen with the Lembah travertine coffee table'),
             'hero_button' => 'Shop all furniture',
             'hero_link' => '/products',
+            'hero_secondary_button' => 'Visit the showroom',
+            'hero_secondary_link' => '/showroom',
         ], 'home', 'cms.home');
 
         if (app(SiteSettings::class)->homepage !== $home->id) {

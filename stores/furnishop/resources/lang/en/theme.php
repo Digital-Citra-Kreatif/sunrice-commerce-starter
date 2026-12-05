@@ -3,6 +3,11 @@
 // Furnishop template copy (furnishop::theme.*) for the header, footer, search and 404 pages.
 // Commerce 0.6 dropped these storefront.theme.* strings along with its bundled KAIN theme.
 return [
+    'facts_label' => 'Delivery, returns and warranty',
+    'facts_free_delivery' => 'Free delivery over :amount',
+    'facts_ships' => 'Ships in 2–4 working days',
+    'facts_returns' => '14-day returns',
+    'facts_warranty' => '5-year frame warranty',
     'account_hello' => 'Hi, :name',
     'account_signout_title' => 'Sign out of your account?',
     'account_signout_text' => 'You can sign back in any time with your email.',

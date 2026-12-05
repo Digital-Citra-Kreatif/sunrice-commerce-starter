@@ -11,6 +11,10 @@
     $heroImage = $values['hero_image'] ?? null;
     $heroLink = trim((string) ($values['hero_link'] ?? ''));
     $heroLink = $heroLink !== '' && \Sunrice\Cms\Support\SafeUrl::isSafe($heroLink) ? $heroLink : '#rooms';
+    $heroSecondaryLink = trim((string) ($values['hero_secondary_link'] ?? ''));
+    $heroSecondaryLink = $heroSecondaryLink !== '' && \Sunrice\Cms\Support\SafeUrl::isSafe($heroSecondaryLink) ? $heroSecondaryLink : null;
+    $heroSecondaryButton = trim((string) ($values['hero_secondary_button'] ?? ''));
+    $freeDelivery = app(\Furnishop\Storefront\FreeDelivery::class);
 
     $structure = app(\Sunrice\Commerce\Catalog\StorefrontStructure::class);
     $catTax = $structure->taxonomy((string) config('commerce.catalog.category_taxonomy', 'product_categories'));
@@ -47,28 +51,49 @@
             sizes="100vw"
             alt="{{ $heroImage instanceof \Sunrice\Admin\Media\Media ? ($heroImage->altIn() ?? '') : 'Linen sofa and travertine coffee table in a sunlit living room' }}"
             width="1376" height="768" fetchpriority="high"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="fs-home-hero__image absolute inset-0 w-full h-full object-cover"
         >
         <div class="fs-home-hero__shade absolute inset-0" aria-hidden="true"></div>
 
         <div class="fs-home-hero__content relative z-10">
-            <h1 id="fs-home-title">{{ $heroTitle }}</h1>
-            @if (filled($values['hero_text'] ?? null))
-                <p>{{ app(\Furnishop\Storefront\FreeDelivery::class)->fill($values['hero_text']) }}</p>
+            @if (filled($values['hero_eyebrow'] ?? null))
+                <p class="fs-home-hero__eyebrow">{{ $values['hero_eyebrow'] }}</p>
             @endif
-            <a href="{{ $heroLink }}" class="fs-home-button fs-home-button--light">
-                {{ filled($values['hero_button'] ?? null) ? $values['hero_button'] : 'Shop all furniture' }}
-            </a>
+            <h1 id="fs-home-title" class="fs-home-hero__title">{{ $heroTitle }}</h1>
+            @if (filled($values['hero_text'] ?? null))
+                <p class="fs-home-hero__text">{{ $freeDelivery->fill($values['hero_text']) }}</p>
+            @endif
+            <div class="fs-home-hero__actions">
+                <a href="{{ $heroLink }}" class="fs-home-button fs-home-button--light">
+                    {{ filled($values['hero_button'] ?? null) ? $values['hero_button'] : 'Shop all furniture' }}
+                </a>
+                @if ($heroSecondaryLink !== null && $heroSecondaryButton !== '')
+                    <a href="{{ $heroSecondaryLink }}" class="fs-home-button fs-home-button--ghost">{{ $heroSecondaryButton }}</a>
+                @endif
+            </div>
         </div>
     </section>
 
-    <ul class="fs-home-facts" aria-label="Delivery, returns and warranty">
-        @if (filled($freeDeliveryMinimum = app(\Furnishop\Storefront\FreeDelivery::class)->formattedMinimum()))
-            <li><strong>Free delivery over {{ $freeDeliveryMinimum }}</strong><span>Two-person delivery and placement in Java and Bali</span></li>
+    {{-- Service facts: icon + heading only. Icons are decorative (aria-hidden). --}}
+    <ul class="fs-home-facts" aria-label="{{ __('furnishop::theme.facts_label') }}">
+        @if (filled($freeDeliveryMinimum = $freeDelivery->formattedMinimum()))
+            <li class="fs-home-facts__item">
+                <svg class="fs-home-facts__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 9.5h4l3 3.5v3.5h-7"/><circle cx="6.5" cy="17.5" r="1.75"/><circle cx="17" cy="17.5" r="1.75"/></svg>
+                <span class="fs-home-facts__title">{{ __('furnishop::theme.facts_free_delivery', ['amount' => $freeDeliveryMinimum]) }}</span>
+            </li>
         @endif
-        <li><strong>Ships in 2–4 working days</strong><span>For in-stock pieces, from our Bandung warehouse</span></li>
-        <li><strong>14-day returns</strong><span>On in-stock pieces, unused and in original condition</span></li>
-        <li><strong>5-year frame warranty</strong><span>On every solid wood frame and joint</span></li>
+        <li class="fs-home-facts__item">
+            <svg class="fs-home-facts__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 12.5V7.6L12 3 3.5 7.6v8.8L12 21"/><path d="M3.5 7.6 12 12l8.5-4.4M12 12v9"/><circle cx="18" cy="18" r="3.5"/><path d="M18 16.5V18l1 .75"/></svg>
+            <span class="fs-home-facts__title">{{ __('furnishop::theme.facts_ships') }}</span>
+        </li>
+        <li class="fs-home-facts__item">
+            <svg class="fs-home-facts__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            <span class="fs-home-facts__title">{{ __('furnishop::theme.facts_returns') }}</span>
+        </li>
+        <li class="fs-home-facts__item">
+            <svg class="fs-home-facts__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z"/><path d="m8.75 12 2.25 2.25 4.25-4.5"/></svg>
+            <span class="fs-home-facts__title">{{ __('furnishop::theme.facts_warranty') }}</span>
+        </li>
     </ul>
 
     <div class="fs-home">

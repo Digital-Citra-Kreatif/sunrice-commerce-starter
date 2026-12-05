@@ -526,19 +526,11 @@ body.fs-is-home .fs-header::before {
         height: 20px;
     }
 
-    /* "Shop all": the first row as the primary action, a dark bar with an arrow. */
-    .fs-mega .commerce-mega__item--shop-all {
-        margin-bottom: 6px;
-        border-bottom: 0;
-    }
-
+    /* "Shop all": the first row, highlighted simply: bold text and an arrow, no fill. */
     .fs-mega .commerce-mega__item--shop-all > .commerce-mega__link {
         justify-content: space-between;
-        padding: 0 18px;
-        border-radius: 12px;
-        background: var(--commerce-ink);
-        color: var(--commerce-accent-fg, #fff);
-        font-weight: 600;
+        color: var(--commerce-ink);
+        font-weight: 700;
     }
 
     .fs-mega .commerce-mega__item--shop-all > .commerce-mega__link::after {

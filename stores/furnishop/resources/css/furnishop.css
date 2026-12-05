@@ -8317,8 +8317,9 @@ html.commerce-site .account-auth .account-auth__title {
        beside the line total and doesn't outweigh the product name. */
     /* As tall as the line total's text (14.5px, ~22px line), with the number at the same size. */
     /* Phone fields are 16px !important (no iOS zoom on focus); draw this one at 14.5px with zoom. */
+    /* Room for three digits ("120") without the number touching − and +. */
     html.commerce-site .commerce-cart__lines .commerce-stepper input {
-        width: 24px !important;
+        width: calc(3ch + 10px) !important;
         min-height: 24px !important;
         height: 24px;
         line-height: 24px;

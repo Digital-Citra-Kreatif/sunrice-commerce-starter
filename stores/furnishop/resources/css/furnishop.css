@@ -8327,3 +8327,21 @@ html.commerce-site .commerce-cart__continue {
         padding-right: calc(var(--fs-space-6) / .875);
     }
 }
+
+/* Voucher codes: Commerce announces "Code FURNI10 applied." only to screen readers; show it under
+   the field as a green confirmation (errors already show in red). Cart and checkout. */
+html.commerce-site :is(.commerce-summary-vouchers, [data-commerce-checkout-vouchers]) p[data-commerce-voucher-status]:not(:empty) {
+    position: static !important;
+    width: auto;
+    height: auto;
+    margin: 8px 0 0;
+    padding: 0 0 0 22px;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    color: #2e6b33;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e6b33' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") left 1px / 16px 16px no-repeat;
+}

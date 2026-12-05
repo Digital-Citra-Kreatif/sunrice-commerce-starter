@@ -80,7 +80,8 @@ Furnishop replaces many of Commerce's storefront templates: its catalog, product
 | `cms.taxonomies.product_categories.show`, `.brands.show`, `.product_tags.show` | Commerce's `storefront.category`, `brand`, `tag` | Category, maker and tag pages in the catalog frame, with the category banner. |
 | `cms.partials.catalog`, `cms.partials.editorial-sections` | Nothing; shared partials of the templates above | The catalog frame (category links first in the filter, toolbar, grid or list) and the repeatable editorial sections. |
 | `cms.search` | The CMS's search page | A shop first: the shop search's matching products as cards (up to 8, then "See all N products"), then pages and guides only when some match; "Nothing found" (with "Did you mean") only when neither does. |
-| `errors.404` | Laravel's 404 page | Search and links back to the shop, in the site layout. |
+| `commerce.errors.page` | Commerce's error pages in the layout (403, 404, 419, 429; Commerce ≥ 0.6.29) | The 404 gets the hero's living room beside the text, the pill search bar and the menu's categories as chips; the others a centred note. |
+| `commerce.errors.minimal` | Commerce's self-contained 500 and 503 pages | Inter (static font), the wordmark, pill buttons, WhatsApp/phone/email pills; 503 shows the showroom photo. Still no database, session or layout. |
 | `commerce.partials.product-card`, `products`, `product-table`, `badges`, `price` | Commerce's listing partials | Furnishop's card (square photo, finish swatches, save heart) and list view; the count moves to the toolbar (Commerce's listing pagination keeps it current: infinite scroll by default, then a Load more button; `products` includes `partials.listing-pager` around the grid); the featured badge is hidden; a variant price change is announced. |
 | `commerce.partials.listing-toolbar` | Nothing; new | Result count, filter button, sort joined to the filter form, grid and list switch. |
 | `commerce.partials.buy`, `product-summary`, `variant-picker`, `recommendations`, `commerce.product.information-block` | Commerce's product partials | Price before rating, size guide under the picker, the stock line ("Only 2 left") right above the quantity and Add to cart, Commerce's sold-out block (with "This finish is sold out.") in their place while a finish is sold out (0.6.21), the chosen value's name only beside swatches, four "Pairs well with" cards with an editable heading, a ruler icon on the size-guide popup link, and the `{free_delivery_minimum}` placeholder filled in product information. |
@@ -103,7 +104,7 @@ What made up `furnishop.test`, compared with a fresh Laravel 13 app with Sunrice
 
 | In furnishop.test | Here |
 | --- | --- |
-| `resources/views/cms/**`, `commerce/**`, `errors/404`, `vendor/account/**` | `resources/views/` at the same paths, listed under Overrides |
+| `resources/views/cms/**`, `commerce/**` (incl. `commerce/errors/*`), `vendor/account/**` | `resources/views/` at the same paths, listed under Overrides |
 | `resources/views/components/plinth/*` (`<x-plinth.*>`) | `resources/views/components/*` (`<x-furnishop::*>`) |
 | `resources/views/cms/partials/store-header`, `store-footer`, `store-languages` | Not ported: unused leftovers from KAIN (the two wrappers only included the components; the language list was never included) |
 | `resources/css/app.css` (Tailwind via Vite) | `resources/css/furnishop.css`, built to `public/furnishop.css` (same selectors as the app's `public/build` file) |

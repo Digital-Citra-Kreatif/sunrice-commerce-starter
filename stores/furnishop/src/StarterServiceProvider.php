@@ -12,7 +12,7 @@ use Sunrice\CommerceStarter\StarterServiceProvider as BaseProvider;
  * Furnishop, the solid-teak furniture demo: `furnishop:import`,
  * `commerce:starter furnishop` and FURNISHOP_STOREFRONT. Its templates keep
  * the app-style names a Commerce app publishes (cms.*, commerce.*,
- * errors.404) and Account's vendor/account overrides, all served after the
+ * incl. commerce.errors.*) and Account's vendor/account overrides, all served after the
  * app's own. Its components are <x-furnishop::…>.
  */
 final class StarterServiceProvider extends BaseProvider
@@ -82,7 +82,7 @@ final class StarterServiceProvider extends BaseProvider
     public function boot(): void
     {
         parent::boot();
-        // A copy to edit: resources/views/{cms,commerce,components,errors,vendor} in the app, which then win.
+        // A copy to edit: resources/views/{cms,commerce,components,vendor} in the app, which then win.
         $this->publishes([dirname(__DIR__).'/resources/views' => resource_path('views')], 'furnishop-views');
     }
 

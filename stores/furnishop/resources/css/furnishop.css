@@ -9845,3 +9845,43 @@ html.commerce-site .fs-account-signout-block {
         min-height: 36px;
     }
 }
+
+/* Product page: "Ask about this piece on WhatsApp" under Add to cart — an outlined full-width button
+   with the WhatsApp glyph, quieter than Add to cart. */
+html.commerce-site .fs-pdp-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 0 16px;
+    border: 1px solid var(--commerce-line, #dbd4c9);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--commerce-ink, #161412);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+html.commerce-site .fs-pdp-whatsapp svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    color: #1fa855;
+}
+
+@media (hover: hover) {
+    html.commerce-site .fs-pdp-whatsapp:hover {
+        border-color: var(--commerce-ink, #161412);
+    }
+}
+
+/* The site-wide floating WhatsApp button (when switched on in Settings → Site) sits above the bottom bar. */
+@media (width < 64rem) {
+    html.commerce-site {
+        --sunrice-whatsapp-bottom: calc(16px + var(--fs-mobile-nav-height, 64px));
+    }
+}

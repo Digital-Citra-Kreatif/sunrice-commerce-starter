@@ -7,6 +7,7 @@ return [
     'account_signout_title' => 'Sign out of your account?',
     'account_signout_text' => 'You can sign back in any time with your email.',
     'account_signout_cancel' => 'Cancel',
+    'whatsapp_ask' => 'Ask about this piece on WhatsApp',
     'account_welcome' => 'Welcome back',
     'address_default' => 'Default',
     'address_delete_confirm' => 'Delete this address?',

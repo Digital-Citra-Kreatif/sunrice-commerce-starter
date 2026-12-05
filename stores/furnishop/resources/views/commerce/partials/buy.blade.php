@@ -86,6 +86,9 @@
                 @include(\Sunrice\Commerce\Storefront\Layout::view('partials.add-recovery'))
             @endif
         </form>
+        {{-- A question before buying: WhatsApp with the product, chosen finish and quantity filled in
+             (Commerce's product-aware button; nothing when the store has no WhatsApp number). --}}
+        <x-commerce::whatsapp :entry="$product->entry" variant="plain" class="fs-pdp-whatsapp" :label="__('furnishop::theme.whatsapp_ask')" />
     @else
         @if ($product->isVariable())
             <div class="commerce-add">@include(\Sunrice\Commerce\Storefront\Layout::view('partials.variant-picker'))</div>

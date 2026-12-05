@@ -7,6 +7,7 @@ return [
     'account_signout_title' => 'Keluar dari akun Anda?',
     'account_signout_text' => 'Anda bisa masuk lagi kapan saja dengan email Anda.',
     'account_signout_cancel' => 'Batal',
+    'whatsapp_ask' => 'Tanya produk ini lewat WhatsApp',
     'account_welcome' => 'Selamat datang kembali',
     'address_default' => 'Utama',
     'address_delete_confirm' => 'Hapus alamat ini?',

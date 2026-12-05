@@ -2,7 +2,7 @@
     <x-commerce::products>: $products (paginator of entries), $paginate, $filters, $query.
     A paginated grid carries its total for the filter drawer's "Show N products" button.
     Furnishop: the count sits in the listing toolbar (partials.listing-toolbar), and every grid is
-    the catalogue grid (fs-catalog-grid).
+    the catalogue grid (fs-catalog-grid). Past page 1: Commerce's partials.listing-pager ($pagination).
 --}}
 @php($L = \Sunrice\Commerce\Storefront\Layout::class)
 <div class="commerce-products" @if ($paginate) data-commerce-total="{{ $products->total() }}" data-commerce-show-label="{{ trans_choice('commerce::storefront.listing.show_products', $products->total(), ['count' => $products->total()]) }}" @endif>
@@ -31,19 +31,22 @@
             'icon' => 'search',
         ])
     @else
+        {{-- Commerce's listing pagination (0.6.24): infinite scroll by default, Load more, or numbered pages
+             (docs/listing-pagination.md). The pager partial wraps the grid; the toolbar count follows. --}}
+        @if ($paginate)
+            @include($L::view('partials.listing-pager'), ['position' => 'start'])
+        @endif
         @if ($table)
             @include($L::view('partials.product-table'))
         @else
-            <div class="fs-catalog-grid">
+            <div class="fs-catalog-grid" @if ($paginate) data-commerce-products-grid @endif>
                 @foreach ($products as $entry)
                     @include($L::view('partials.product-card'), ['entry' => $entry])
                 @endforeach
             </div>
         @endif
-        @if ($paginate && $products->hasPages())
-            <nav class="commerce-pagination" aria-label="{{ __('commerce::storefront.listing.pages') }}">
-                {{ $products->onEachSide(1)->links($L::view('partials.pagination')) }}
-            </nav>
+        @if ($paginate)
+            @include($L::view('partials.listing-pager'), ['position' => 'end'])
         @endif
     @endif
 </div>

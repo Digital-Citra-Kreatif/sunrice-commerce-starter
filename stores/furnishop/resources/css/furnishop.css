@@ -10544,5 +10544,59 @@ html.commerce-site .fs-wishlist-toolbar__sort:has(.fs-catalog-toolbar__select:fo
         zoom: .875;
         min-height: 50px;
         padding-right: calc(var(--fs-space-6) / .875);
+/* Listing pagination (Commerce >= 0.6.24, partials.listing-pager; docs/listing-pagination.md in Commerce).
+   Furnishop uses the default, infinite scroll: the next 12 load as the shopper nears the end of the grid,
+   then after 3 pages a Load more button takes over (footer stays reachable). The button is Furnishop's
+   outlined button, centred, with "Showing 12 of 14 products" above it; the spinner is ink; the numbered
+   links (no JavaScript, or 'pages') keep their round style above. */
+html.commerce-site .commerce-pager {
+    --commerce-pager-margin: var(--fs-space-12) 0 0;
+    --commerce-pager-gap: var(--fs-space-4);
+    --commerce-pager-min-height: 108px;
+    --commerce-pager-progress-color: var(--commerce-muted);
+    --commerce-pager-spinner-color: var(--commerce-ink);
+    --commerce-pager-spinner-track: var(--commerce-line);
+}
+
+html.commerce-site .commerce-pager--previous {
+    --commerce-pager-previous-margin: 0 0 var(--fs-space-8);
+}
+
+html.commerce-site .commerce-pager__progress {
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html.commerce-site .commerce-pager__button {
+    min-width: 240px;
+    min-height: 48px !important;
+    padding-inline: 28px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html.commerce-site .commerce-pager__loading,
+html.commerce-site .commerce-pager__error {
+    min-height: 48px;
+    font-size: 13.5px;
+}
+
+html.commerce-site .commerce-pager__retry {
+    min-height: 40px !important;
+    padding-inline: 18px;
+    font-size: 13px;
+}
+
+@media (max-width: 40rem) {
+    html.commerce-site .commerce-pager {
+        --commerce-pager-margin: var(--fs-space-8) 0 0;
+    }
+
+    html.commerce-site .commerce-pager__button {
+        width: 100%;
+        max-width: 340px;
     }
 }

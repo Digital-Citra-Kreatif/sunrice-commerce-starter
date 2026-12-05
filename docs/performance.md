@@ -103,7 +103,3 @@ Local Lighthouse, mobile, median of 3 runs, on a RunCloud staging host:
 | Product | 57 (FCP 8.3 s, LCP 9.0 s, 1.5 MB) | 99–100 (LCP 1.7 s, 339 KB) |
 
 Desktop went from 84–94 to 100 on all three. The changes: self-hosted Inter with a preload, a Material Symbols subset of the store's icons instead of the full font, and `srcset` on the home page's hero, room tiles and editorial photos.
-
-## Known gaps
-
-- KAIN still loads Plus Jakarta Sans from Google Fonts. Self-host it the same way when KAIN is next changed.

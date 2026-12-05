@@ -16,6 +16,7 @@ KAIN is the apparel demo store that Sunrice Commerce used to ship as its bundled
 - `config/kain.php` — settings, merged under `kain`.
 - `public/kain.css` — the site shell: base, header and mega menu, footer, home sections, content and search pages. It is copied from Commerce 0.5.0's `commerce.css` sections 2–5 and 15, so KAIN keeps its look when Commerce stops shipping them. Commerce's `commerce.css` still styles the store components and sets the design tokens.
 - `public/kain.js` — the header menu drawer and mega-panel keyboard handling, on KAIN's own `data-kain-nav` hooks.
+- `public/fonts/` — self-hosted Plus Jakarta Sans (variable, latin and latin-ext subsets, SIL OFL 1.1); the layout declares the faces inline, preloads the latin file and versions both URLs with `?v=filemtime`. Its README names the source and how to update. See [Performance](../../docs/performance.md).
 - `resources/views/` — the templates listed under Overrides.
 - `resources/lang/{en,id}/theme.php` — KAIN's template copy (`kain::theme.*`), taken from Commerce's `storefront.theme.*` strings.
 - `src/` — the provider, `ImportStorefront` and `InstallSample` (base command subclasses), `DemoStore` (the demo gate, a `DemoSample`) and `Seeders/` (`KainStoreSeeder` with its `Catalog` data and SVG `Artwork`, ported from Commerce's `StarterStoreSeeder`).

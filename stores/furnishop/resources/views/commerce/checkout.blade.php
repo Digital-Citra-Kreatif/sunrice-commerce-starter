@@ -16,7 +16,7 @@
         <ol class="commerce-steps" aria-label="{{ __('commerce::storefront.theme.checkout_steps') }}">
             <li><a href="{{ commerce_url('commerce.cart') }}">{{ __('commerce::storefront.cart.title') }}</a></li>
             <li aria-current="step"><a href="#contact">{{ __('commerce::checkout.sections.contact') }}</a></li>
-            @if ($needsAddress)<li><a href="#shipping">{{ __('commerce::checkout.sections.shipping') }}</a></li>@endif
+            @if ($needsAddress)<li><a href="#{{ $data->isPickup() ? 'shipping-method' : 'shipping' }}" data-commerce-shipping-step>{{ __('commerce::checkout.sections.shipping') }}</a></li>@endif
             @if ($mode->payment())
                 <li data-commerce-payment-step @if ($state->totals['total'] <= 0) hidden @endif><a href="#payment">{{ __('commerce::checkout.sections.payment') }}</a></li>
             @endif

@@ -8124,58 +8124,90 @@ html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart,
 }
 
 /* Cart on phones: compact lines --------------------------------------------
-   One line is a small square photo with the name, finish and unit price beside
-   it, the remove button top right, and the quantity and line total on one row
-   under the text (indented to the photo). About half the height it had. */
+   Each line is one block beside its photo: the name, the finish, the unit
+   price, then the quantity and line total on one row; remove sits
+   top right. The table cells become grid items (display: contents on the
+   product cell), so no row is wasted on the quantity and total alone. */
 @media (width < 48rem) {
     html.commerce-site .commerce-cart-page .plinth-page-head {
-        margin-bottom: 12px;
-        row-gap: 4px;
+        margin-bottom: 8px;
+        row-gap: 2px;
     }
 
     html.commerce-site .commerce-cart__lines tr {
-        gap: 0 8px;
-        padding: 14px 0;
+        grid-template-columns: 76px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "thumb info remove"
+            "thumb qty total";
+        align-items: start;
+        gap: 6px 12px;
+        padding: 12px 0;
     }
 
     html.commerce-site .commerce-cart__lines tr + tr {
         border-top: 1px solid var(--commerce-line);
     }
 
-    html.commerce-site .commerce-cart__lines td,
-    html.commerce-site .commerce-cart__lines td.commerce-cart__remove {
+    html.commerce-site .commerce-cart__lines td {
         padding: 0;
     }
 
-    html.commerce-site .commerce-cart__product-content {
-        gap: 12px;
-        align-items: flex-start;
+    html.commerce-site .commerce-cart__lines :is(td.commerce-cart__product, .commerce-cart__product-content) {
+        display: contents;
     }
 
     html.commerce-site .commerce-cart__lines .commerce-cart__thumb {
-        width: 72px;
+        grid-area: thumb;
+        width: 76px;
         aspect-ratio: 1;
         border-radius: 10px;
     }
 
-    html.commerce-site .commerce-cart__info {
+    html.commerce-site .commerce-cart__lines .commerce-cart__info {
+        grid-area: info;
         display: grid;
-        gap: 2px;
-        line-height: 1.35;
+        gap: 1px;
+        min-width: 0;
         font-size: 13px;
+        line-height: 1.35;
+        color: var(--commerce-muted);
     }
 
-    html.commerce-site .commerce-cart__info a {
+    html.commerce-site .commerce-cart__lines .commerce-cart__info a {
         font-size: 15px;
+        line-height: 1.3;
     }
 
     html.commerce-site .commerce-cart__lines td.commerce-cart__qty {
-        padding: 8px 0 0 84px;
+        grid-area: qty;
+        align-self: end;
     }
 
     html.commerce-site .commerce-cart__lines td.commerce-cart__total {
-        padding-top: 8px;
-        font-size: 15px;
+        grid-area: total;
+        align-self: center;
+        justify-self: end;
+        font-size: 14.5px;
+        white-space: nowrap;
+    }
+
+    html.commerce-site .commerce-cart__lines td.commerce-cart__remove {
+        grid-area: remove;
+        justify-self: end;
+    }
+
+    html.commerce-site .commerce-cart__lines td.commerce-cart__remove :is(summary, button, a) {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        min-height: 32px;
+        margin: -6px -6px 0 0;
+    }
+
+    html.commerce-site .commerce-cart__lines td.commerce-cart__remove svg {
+        width: 18px;
+        height: 18px;
     }
 
     html.commerce-site .commerce-cart__lines .commerce-stepper {
@@ -8184,23 +8216,17 @@ html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart,
 
     /* The shared stepper sets its input size with !important. */
     html.commerce-site .commerce-cart__lines .commerce-stepper input {
-        width: 36px !important;
-        min-height: 36px !important;
-        height: 36px;
-        font-size: 14px;
+        width: 28px !important;
+        min-height: 30px !important;
+        height: 30px;
+        font-size: 13.5px;
     }
 
     html.commerce-site .commerce-cart__lines .commerce-stepper :is(button, .commerce-stepper__button) {
-        width: 36px;
-        height: 36px;
-        min-height: 36px;
-    }
-
-    html.commerce-site .commerce-cart__lines td.commerce-cart__remove :is(button, a) {
-        width: 36px;
-        height: 36px;
-        min-height: 36px;
-        margin: -6px -6px 0 0;
+        width: 30px;
+        height: 30px;
+        min-height: 30px;
+        font-size: 16px;
     }
 
     html.commerce-site .commerce-cart__continue {
@@ -8208,7 +8234,7 @@ html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart,
     }
 
     html.commerce-site .commerce-cart__layout {
-        row-gap: 20px;
+        row-gap: 16px;
     }
 
     html.commerce-site .commerce-cart__summary {

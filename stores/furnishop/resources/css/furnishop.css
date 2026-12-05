@@ -8343,6 +8343,16 @@ html.commerce-site {
     --commerce-lightbox-counter-font-size: 14px;
 }
 
+/* Phones: photos run edge to edge in the viewer, like the page gallery, so a swipe slides them flush. */
+@media (width < 48rem) {
+    html.commerce-site .commerce-gallery__lightbox {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+    }
+}
+
 /* Product page: price, Sale badge and stock ---------------------------------
    The Sale badge sits beside the price as a small tag (it was a heading-like line with a gap
    below); the stock line follows the price, quiet unless stock is low or out. */

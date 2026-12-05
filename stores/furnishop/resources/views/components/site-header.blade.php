@@ -23,9 +23,37 @@
     $isWishlist = request()->routeIs('commerce.wishlist', 'commerce.wishlist.*');
     $isAccount = request()->routeIs('sunrice.account.*', 'commerce.account.*');
     $hasWishlist = commerce_feature('wishlist') && \Illuminate\Support\Facades\Route::has('commerce.wishlist');
+    $isCheckout = request()->routeIs('commerce.checkout', 'commerce.checkout.*');
+    // Cart and checkout get a distraction-free header (like Shopify's checkout): a way back to the
+    // shop, the logo and, at checkout, a secure note. No announcement, menu, search, icons or bottom bar.
+    $minimal = $isCart || $isCheckout;
 @endphp
 
-@if (filled($site['announcement'] ?? null))
+@if ($minimal)
+<header class="fs-header fs-header--minimal commerce-header sticky top-0 z-40 w-full border-b border-outline-variant/70 bg-bone-surface/95 backdrop-blur-md" data-commerce-header>
+    <div class="fs-header__bar fs-header__bar--minimal">
+        <a class="fs-header__back" href="{{ $isCheckout && \Illuminate\Support\Facades\Route::has('commerce.cart') ? commerce_url('commerce.cart') : $searchUrl }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m0 0 6 6m-6-6 6-6"/></svg>
+            <span>{{ $isCheckout ? __('furnishop::theme.back_to_cart') : __('furnishop::theme.continue_shopping') }}</span>
+        </a>
+        <a class="fs-logo justify-self-center font-serif text-[22px] md:text-[24px] font-semibold tracking-[-0.02em] text-obsidian-ink" href="{{ $home }}" aria-label="{{ $storeName }} Home">
+            @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
+                <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
+            @else
+                {{ $storeName }}
+            @endif
+        </a>
+        <p class="fs-header__secure">
+            @if ($isCheckout)
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                <span>{{ __('furnishop::theme.secure_checkout') }}</span>
+            @endif
+        </p>
+    </div>
+</header>
+@else
+
+@if (! $minimal && filled($site['announcement'] ?? null))
     <p class="fs-announcement">{{ app(\Furnishop\Storefront\FreeDelivery::class)->fill($site['announcement']) }}</p>
 @endif
 
@@ -79,7 +107,9 @@
     </div>
 </header>
 
-@unless (request()->routeIs('commerce.checkout', 'commerce.checkout.*'))
+@endif
+
+@unless ($minimal)
 <nav aria-label="{{ __('Mobile navigation') }}" class="fs-mobile-bar">
     <a href="{{ $home }}" @class(['fs-mobile-bar__item', 'is-active' => cms_page()?->home]) @if (cms_page()?->home) aria-current="page" @endif>
         <span class="fs-mobile-bar__pill">

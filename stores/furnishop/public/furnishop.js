@@ -205,4 +205,34 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!box || event.target.closest('a, button')) return;
         box.querySelector('.commerce-toast__cart, .commerce-toast__action')?.click();
     });
+    // Lightbox: the photo number ("2 / 4"), kept current from Commerce's commerce:gallery event.
+    document.querySelectorAll('[data-commerce-gallery]').forEach((gallery) => {
+        const lightbox = gallery.querySelector('[data-commerce-gallery-lightbox]');
+        const total = gallery.querySelectorAll('[data-commerce-gallery-image]').length;
+        if (!lightbox || total < 2) return;
+        const counter = document.createElement('p');
+        counter.className = 'fs-lightbox-counter';
+        counter.setAttribute('aria-hidden', 'true');
+        const set = (index) => { counter.textContent = `${index + 1} / ${total}`; };
+        set(Math.max(0, Number(gallery.querySelector('[data-commerce-gallery-current]')?.textContent || 1) - 1));
+        lightbox.append(counter);
+        gallery.addEventListener('commerce:gallery', (event) => set(event.detail?.index ?? 0));
+    });
+
+    // Cart quantities on touch screens: the − / + buttons change them, so focusing the field (Commerce
+    // focuses it after an update) must not open the keyboard. Tapping the number itself still does.
+    if (window.matchMedia('(pointer: coarse)').matches) {
+        const quiet = (root) => root.querySelectorAll?.('.commerce-cart__lines input[name=quantity], .commerce-drawer input[name=quantity]')
+            .forEach((input) => { if (!input.dataset.fsTyped) input.setAttribute('inputmode', 'none'); });
+        quiet(document);
+        new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => n.nodeType === 1 && quiet(n))))
+            .observe(document.body, { childList: true, subtree: true });
+        document.addEventListener('pointerdown', (event) => {
+            const input = event.target.closest?.('input[name=quantity][inputmode=none]');
+            if (!input) return;
+            input.dataset.fsTyped = '1';
+            input.setAttribute('inputmode', 'numeric');
+            if (document.activeElement === input) input.blur();
+        });
+    }
 });

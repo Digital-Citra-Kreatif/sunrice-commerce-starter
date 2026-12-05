@@ -8214,19 +8214,42 @@ html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart,
         border-radius: 999px;
     }
 
-    /* The shared stepper sets its input size with !important. */
+    /* The shared stepper sets its input size with !important. 36px buttons: easy to hit, still one row. */
     html.commerce-site .commerce-cart__lines .commerce-stepper input {
-        width: 28px !important;
-        min-height: 30px !important;
-        height: 30px;
-        font-size: 13.5px;
+        width: 32px !important;
+        min-height: 36px !important;
+        height: 36px;
+        font-size: 15px;
     }
 
     html.commerce-site .commerce-cart__lines .commerce-stepper :is(button, .commerce-stepper__button) {
-        width: 30px;
-        height: 30px;
-        min-height: 30px;
-        font-size: 16px;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        font-size: 18px;
+    }
+
+    /* The line's message ("Your cart was updated.", "Only 2 left") spans the line under the photo,
+       not squeezed under the stepper. */
+    html.commerce-site .commerce-cart__lines tr {
+        grid-template-areas:
+            "thumb info remove"
+            "thumb qty total"
+            "notice notice notice";
+    }
+
+    html.commerce-site .commerce-cart__lines td.commerce-cart__qty {
+        display: contents;
+    }
+
+    html.commerce-site .commerce-cart__lines td.commerce-cart__qty > form {
+        grid-area: qty;
+        align-self: end;
+    }
+
+    html.commerce-site .commerce-cart__lines .commerce-line-notice {
+        grid-area: notice;
+        margin: 4px 0 0;
     }
 
     html.commerce-site .commerce-cart__continue {
@@ -8240,4 +8263,113 @@ html.commerce-site .commerce-toast--with-action:hover :is(.commerce-toast__cart,
     html.commerce-site .commerce-cart__summary {
         padding: 20px;
     }
+}
+
+/* After a quantity change the cart reloads at #cart-line-N: keep the whole line below the sticky header. */
+html.commerce-site .commerce-cart__lines tr {
+    scroll-margin-top: calc(var(--commerce-header, 64px) + 16px);
+}
+
+/* The line message as a quiet band; "updated" fades away, warnings stay. */
+html.commerce-site .commerce-cart__lines .commerce-line-notice__message {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgb(138 90 0 / .08);
+    font-size: 12.5px;
+}
+
+html.commerce-site .commerce-cart__lines .commerce-line-notice__message--done {
+    background: rgb(46 125 50 / .08);
+    color: #2e6b33;
+    animation: fs-notice-out .4s ease 3.5s forwards;
+}
+
+html.commerce-site .commerce-cart__lines .commerce-line-notice__message .commerce-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+
+@keyframes fs-notice-out {
+    to { opacity: 0; height: 0; padding-block: 0; margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.commerce-site .commerce-cart__lines .commerce-line-notice__message--done {
+        animation-duration: 0s;
+    }
+}
+
+/* Minimal header on cart and checkout ------------------------------------- */
+.fs-header__bar--minimal {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 64px;
+}
+
+.fs-header__back,
+.fs-header__secure {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--commerce-muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.fs-header__back {
+    justify-self: start;
+    min-height: 44px;
+}
+
+.fs-header__back:hover {
+    color: var(--commerce-ink);
+}
+
+.fs-header__secure {
+    justify-self: end;
+}
+
+@media (width < 40rem) {
+    /* Phones: the arrow and the lock say enough. */
+    .fs-header__back span,
+    .fs-header__secure span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .fs-header__back {
+        min-width: 44px;
+    }
+
+    .fs-header__bar--minimal {
+        height: 56px;
+    }
+}
+
+/* Lightbox photo number ("2 / 4") */
+.fs-lightbox-counter {
+    position: absolute;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / .55);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
 }

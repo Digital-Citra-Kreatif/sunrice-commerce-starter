@@ -15,10 +15,13 @@
     $store = app(\Sunrice\Commerce\Settings\StoreSettings::class)->section('general');
     $storeEmail = (string) ($store['email'] ?? '');
     $storePhone = (string) ($store['phone'] ?? '');
+    // Cart and checkout: only the legal row, like the minimal header.
+    $minimal = request()->routeIs('commerce.cart', 'commerce.cart.*', 'commerce.checkout', 'commerce.checkout.*');
 @endphp
 
 <footer class="fs-footer border-t border-outline-variant/70 bg-bone-surface">
     <div class="fs-footer__container">
+        @unless ($minimal)
         <div @class(['fs-footer__main', 'fs-footer__main--with-menu' => $footerMenu !== []])>
             <div class="fs-footer__identity">
                 <span class="font-serif text-[22px] font-semibold text-obsidian-ink">{{ $storeName }}</span>
@@ -54,6 +57,7 @@
                 </nav>
             @endif
         </div>
+        @endunless
 
         <div class="fs-footer__bottom">
             <div class="fs-footer__legal">
@@ -61,7 +65,7 @@
                 <a href="{{ url($localePrefix.'/privacy-policy') }}">{{ __('Privacy Policy') }}</a>
                 <a href="{{ url($localePrefix.'/terms-and-conditions') }}">{{ __('Terms & Conditions') }}</a>
             </div>
-            @if ($social->isNotEmpty())
+            @if (! $minimal && $social->isNotEmpty())
                 <nav class="fs-footer__social" aria-label="{{ __('Social media') }}">
                     @foreach ($social as $link)
                         <a href="{{ $link['url'] }}" rel="noopener" target="_blank">{{ $link['label'] ?? $link['url'] }}</a>

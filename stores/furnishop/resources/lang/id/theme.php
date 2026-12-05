@@ -3,7 +3,9 @@
 // Furnishop template copy (furnishop::theme.*) for the header, footer, search and 404 pages.
 // Commerce 0.6 dropped these storefront.theme.* strings along with its bundled KAIN theme.
 return [
+    'back_to_cart' => 'Kembali ke keranjang',
     'back_home' => 'Kembali ke beranda',
+    'continue_shopping' => 'Lanjut belanja',
     'footer_menu' => 'Menu footer',
     'main_menu' => 'Menu utama',
     'not_found_text' => 'Halaman yang Anda cari mungkin sudah dipindahkan atau tidak ada lagi.',
@@ -13,6 +15,7 @@ return [
     'search_nothing' => 'Tidak ada hasil untuk “:query”',
     'search_tips' => 'Periksa ejaannya, atau coba kata yang lebih umum seperti “kemeja” atau “jaket”.',
     'share' => 'Bagikan',
+    'secure_checkout' => 'Checkout aman',
     'shop_now' => 'Belanja sekarang',
     'skip' => 'Langsung ke konten',
 ];

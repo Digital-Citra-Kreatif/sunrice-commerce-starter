@@ -9472,7 +9472,7 @@ html.commerce-site .fs-account .commerce-order-card__view {
 /* Order status badges: colour by state on Furnishop's pill. */
 html.commerce-site .commerce-status--completed { background: #edf5ef; border-color: #cfe3d4; color: #2f6a3f; }
 html.commerce-site :is(.commerce-status--processing, .commerce-status--quoted, .commerce-status--accepted) { background: #eef2f8; border-color: #d3dceb; color: #284a78; }
-html.commerce-site :is(.commerce-status--pending, .commerce-status--requested, .commerce-status--on_hold) { background: #fbf4e6; border-color: #efdcb5; color: #7a4d06; }
+html.commerce-site :is(.commerce-status--pending, .commerce-status--awaiting_confirmation, .commerce-status--requested, .commerce-status--on_hold) { background: #fbf4e6; border-color: #efdcb5; color: #7a4d06; }
 html.commerce-site :is(.commerce-status--cancelled, .commerce-status--failed, .commerce-status--refunded, .commerce-status--declined, .commerce-status--expired) { background: #f3f2f0; border-color: #e2dfda; color: #6b6760; }
 
 html.commerce-site .fs-account .fs-account-filters {
@@ -10256,4 +10256,10 @@ html.commerce-site .fs-home-facts {
     .fs-home-facts__title {
         font-size: .8125rem;
     }
+}
+
+/* Order details: labels (Status, Payment, Shipping, Date) never break mid-word; values wrap instead. */
+html.commerce-site .commerce-order__states dt {
+    flex: none;
+    white-space: nowrap;
 }

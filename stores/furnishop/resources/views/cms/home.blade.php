@@ -43,6 +43,8 @@
     <section class="fs-home-hero relative w-full flex flex-col justify-end overflow-hidden bg-ink" aria-labelledby="fs-home-title">
         <img
             src="{{ $heroImage instanceof \Sunrice\Admin\Media\Media ? $heroImage->url() : asset('vendor/furnishop/images/living-room.webp') }}"
+            srcset="{{ $heroImage instanceof \Sunrice\Admin\Media\Media ? $heroImage->srcset() : asset('vendor/furnishop/images/living-room-800.webp').' 800w, '.asset('vendor/furnishop/images/living-room.webp').' 1376w' }}"
+            sizes="100vw"
             alt="{{ $heroImage instanceof \Sunrice\Admin\Media\Media ? ($heroImage->altIn() ?? '') : 'Linen sofa and travertine coffee table in a sunlit living room' }}"
             width="1376" height="768" fetchpriority="high"
             class="absolute inset-0 w-full h-full object-cover"
@@ -84,7 +86,7 @@
                         @endphp
                         <a href="{{ $department->url() }}" class="fs-home-room">
                             @if ($departmentImage instanceof \Sunrice\Admin\Media\Media)
-                                <img src="{{ $departmentImage->url() }}" alt="" loading="lazy" width="1376" height="768">
+                                <img src="{{ $departmentImage->url() }}" srcset="{{ $departmentImage->srcset() }}" sizes="(min-width: 64rem) 25vw, 50vw" alt="" loading="lazy" width="1376" height="768">
                             @endif
                             <span class="fs-home-room__label">
                                 <span class="fs-home-room__title">{{ $department->title() }}</span>
@@ -120,7 +122,7 @@
             @include('cms.partials.editorial-sections', ['sections' => $values['editorial_sections'] ?? []])
         @else
             <section class="fs-home-split" aria-labelledby="materials-title">
-                <img src="{{ asset('vendor/furnishop/images/materials.webp') }}" alt="Teak, linen, bouclé and travertine samples on a workbench" loading="lazy" width="1376" height="768">
+                <img src="{{ asset('vendor/furnishop/images/materials.webp') }}" srcset="{{ asset('vendor/furnishop/images/materials-800.webp') }} 800w, {{ asset('vendor/furnishop/images/materials.webp') }} 1376w" sizes="(min-width: 64rem) 58vw, 100vw" alt="Teak, linen, bouclé and travertine samples on a workbench" loading="lazy" width="1376" height="768">
                 <div class="fs-home-split__text">
                     <h2 id="materials-title">Teak, linen, bouclé and travertine</h2>
                     <p>We use four materials and know them well. Solid SVLK-certified teak, kiln-dried for humid rooms. Prewashed linen covers that zip off for washing. Wool bouclé rated for daily family use. Travertine honed and sealed by Studio Batu in Yogyakarta.</p>
@@ -133,7 +135,7 @@
             </section>
 
             <section class="fs-home-split fs-home-split--reverse" aria-labelledby="workshop-title">
-                <img src="{{ asset('vendor/furnishop/images/workshop.webp') }}" alt="A woodworker planing a teak board in our Jepara workshop" loading="lazy" width="1376" height="768">
+                <img src="{{ asset('vendor/furnishop/images/workshop.webp') }}" srcset="{{ asset('vendor/furnishop/images/workshop-800.webp') }} 800w, {{ asset('vendor/furnishop/images/workshop.webp') }} 1376w" sizes="(min-width: 64rem) 58vw, 100vw" alt="A woodworker planing a teak board in our Jepara workshop" loading="lazy" width="1376" height="768">
                 <div class="fs-home-split__text">
                     <h2 id="workshop-title">Made in our own workshop</h2>
                     <p>Twelve woodworkers in Jepara build every frame, table and cabinet we sell, with mortise-and-tenon and dovetail joints. Sofas and chairs are upholstered at our studio in Bandung, upstairs from the showroom.</p>
@@ -145,7 +147,7 @@
             </section>
 
             <section class="fs-home-visit" aria-labelledby="visit-title">
-                <img src="{{ asset('vendor/furnishop/images/showroom.webp') }}" alt="The Furnishop showroom in Dago, Bandung" loading="lazy" width="1376" height="768">
+                <img src="{{ asset('vendor/furnishop/images/showroom.webp') }}" srcset="{{ asset('vendor/furnishop/images/showroom-800.webp') }} 800w, {{ asset('vendor/furnishop/images/showroom.webp') }} 1376w" sizes="(min-width: 64rem) 58vw, 100vw" alt="The Furnishop showroom in Dago, Bandung" loading="lazy" width="1376" height="768">
                 <div class="fs-home-visit__text">
                     <h2 id="visit-title">Visit the showroom</h2>
                     <p>Every piece in the catalogue is on the floor at our showroom in Dago, Bandung, with fabric and wood samples to take home.</p>

@@ -30,7 +30,7 @@ Desktop should be 95 or more. Total blocking time is usually 0–20 ms because t
 - Cut it to the icons the store uses with Google Fonts' `icon_names` parameter (names in **alphabetical order**), download the woff2 it links to and self-host it:
 
   ```
-  https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=favorite,favorite_border,grid_view,home,ios_share,person,search,shopping_bag,straighten&display=block
+  https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=favorite,favorite_border,grid_view,home,person,search,share,shopping_bag,straighten&display=block
   ```
 
   Furnishop's nine icons come to under 5 KB.

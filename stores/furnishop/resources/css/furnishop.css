@@ -7894,9 +7894,15 @@ html.commerce-site .account-auth .account-auth__title {
         display: none;
     }
 
+    /* The transparent header lies over the photo: let taps and swipes through to the
+       carousel and the share and save buttons; only the menu button takes them. */
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header,
+    html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header__bar {
+        pointer-events: none;
+    }
+
     html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header__bar {
         height: 76px;
-        pointer-events: none;
     }
 
     html.commerce-site body:has(.fs-pdp-layout--with-media) .fs-header__bar .fs-mega {
@@ -7937,6 +7943,20 @@ html.commerce-site .account-auth .account-auth__title {
 
     html.commerce-site .fs-pdp-layout--with-media .fs-pdp-media :is(.commerce-gallery__stage, .commerce-gallery__main, .commerce-gallery__slide) {
         border-radius: 0;
+    }
+
+    /* Swipe: the shared gallery rule clips the track (overflow: hidden), which stops touch scrolling. */
+    html.commerce-site .fs-pdp-layout--with-media .fs-pdp-media .commerce-gallery__main {
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+    }
+
+    /* One photo per swipe, however hard the flick. */
+    html.commerce-site .fs-pdp-layout--with-media .fs-pdp-media .commerce-gallery__slide {
+        scroll-snap-stop: always;
     }
 
     html.commerce-site .fs-pdp-layout--with-media .fs-pdp-media :is(.commerce-gallery__thumbs, .commerce-gallery__arrow) {

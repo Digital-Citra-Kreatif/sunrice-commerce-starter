@@ -97,7 +97,7 @@
                     {{-- Phones: share and save float over the photo (the site header is hidden there; its menu button floats on the left). --}}
                     <div class="fs-pdp-media__actions">
                         <button type="button" class="fs-pdp-float" data-fs-share data-share-title="{{ $entry->title }}" data-share-url="{{ url()->current() }}" data-copied-label="{{ __('furnishop::theme.link_copied') }}" aria-label="{{ __('furnishop::theme.share') }}">
-                            <span class="material-symbols-outlined" aria-hidden="true">ios_share</span>
+                            <span class="material-symbols-outlined" aria-hidden="true">share</span>
                         </button>
                         @if ($showWishlist)
                             <div class="fs-pdp-float fs-pdp-float--wishlist">

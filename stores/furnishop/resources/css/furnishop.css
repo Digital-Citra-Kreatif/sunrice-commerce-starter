@@ -130,6 +130,20 @@
     --commerce-container: 1280px;
     --commerce-gutter: clamp(24px, 5vw, 48px);
     --commerce-header: 80px;
+    /* Popups use Commerce's dialog shell (Commerce >= 0.6.29, docs/dialogs.md): Furnishop's rounded floating
+       card on wider screens and rounded bottom sheets, a semibold title, warm grey long text. */
+    --commerce-dialog-radius: 20px;
+    --commerce-dialog-shadow: 0 24px 60px rgba(22, 20, 18, 0.2);
+    --commerce-sheet-radius: 20px;
+    --commerce-dialog-title-weight: 600;
+    --commerce-dialog-close-size: 40px;
+    --commerce-dialog-prose-color: #4a4844;
+}
+
+@media (width < 600px) {
+    :root {
+        --commerce-dialog-title-size: 17px;
+    }
 }
 
 @theme {
@@ -3075,39 +3089,10 @@ body.fs-is-home .fs-header::before {
     color: #5b5954;
 }
 
-.commerce-site .commerce-cart__remove-dialog,
-.commerce-site .commerce-checkout-address-dialog {
-    border-radius: 20px;
-    border: 1px solid var(--commerce-line);
-    padding: 28px;
-    box-shadow: 0 24px 60px rgba(22, 20, 18, 0.2);
-}
-
-/* Commerce's general dialog (wishlist share, product information): the same rounded card as
-   the cart and address dialogs above; on phones a bottom sheet with the same corners. */
-.commerce-site .commerce-dialog {
-    --commerce-sheet-radius: 20px;
-    box-shadow: 0 24px 60px rgba(22, 20, 18, 0.2);
-}
-
-@media (min-width: 600px) {
-    .commerce-site .commerce-dialog {
-        border-radius: 20px;
-    }
-}
-
-.commerce-site .commerce-dialog__header {
-    padding: 14px 16px 14px 24px;
-}
-
-.commerce-site .commerce-dialog__header h2 {
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-}
-
-.commerce-site .commerce-dialog__body {
-    padding: 20px 24px 24px;
+/* Popups: Commerce's shell with the tokens set in :root above; the close (×) is a round button. */
+html.commerce-site .commerce-dialog__close {
+    border-radius: 999px;
+    color: var(--commerce-ink);
 }
 
 .commerce-site .commerce-drawer {
@@ -5606,37 +5591,6 @@ a.fs-pdp-brand:hover {
 .commerce-size-guide .commerce-information__trigger:hover {
     background: var(--commerce-surface);
 }
-}
-
-.commerce-size-guide__dialog {
-    position: fixed;
-    inset: 0;
-    width: min(42rem, calc(100% - 1.5rem));
-    max-width: none;
-    max-height: calc(100dvh - 1.5rem);
-    margin: auto;
-    border: 0;
-    border-radius: 1rem;
-    box-shadow: 0 18px 64px rgb(0 0 0 / 20%);
-}
-
-.commerce-size-guide__dialog .commerce-dialog__header,
-.commerce-size-guide__dialog .commerce-dialog__body {
-    padding: clamp(1rem, 4vw, 1.75rem);
-}
-
-.commerce-size-guide__dialog .commerce-dialog__header {
-    flex-shrink: 0;
-}
-
-.commerce-size-guide__dialog .commerce-dialog__header h2 {
-    font-size: 1.375rem;
-    font-weight: 600;
-    letter-spacing: -.025em;
-}
-
-.commerce-size-guide__dialog .commerce-dialog__header button {
-    flex-shrink: 0;
 }
 
 .commerce-size-guide__dialog .commerce-information__content {
@@ -9071,42 +9025,11 @@ html.commerce-site .commerce-field {
     gap: 4px;
 }
 
-/* Address dialog on phones: a plain full screen (no floating card, rounded corners or double
-   padding); header and buttons fixed, the form scrolls between them. */
+/* Address popup on phones: tighter gaps between fields (the shell itself is Commerce's). */
 @media (width < 600px) {
-    html.commerce-site .commerce-checkout-address-dialog:not(.commerce-checkout-terms-dialog) {
-        inset: 0;
-        width: 100%;
-        max-width: 100%;
-        height: 100dvh;
-        max-height: 100dvh;
-        margin: 0;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    html.commerce-site .commerce-checkout-address-dialog header {
-        padding: 14px 16px;
-    }
-
-    html.commerce-site .commerce-checkout-address-dialog h2 {
-        font-size: 17px;
-        font-weight: 600;
-    }
-
-    html.commerce-site .commerce-checkout-address-dialog__body {
-        padding: 12px 16px 16px;
-    }
-
     html.commerce-site .commerce-checkout-address-dialog__body .commerce-field + .commerce-field,
     html.commerce-site .commerce-checkout-address-dialog__body .commerce-field {
         margin-block: 0 12px;
-    }
-
-    html.commerce-site .commerce-checkout-address-dialog footer {
-        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
     }
 }
 
@@ -9123,38 +9046,6 @@ html.commerce-site .commerce-field {
     .fs-cart-bar--checkout .fs-cart-bar__checkout:disabled {
         opacity: .6;
     }
-}
-
-/* Address dialog (checkout and My Account): title on the left, Commerce's close (×) on the right. */
-html.commerce-site .commerce-checkout-address-dialog > header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-html.commerce-site .commerce-address-dialog__close {
-    width: 40px;
-    height: 40px;
-    margin: -8px -10px -8px auto;
-    border-radius: 999px;
-    color: var(--commerce-ink, #161412);
-}
-
-html.commerce-site .commerce-address-dialog__close .commerce-icon {
-    width: 22px;
-    height: 22px;
-}
-
-@media (hover: hover) {
-    html.commerce-site .commerce-address-dialog__close:hover {
-        background: var(--commerce-surface, #f4f4f3);
-    }
-}
-
-html.commerce-site .commerce-address-dialog__close:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
 }
 
 /* My Account (Furnishop's account layout and <x-furnishop::account-side>) -------------------------
@@ -10279,124 +10170,6 @@ html.commerce-site .fs-catalog-toolbar__select:is(:focus, :focus-visible) {
 html.commerce-site .fs-catalog-toolbar__sort:has(.fs-catalog-toolbar__select:focus-visible) {
     text-decoration: underline;
     text-underline-offset: 4px;
-}
-
-/* Checkout terms popup (Furnishop's checkout/terms-dialog view): the address popup's shell, with
-   readable text: sentence-case section headings, comfortable paragraphs, a full-width Close below. */
-html.commerce-site .fs-terms-dialog {
-    display: none;
-    flex-direction: column;
-    width: min(560px, calc(100% - 32px));
-    max-height: min(720px, calc(100dvh - 48px));
-    padding: 0;
-    overflow: hidden;
-}
-
-html.commerce-site .fs-terms-dialog[open] {
-    display: flex;
-}
-
-html.commerce-site .fs-terms-dialog > header {
-    flex: none;
-    min-height: 64px;
-    padding: 12px 20px 12px 24px;
-    border-bottom: 1px solid var(--commerce-line);
-}
-
-html.commerce-site .fs-terms-dialog > header h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--commerce-ink);
-}
-
-html.commerce-site .fs-terms-dialog > header form {
-    margin: 0 0 0 auto;
-}
-
-html.commerce-site .fs-terms-dialog__body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 20px 24px 24px;
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: #4a4844;
-}
-
-html.commerce-site .fs-terms-dialog__body > :first-child {
-    margin-top: 0;
-}
-
-html.commerce-site .fs-terms-dialog__body p,
-html.commerce-site .fs-terms-dialog__body ul,
-html.commerce-site .fs-terms-dialog__body ol {
-    margin: 0 0 10px;
-}
-
-html.commerce-site .fs-terms-dialog__body :is(h2, h3, h4) {
-    margin: 22px 0 6px;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--commerce-ink);
-}
-
-html.commerce-site .fs-terms-dialog__intro {
-    color: var(--commerce-muted);
-}
-
-html.commerce-site .fs-terms-dialog__body a {
-    color: var(--commerce-ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-html.commerce-site .fs-terms-dialog__footer {
-    flex: none;
-    padding: 12px 24px 16px;
-    border-top: 1px solid var(--commerce-line);
-}
-
-html.commerce-site .fs-terms-dialog__footer form,
-html.commerce-site .fs-terms-dialog__footer .commerce-button {
-    width: 100%;
-    margin: 0;
-}
-
-/* Phones: full screen like the address popup. */
-@media (width < 600px) {
-    html.commerce-site .fs-terms-dialog {
-        inset: 0;
-        width: 100%;
-        max-width: 100%;
-        height: 100dvh;
-        max-height: 100dvh;
-        margin: 0;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    html.commerce-site .fs-terms-dialog > header {
-        padding: 10px 12px 10px 16px;
-    }
-
-    html.commerce-site .fs-terms-dialog > header h2 {
-        font-size: 17px;
-    }
-
-    html.commerce-site .fs-terms-dialog__body {
-        padding: 16px;
-    }
-
-    html.commerce-site .fs-terms-dialog__footer {
-        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
-    }
 }
 
 /* Wishlist toolbar: the catalog toolbar's look ("6 saved items" left, the sort right), one row at

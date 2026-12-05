@@ -5,7 +5,7 @@
         <div><dt>{{ __('commerce::checkout.order.status') }}</dt><dd><span class="commerce-status commerce-status--{{ $S::shopperStatus($order) }}">{{ $S::shopperLabel($order) }}</span></dd></div>
         @unless ($order->isQuote())
             <div><dt>{{ __('commerce::checkout.order.payment') }}</dt><dd>{{ $S::shopperPayment($order) }}</dd></div>
-            @if ($order->needsShipping())<div><dt>{{ __('commerce::checkout.order.fulfillment') }}</dt><dd>{{ $S::label($order->fulfillment_status, 'fulfillment') }}</dd></div>@endif
+            @if ($delivery = $S::shopperFulfillment($order))<div class="commerce-order__delivery commerce-order__delivery--{{ $delivery['state'] }}"><dt>{{ $delivery['label'] }}</dt><dd>{{ $delivery['text'] }}</dd></div>@endif
         @endunless
         <div><dt>{{ __('commerce::checkout.order.date') }}</dt><dd>{{ $order->placed_at?->translatedFormat('j F Y H:i') }}</dd></div>
     </dl>
@@ -31,7 +31,7 @@
         </div>
     @endif
 
-    @foreach ($order->shipments as $shipment)
+    @foreach ($order->isPickup() ? [] : $order->shipments as $shipment)
         <div class="commerce-order__shipment">
             <h3>{{ __('commerce::checkout.order.shipment', ['courier' => $shipment->courier_name ?? $shipment->courier]) }}</h3>
             @if ($shipment->tracking_number)

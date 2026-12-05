@@ -221,4 +221,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el.matches('.commerce-line-notice')) el.hidden = true;
         else if (el.matches('.commerce-line-notice__message--done')) el.remove();
     });
+    // Phone menu: tapping a main category (Living, Dining…) opens its subcategories instead of leaving
+    // the menu; each panel ends with "Shop all Living" for the category page itself.
+    const megaPhone = window.matchMedia('(max-width: 1023.98px)');
+    document.addEventListener('click', (event) => {
+        if (!megaPhone.matches || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        const link = event.target.closest?.('.fs-mega .commerce-mega__item--parent > .commerce-mega__link');
+        const trigger = link?.parentElement.querySelector(':scope > [data-commerce-mega-trigger]');
+        if (!trigger) return;
+        event.preventDefault();
+        trigger.click();
+    });
 });

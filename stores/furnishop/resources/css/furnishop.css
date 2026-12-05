@@ -8174,20 +8174,29 @@ html.commerce-site .account-auth .account-auth__title {
         border-radius: 999px;
     }
 
-    /* The shared stepper sets its input size with !important. A compact 26px pill: it sits
+    /* The shared stepper sets its input size with !important. A compact pill the height of the line total: it sits
        beside the line total and doesn't outweigh the product name. */
+    /* As tall as the line total's text (14.5px, ~22px line), with the number at the same size. */
+    /* Phone fields are 16px !important (no iOS zoom on focus); draw this one at 14.5px with zoom. */
     html.commerce-site .commerce-cart__lines .commerce-stepper input {
-        width: 22px !important;
-        min-height: 26px !important;
-        height: 26px;
-        font-size: 13px;
+        width: 24px !important;
+        min-height: 24px !important;
+        height: 24px;
+        line-height: 24px;
+        zoom: .906;
     }
 
     html.commerce-site .commerce-cart__lines .commerce-stepper :is(button, .commerce-stepper__button) {
-        width: 26px;
-        height: 26px;
-        min-height: 26px;
+        width: 22px;
+        height: 22px;
+        min-height: 22px;
         font-size: 14px;
+        line-height: 1;
+    }
+
+    html.commerce-site .commerce-cart__lines td.commerce-cart__total {
+        align-self: end;
+        line-height: 24px;
     }
 
     /* Keep the tap target near 44px without making the pill bigger. */
@@ -8198,7 +8207,7 @@ html.commerce-site .account-auth .account-auth__title {
     html.commerce-site .commerce-cart__lines .commerce-stepper__button::after {
         content: "";
         position: absolute;
-        inset: -9px -4px;
+        inset: -11px -4px;
     }
 
     html.commerce-site .commerce-cart__lines .commerce-stepper {

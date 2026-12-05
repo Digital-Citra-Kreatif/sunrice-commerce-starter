@@ -8550,3 +8550,8 @@ html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock--low {
 html.commerce-site {
     scroll-padding-top: calc(var(--commerce-header, 76px) + 12px);
 }
+
+/* Low stock and "Only N available" share Furnishop's warm red. */
+html.commerce-site {
+    --commerce-stock-low: #9a3b26;
+}

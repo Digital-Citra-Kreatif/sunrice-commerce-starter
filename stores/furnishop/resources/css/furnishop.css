@@ -8775,3 +8775,9 @@ html.commerce-site .commerce-picker__option--swatches legend {
     width: 100%;
     margin: 0 0 .625rem;
 }
+
+/* Cart: the line total shows only what the shopper pays; the struck-through regular total is left out
+   (the unit price beside the photo already shows the saving). The visually hidden label stays. */
+html.commerce-site .commerce-cart__lines td.commerce-cart__total del {
+    display: none;
+}

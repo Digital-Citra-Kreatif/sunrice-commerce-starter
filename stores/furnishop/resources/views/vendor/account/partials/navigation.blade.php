@@ -1,8 +1,8 @@
 {{--
     Furnishop's My Account menu (replaces account::partials.navigation). On phones one row of tabs
     that scrolls sideways when there are more than fit (no wrapping pills), the current one
-    underlined; on wide screens a list in the side column. Sign out is the quiet last item of the
-    side column on wide screens; on phones it sits at the end of the Profile page (the account layout).
+    underlined; on wide screens a list in the side column. Sign out is beside the greeting
+    (<x-furnishop::account-side>), on every tab.
     $items: key, label, url, route, icon.
 --}}
 <nav class="account-nav fs-account-nav" aria-label="{{ __('account::account.navigation') }}">
@@ -14,8 +14,4 @@
             </li>
         @endforeach
     </ul>
-    <form method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.logout') }}" class="account-nav__signout fs-account-nav__signout">
-        @csrf
-        <button type="submit" class="fs-account-signout">{{ __('account::auth.logout') }}</button>
-    </form>
 </nav>

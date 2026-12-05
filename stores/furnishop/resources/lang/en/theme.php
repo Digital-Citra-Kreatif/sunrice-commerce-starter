@@ -4,6 +4,9 @@
 // Commerce 0.6 dropped these storefront.theme.* strings along with its bundled KAIN theme.
 return [
     'account_hello' => 'Hi, :name',
+    'account_signout_title' => 'Sign out of your account?',
+    'account_signout_text' => 'You can sign back in any time with your email.',
+    'account_signout_cancel' => 'Cancel',
     'account_welcome' => 'Welcome back',
     'address_default' => 'Default',
     'address_delete_confirm' => 'Delete this address?',

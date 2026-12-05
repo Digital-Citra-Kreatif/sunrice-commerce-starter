@@ -300,4 +300,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const form = event.target.closest?.('form[data-fs-confirm]');
         if (form && !window.confirm(form.dataset.fsConfirm)) event.preventDefault();
     });
+    // My Account: Sign out (beside the greeting on every tab) asks first in a small sheet.
+    document.querySelectorAll('[data-fs-signout]').forEach((form) => {
+        const dialog = form.parentElement.querySelector('[data-fs-signout-dialog]');
+        if (!dialog || typeof dialog.showModal !== 'function') return;
+        form.addEventListener('submit', (event) => {
+            if (form.dataset.confirmed) return;
+            event.preventDefault();
+            dialog.showModal();
+        });
+        dialog.querySelector('[data-fs-signout-cancel]').addEventListener('click', () => dialog.close());
+        dialog.querySelector('[data-fs-signout-confirm]').addEventListener('click', () => {
+            form.dataset.confirmed = '1';
+            dialog.close();
+            form.requestSubmit ? form.requestSubmit() : form.submit();
+        });
+        dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    });
 });

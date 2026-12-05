@@ -9675,3 +9675,175 @@ html.commerce-site .fs-account--wishlist .plinth-page-title {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* My Account: Sign out beside the greeting, on every tab — a quiet icon + word at the row's end,
+   confirmed in a small sheet (bottom sheet on phones, centred card on wide screens). */
+html.commerce-site .fs-account__hello {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+html.commerce-site .fs-account__who {
+    flex: 1;
+    min-width: 0;
+}
+
+html.commerce-site .fs-account__email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fs-account__signout {
+    flex: none;
+    margin: 0 0 0 auto;
+}
+
+.fs-account__signout-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--commerce-line, #e5e5e3);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--commerce-muted, #5b5954);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.fs-account__signout-button svg {
+    flex: none;
+}
+
+@media (hover: hover) {
+    .fs-account__signout-button:hover {
+        border-color: var(--commerce-ink, #161412);
+        color: var(--commerce-ink, #161412);
+    }
+}
+
+.fs-account__signout-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* Very narrow phones: the icon alone (the word stays for screen readers). */
+@media (width < 360px) {
+    .fs-account__signout-button span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .fs-account__signout-button {
+        width: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+}
+
+/* The old sign-out places are gone; hide any left over from a cached page. */
+html.commerce-site .fs-account .fs-account-nav__signout,
+html.commerce-site .fs-account-signout-block {
+    display: none;
+}
+
+.fs-signout-dialog {
+    width: min(400px, calc(100% - 32px));
+    padding: 24px;
+    border: 0;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--commerce-ink, #161412);
+    box-shadow: 0 24px 60px rgb(22 20 18 / .2);
+}
+
+.fs-signout-dialog::backdrop {
+    background: rgb(22 20 18 / .45);
+}
+
+.fs-signout-dialog__title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.fs-signout-dialog__text {
+    margin: 0 0 20px;
+    color: var(--commerce-muted, #5b5954);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.fs-signout-dialog__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.fs-signout-dialog__actions button {
+    min-height: 46px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.fs-signout-dialog__cancel {
+    border: 1px solid var(--commerce-line, #e5e5e3);
+    background: #fff;
+    color: var(--commerce-ink, #161412);
+}
+
+.fs-signout-dialog__confirm {
+    border: 0;
+    background: var(--commerce-ink, #161412);
+    color: #fff;
+}
+
+@media (width < 600px) {
+    .fs-signout-dialog[open] {
+        width: 100%;
+        max-width: 100%;
+        margin: auto 0 0;
+        padding: 24px 16px max(16px, env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+        animation: fs-sheet-in .2s ease-out;
+    }
+}
+
+@keyframes fs-sheet-in {
+    from { transform: translateY(24px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fs-signout-dialog[open] {
+        animation: none;
+    }
+}
+
+/* Wide screens: the side column is narrow, so Sign out goes on its own line under the greeting
+   (the email keeps its full width). */
+@media (min-width: 64rem) {
+    html.commerce-site .fs-account__hello {
+        flex-wrap: wrap;
+    }
+
+    html.commerce-site .fs-account__signout {
+        flex-basis: 100%;
+        margin: 4px 0 0;
+    }
+
+    html.commerce-site .fs-account__signout-button {
+        min-height: 36px;
+    }
+}

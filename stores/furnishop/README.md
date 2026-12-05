@@ -47,7 +47,7 @@ Furnishop needs Commerce 0.6 and Account 0.3, which the package requires (`^0.6`
 ## Folder
 
 - `config/furnishop.php` — settings, merged under `furnishop`.
-- `public/` — `furnishop.css` (built, see below), `furnishop.js` (header search drawer, product-card finish swatches, catalog toolbar) and `images/` (the eight room photos the home page shows and the seeder uploads for categories and pages).
+- `public/` — `furnishop.css` (built, see below), `furnishop.js` (header search drawer, product-card finish swatches, catalog toolbar), `images/` (the eight room photos the home page shows and the seeder uploads for categories and pages, plus `-800.webp` copies of the home page's static photos for phones) and `fonts/` (self-hosted Inter and a Material Symbols subset of the icons the store uses; its README lists them and how to regenerate the subset when a template adds an icon). See [Performance](../../docs/performance.md).
 - `resources/css/furnishop.css` — the stylesheet source, Tailwind CSS 4. Rebuild with `npm run build:furnishop` and commit `public/furnishop.css`; stores ship no Node build. `package-classes.txt` lists the utility classes the original app's Vite build found in compiled package views, so the built file matches it.
 - `resources/images/products/` — the 55 product photos (`{code}-{finish or angle}.webp`) the seeder uploads to the media library. Not published.
 - `resources/views/` — the templates under [Overrides](#overrides) and the `<x-furnishop::…>` components (`site-header`, `site-footer`, `product-card`, `page-head`).

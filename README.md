@@ -144,6 +144,7 @@ Furnishop's stylesheet is built from `stores/furnishop/resources/css/furnishop.c
 
 - [Storefront architecture and starter author guide](docs/storefront-architecture.md), including the rule for new work and how to add a store
 - [Sela](stores/sela/README.md), [KAIN](stores/kain/README.md) and [Furnishop](stores/furnishop/README.md), with each store’s overrides
+- [Performance](docs/performance.md): the mobile budget, fonts, icons and images, and how to measure
 - [Verification results](docs/verification.md)
 - [Upstream candidates](docs/upstream-candidates.md)
 - [Sela photography and fonts](docs/assets.md)

@@ -42,13 +42,13 @@ final class StarterServiceProvider extends BaseProvider
         // word (Commerce 0.6.8's catalog.search_synonyms): "kursi" finds chairs, "meja makan" dining tables.
         config(['commerce.catalog.search_synonyms' => [
             ...(array) config('commerce.catalog.search_synonyms', []),
-            ['kursi', 'chair', 'armchair', 'seat'],
+            ['kursi', 'chair', 'armchair'],
             ['meja', 'table'],
             ['makan', 'dining'],
             ['sofa', 'couch', 'settee'],
             ['jati', 'teak'],
             ['kayu', 'wood', 'wooden'],
-            ['lampu', 'lamp', 'light', 'lighting', 'pendant'],
+            ['lampu', 'lamp', 'lighting', 'pendant'],
             ['gantung', 'pendant'],
             ['tempat', 'tidur', 'ranjang', 'kasur', 'bed'],
             ['nakas', 'bedside'],

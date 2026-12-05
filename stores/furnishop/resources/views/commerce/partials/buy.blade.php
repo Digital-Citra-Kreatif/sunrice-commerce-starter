@@ -1,7 +1,7 @@
 {{--
     The buying block (<x-commerce::product>). $product: ProductView.
-    Furnishop: the price comes first, then the rating (links to #reviews), the component's slot
-    and the badges; $sizeGuide (a slot) sits under the variant picker.
+    Furnishop: the price with its badges on one line and the stock line under it, then the rating
+    (links to #reviews) and the component's slot; $sizeGuide (a slot) sits under the variant picker.
 --}}
 @php($default = $product->defaultVariant())
 @if ($product->isVariable() && isset($errors) && $errors->hasAny(['variant', 'email']))
@@ -12,7 +12,12 @@
     @php($variantPrice = null)
 @endif
 <div class="commerce-buy" data-commerce-product="{{ $product->id() }}">
-    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.price'), ['variantPrice' => $variantPrice, 'updateVariantPrice' => $product->isVariable()])
+    {{-- Price with its badges (Sale) on one line, and the stock line ("Only 2 left") right under it, above the fold. --}}
+    <div class="fs-pdp-price-row">
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.price'), ['variantPrice' => $variantPrice, 'updateVariantPrice' => $product->isVariable()])
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.badges'))
+    </div>
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
     @if (commerce_feature('reviews') && $product->product->rating_count > 0)
         {{-- The rating the reviews section (partials.reviews) summarises; links down to it. --}}
         @php($ratingAverage = (float) $product->product->rating_average)
@@ -25,7 +30,6 @@
         </a>
     @endif
     {{ $slot }}
-    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.badges'))
     @if ($product->flashSale)
         <div class="commerce-flash" data-commerce-flash>
             <strong>{{ $product->flashSale['badge'] ?: $product->flashSale['name'] }}</strong>
@@ -90,7 +94,6 @@
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.cta'))
     @endif
 
-    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
     @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock-alert'))
     @if (! $product->isVariable() && $default?->sku)
         <p class="commerce-sku">{{ __('commerce::storefront.product.sku') }}: <span data-commerce-sku>{{ $default->sku }}</span></p>

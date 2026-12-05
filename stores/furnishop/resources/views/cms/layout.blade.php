@@ -23,6 +23,8 @@
 ])
 
 @section('starter.fonts')
+    {{-- The phone's browser bar matches the page (it was picking up a pink tint). --}}
+    <meta name="theme-color" content="#ffffff">
     {{-- Self-hosted (public/fonts, see its README): no Google Fonts round trip before the first paint.
          ?v= is the file's mtime, so a regenerated icon subset is not served from a month-old browser cache. --}}
     @php

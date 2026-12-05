@@ -1,7 +1,7 @@
 {{--
     $wishlist, $products, $shareUrl, $readOnly and $ownerName for a shared account wishlist.
-    Each product is a card (its heart removes it) with Add to cart, or
-    "Choose options" for products with variants.
+    Each product is the catalog's own card (its heart removes it), with no extra buttons:
+    the wishlist looks like the product grid.
 --}}
 @extends(\Sunrice\Commerce\Storefront\Layout::name())
 
@@ -30,20 +30,8 @@
         @else
             <div class="fs-catalog-grid">
                 @foreach ($products as $entry)
-                    @php($view = commerce_product($entry))
                     <div class="commerce-wishlist__item">
                         @include($L::view('partials.product-card'), ['entry' => $entry])
-                        @if ($view?->canAddToCart() && ! $view->isVariable() && commerce_feature('cart') && Route::has('commerce.cart.add'))
-                            <form method="POST" action="{{ commerce_url('commerce.cart.add') }}" class="commerce-wishlist__add" data-commerce-add data-commerce-cart-api="{{ Route::has('commerce.api.cart.add') ? commerce_url('commerce.api.cart.add') : '' }}">
-                                @csrf <x-honeypot />
-                                <input type="hidden" name="variant" value="{{ $view->defaultVariant()?->id }}">
-                                <input type="hidden" name="quantity" value="{{ $view->defaultVariant()?->minOrderQuantity() ?? 1 }}">
-                                <button type="submit" class="commerce-button commerce-button--primary commerce-button--block">{{ $view->cta['label'] }}</button>
-                                @include($L::view('partials.add-recovery'))
-                            </form>
-                        @elseif ($view?->purchasable)
-                            <a class="commerce-button commerce-button--secondary commerce-button--block" href="{{ $entry->url() }}">{{ __('commerce::storefront.theme.choose_options') }}</a>
-                        @endif
                     </div>
                 @endforeach
             </div>

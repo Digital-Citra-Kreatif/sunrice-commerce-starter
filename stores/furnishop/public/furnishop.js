@@ -161,4 +161,37 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+    // Cart (phones): the floating total and Checkout bar. The total is the order summary's, copied again
+    // whenever Commerce swaps the summary in place; the bar shows only when the summary offers Checkout
+    // and slides away while the summary's own Checkout button is on screen.
+    const cartBar = document.querySelector('[data-fs-cart-bar]');
+    if (cartBar) {
+        const totalEl = cartBar.querySelector('[data-fs-cart-bar-total]');
+        const labelEl = cartBar.querySelector('[data-fs-cart-bar-label]');
+        let watched = null;
+        const io = 'IntersectionObserver' in window
+            ? new IntersectionObserver((entries) => entries.forEach((e) => cartBar.classList.toggle('is-away', e.isIntersecting)))
+            : null;
+        const sync = () => {
+            const summary = document.querySelector('[data-commerce-summary]');
+            const total = summary?.querySelector('.commerce-totals__total');
+            const checkout = summary?.querySelector('.commerce-cart__checkout');
+            if (!total || !checkout) { cartBar.hidden = true; return; }
+            const value = total.querySelector('dd')?.textContent.trim() || '';
+            if (totalEl.textContent !== value) totalEl.textContent = value;
+            const label = total.querySelector('dt')?.textContent.trim();
+            if (label && labelEl.textContent !== label) labelEl.textContent = label;
+            const link = cartBar.querySelector('[data-fs-cart-bar-checkout]');
+            if (link.href !== checkout.href) link.href = checkout.href;
+            if (cartBar.hidden) cartBar.hidden = false;
+            document.documentElement.style.setProperty('--fs-cart-bar-space', cartBar.offsetHeight + 12 + 'px');
+            if (io && watched !== checkout) { if (watched) io.unobserve(watched); io.observe(checkout); watched = checkout; }
+        };
+        sync();
+        document.addEventListener('commerce:cart-page', () => requestAnimationFrame(sync));
+        // Commerce replaces the summary element itself; ignore the bar's own changes.
+        new MutationObserver((records) => {
+            if (records.some((r) => !cartBar.contains(r.target))) sync();
+        }).observe(document.querySelector('.commerce-cart-page') || document.body, { childList: true, subtree: true });
+    }
 });

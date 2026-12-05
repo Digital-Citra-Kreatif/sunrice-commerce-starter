@@ -8342,3 +8342,201 @@ html.commerce-site {
     --commerce-lightbox-backdrop: #111;
     --commerce-lightbox-counter-font-size: 14px;
 }
+
+/* Product page: price, Sale badge and stock ---------------------------------
+   The Sale badge sits beside the price as a small tag (it was a heading-like line with a gap
+   below); the stock line follows the price, quiet unless stock is low or out. */
+.fs-pdp-price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.fs-pdp-price-row .commerce-badges {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-pdp-price-row .commerce-badge {
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f3e6e1;
+    color: #9a3b26;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+/* "In stock" says nothing on a product page; "Only 2 left", out of stock and backorder do. */
+html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock--in_stock:not(.commerce-stock--low) {
+    display: none;
+}
+
+html.commerce-site .fs-pdp-purchase .commerce-buy > .commerce-stock--low {
+    color: #9a3b26;
+}
+
+/* Bottom toasts: just above whichever bar shows (the bottom navigation, or the add-to-cart bar that
+   replaces it), never both added together; rounded like the rest of the store. */
+@media (width < 64rem) {
+    html.commerce-site .commerce-toast--bottom:is(.commerce-toast--cart-success, .commerce-toast--collection-success) {
+        bottom: calc(12px + max(var(--fs-mobile-nav-height, 0px), env(safe-area-inset-bottom, 0px)));
+        left: 12px;
+        right: 12px;
+        border-radius: 14px;
+    }
+
+    html.commerce-site[data-commerce-sticky] .commerce-toast--bottom:is(.commerce-toast--cart-success, .commerce-toast--collection-success) {
+        bottom: calc(12px + var(--commerce-buy-bar-space, 0px));
+    }
+
+    html.commerce-site body:has(.fs-cart-bar:not([hidden])) .commerce-toast {
+        bottom: calc(12px + var(--fs-cart-bar-space, 76px));
+    }
+}
+
+/* Cart: floating total and Checkout bar on phones ------------------------- */
+.fs-cart-bar {
+    display: none;
+}
+
+@media (width < 64rem) {
+    .fs-cart-bar:not([hidden]) {
+        position: fixed;
+        z-index: 60;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom, 0px));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 10px 10px 18px;
+        border-radius: 18px;
+        background: var(--commerce-bg, #fff);
+        box-shadow: 0 1px 0 rgb(0 0 0 / .04), 0 10px 30px rgb(22 20 18 / .16);
+        transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .fs-cart-bar.is-away {
+        transform: translateY(calc(100% + 24px));
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .fs-cart-bar__total {
+        display: grid;
+        margin: 0;
+        line-height: 1.25;
+    }
+
+    .fs-cart-bar__label {
+        color: var(--commerce-muted);
+        font-size: 12px;
+    }
+
+    .fs-cart-bar__total strong {
+        color: var(--commerce-ink);
+        font-size: 16px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .commerce-site .fs-cart-bar__checkout {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 26px;
+        border-radius: 999px;
+        background: var(--commerce-ink, #161412);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    /* Room for the bar under the summary. */
+    html.commerce-site body:has(.fs-cart-bar:not([hidden])) .commerce-cart-page {
+        padding-bottom: 88px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .fs-cart-bar:not([hidden]) {
+            transition: none;
+        }
+    }
+}
+
+/* Compare page on phones ----------------------------------------------------
+   A narrow solid label column (values no longer show through it while scrolling sideways),
+   and the remove button inside the photo's corner instead of clipped at the card edge. */
+@media (width < 48rem) {
+    html.commerce-site .commerce-compare__table :is(thead td:first-child, tbody th) {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        width: 92px;
+        min-width: 92px;
+        max-width: 92px;
+        padding-inline: 12px 8px;
+        background: #f4f4f3;
+        box-shadow: 1px 0 0 var(--commerce-line);
+        font-size: 10px;
+        letter-spacing: .06em;
+        overflow-wrap: normal;
+        word-break: keep-all;
+        hyphens: none;
+    }
+
+    html.commerce-site .commerce-compare__table .fs-compare-product {
+        position: relative;
+    }
+
+    html.commerce-site .fs-compare-product__remove {
+        position: absolute;
+        top: 22px;
+        right: 22px;
+        z-index: 1;
+        margin: 0;
+    }
+
+    html.commerce-site .fs-compare-product__remove button {
+        width: 32px;
+        height: 32px;
+        min-height: 32px;
+        padding: 0;
+        border-radius: 999px;
+        background: rgb(255 255 255 / .92);
+        box-shadow: 0 1px 4px rgb(0 0 0 / .12);
+    }
+
+    html.commerce-site .fs-compare-product__remove button svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    html.commerce-site .fs-compare-product__remove button::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+    }
+}
+
+/* Headings stay clear of the sticky header when the page scrolls to them. */
+html.commerce-site {
+    scroll-padding-top: calc(var(--commerce-header, 76px) + 12px);
+}

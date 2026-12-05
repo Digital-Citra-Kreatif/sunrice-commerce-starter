@@ -14,5 +14,17 @@
             @endunless
         </x-furnishop::page-head>
         <x-commerce::cart :cart="$cart" />
+        @unless ($cart->isEmpty())
+            {{-- Phones: a floating bar with the estimated total and Checkout, so the next step is always in reach.
+                 furnishop.js copies the total from the order summary (also after Commerce swaps it in place),
+                 shows the bar only when the summary has a Checkout button, and hides it while that button is on screen. --}}
+            <div class="fs-cart-bar" data-fs-cart-bar hidden>
+                <p class="fs-cart-bar__total">
+                    <span class="fs-cart-bar__label" data-fs-cart-bar-label>{{ __('commerce::storefront.cart.total') }}</span>
+                    <strong data-fs-cart-bar-total></strong>
+                </p>
+                <a class="fs-cart-bar__checkout" href="{{ commerce_url('commerce.checkout') }}" data-fs-cart-bar-checkout>{{ __('commerce::storefront.cart.checkout') }}</a>
+            </div>
+        @endunless
     </section>
 @endsection

@@ -10263,3 +10263,15 @@ html.commerce-site .commerce-order__states dt {
     flex: none;
     white-space: nowrap;
 }
+
+/* Catalog sort: no box around the dropdown after choosing an option (phones mark a tapped select as
+   focus-visible). Keyboard users still get a cue: an underline on the label. */
+html.commerce-site .fs-catalog-toolbar__select:is(:focus, :focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+
+html.commerce-site .fs-catalog-toolbar__sort:has(.fs-catalog-toolbar__select:focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}

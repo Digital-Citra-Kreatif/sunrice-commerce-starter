@@ -8402,3 +8402,9 @@ html.commerce-site .commerce-cart__lines .commerce-line-notice__message .commerc
 html.commerce-site .commerce-cart__continue {
     display: none;
 }
+
+/* Filters: hide a facet with no options (an empty "Sizes" in a category without sizes).
+   Commerce 0.6.1 stops rendering it; this covers 0.6.0. Remove after the upgrade. */
+html.commerce-site details.commerce-filters__group:not(.commerce-filters__price, .commerce-filters__availability):not(:has(input, a)) {
+    display: none;
+}

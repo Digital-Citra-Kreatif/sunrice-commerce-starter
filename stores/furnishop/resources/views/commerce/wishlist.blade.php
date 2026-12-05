@@ -37,16 +37,9 @@
             @include($L::view('partials.empty'), ['title' => __('commerce::storefront.wishlist.empty'), 'text' => __('commerce::storefront.theme.wishlist_empty_text'), 'icon' => 'heart',
                 'action' => ['url' => app(\Sunrice\Commerce\Storefront\ShoppingDestination::class)->url(), 'label' => __('commerce::storefront.cart.continue')]])
         @else
-            @php
-                $keep = [];
-                foreach (explode('&', http_build_query(\Illuminate\Support\Arr::except(request()->query(), ['sort', 'page']))) as $pair) {
-                    if ($pair !== '') {
-                        [$name, $value] = array_pad(explode('=', $pair, 2), 2, '');
-                        $keep[] = [urldecode($name), urldecode($value)];
-                    }
-                }
-                $canSort = $products->count() > 1 && isset($sort, $sorts);
-            @endphp
+            {{-- Other query parameters stay as hidden fields (inline @php: this file uses the one-line form, and Blade can't mix the two). --}}
+            @php($keep = collect(explode('&', http_build_query(\Illuminate\Support\Arr::except(request()->query(), ['sort', 'page']))))->filter()->map(fn ($pair) => array_map('urldecode', array_pad(explode('=', $pair, 2), 2, '')))->values()->all())
+            @php($canSort = $products->count() > 1 && isset($sort, $sorts))
             <form method="GET" action="{{ url()->current() }}" class="fs-catalog-toolbar fs-wishlist-toolbar" @if ($canSort) data-commerce-wishlist-sort @endif>
                 <p class="fs-catalog-toolbar__count fs-wishlist-toolbar__count tabular-nums">{{ trans_choice('commerce::storefront.wishlist.saved_count', $products->count(), ['count' => $products->count()]) }}</p>
                 @if ($canSort)

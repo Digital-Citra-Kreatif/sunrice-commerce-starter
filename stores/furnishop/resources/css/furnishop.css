@@ -10537,3 +10537,12 @@ html.commerce-site .fs-wishlist-toolbar__sort:has(.fs-catalog-toolbar__select:fo
         text-align: right;
     }
 }
+
+/* Phones: drawn at 14px like the catalog's sort (16px for iOS, scaled with zoom). */
+@media (max-width: 40rem) {
+    html.commerce-site .fs-wishlist-toolbar .fs-catalog-toolbar__select {
+        zoom: .875;
+        min-height: 50px;
+        padding-right: calc(var(--fs-space-6) / .875);
+    }
+}

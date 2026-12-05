@@ -7592,22 +7592,6 @@ html.commerce-site .commerce-wishlist .plinth-page-head__main {
     min-width: 0;
 }
 
-html.commerce-site .fs-wishlist-head__count {
-    margin-left: var(--fs-space-2);
-    color: var(--commerce-muted);
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0;
-    white-space: nowrap;
-}
-
-@media (max-width: 599px) {
-    html.commerce-site .fs-wishlist-head__count {
-        display: block;
-        margin: 2px 0 0;
-        line-height: 18px;
-    }
-}
 
 html.commerce-site .commerce-wishlist .plinth-page-head__aside,
 html.commerce-site .commerce-wishlist-share {
@@ -10488,5 +10472,68 @@ html.commerce-site .fs-terms-dialog__footer .commerce-button {
 
     html.commerce-site .fs-terms-dialog__footer {
         padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    }
+}
+
+/* Wishlist toolbar: the catalog toolbar's look ("6 saved items" left, the sort right), one row at
+   every width. Phones: the sort is the catalog's borderless "Newest ⌄" text select; no focus box
+   after choosing (keyboard focus underlines the sort instead). */
+html.commerce-site .fs-wishlist-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fs-space-4);
+    margin: 0 0 var(--fs-space-6);
+}
+
+html.commerce-site .fs-wishlist-toolbar__count {
+    flex: 0 1 auto;
+    order: 0;
+    min-width: 0;
+    margin: 0;
+}
+
+html.commerce-site .fs-wishlist-toolbar__sort {
+    flex: 0 1 auto;
+    order: 1;
+    margin-inline-start: auto;
+}
+
+html.commerce-site .fs-wishlist-toolbar .fs-catalog-toolbar__select:is(:focus, :focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+
+html.commerce-site .fs-wishlist-toolbar__sort:has(.fs-catalog-toolbar__select:focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+@media (max-width: 1023px) {
+    html.commerce-site .fs-wishlist-toolbar__count {
+        font-size: 12px;
+    }
+
+    html.commerce-site .fs-wishlist-toolbar .fs-catalog-toolbar__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    html.commerce-site .fs-wishlist-toolbar .fs-catalog-toolbar__select {
+        width: auto;
+        min-height: 44px;
+        padding: 0 var(--fs-space-6) 0 0;
+        border: 0;
+        border-radius: 0;
+        background-position: right center;
+        color: var(--commerce-ink);
+        font-size: 14px;
+        font-weight: 500;
+        text-align: right;
     }
 }

@@ -114,7 +114,6 @@
                 </ul>
             </nav>
         @endif
-        <p class="fs-search-drawer__hint"><a href="{{ $siteSearchUrl }}">{{ __('Search all pages') }}</a></p>
     </div>
 </header>
 

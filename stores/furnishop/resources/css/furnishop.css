@@ -2672,6 +2672,18 @@ body.fs-is-home .fs-header::before {
     text-underline-offset: 3px;
 }
 
+/* /search: products first, then "See all N products" to the shop search. */
+.fs-search-products__all {
+    display: flex;
+    justify-content: center;
+    margin: 28px 0 0;
+}
+
+.fs-search-products__all .commerce-button {
+    min-height: 44px !important;
+    padding-inline: 24px;
+}
+
 .commerce-empty__suggestion a {
     text-decoration: underline;
     text-underline-offset: 3px;

@@ -275,7 +275,7 @@ class FurnishopSeeder extends Seeder
             'phone' => self::STORE_PHONE,
             'brand_color' => '#6D6059',
             // The wordmark for emails and invoices (the site header has its own text logo).
-            'logo' => [$this->emailLogo()],
+            'logo' => $this->emailLogo(),
             'address' => [
                 'line1' => 'Jl. Ir. H. Juanda No. 108, Dago',
                 'region' => ['country' => 'ID', 'province_code' => '32', 'city_code' => '32.73'],

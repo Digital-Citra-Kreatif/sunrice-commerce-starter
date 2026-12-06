@@ -408,3 +408,13 @@ document.addEventListener('DOMContentLoaded', () => {
     sync();
     new MutationObserver(sync).observe(product, { attributes: true, attributeFilter: ['href'] });
 })();
+
+/* Listing pager: fill the thin progress line under "Showing 12 of 14 products" (CSS --fs-pager-done). */
+(() => {
+    const update = () => document.querySelectorAll('[data-commerce-pager-progress]').forEach((el) => {
+        const m = (el.textContent || '').replace(/[.,](?=\d{3})/g, '').match(/(\d+)\D+(\d+)/);
+        if (m && +m[2] > 0) el.style.setProperty('--fs-pager-done', Math.min(100, Math.round((+m[1] / +m[2]) * 100)) + '%');
+    });
+    update();
+    document.addEventListener('commerce:listing-page-loaded', () => requestAnimationFrame(update));
+})();

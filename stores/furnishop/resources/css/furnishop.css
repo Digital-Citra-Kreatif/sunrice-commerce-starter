@@ -10270,14 +10270,48 @@ html.commerce-site .commerce-pager__progress {
     text-transform: none;
 }
 
+/* Load more: a quiet text link, not a button. "Showing 12 of 14 products", a thin progress line,
+   then "Load more" underlined. Keeps a 44px tap area. */
+html.commerce-site .commerce-pager__progress {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+}
+
+html.commerce-site .commerce-pager__progress::after {
+    content: "";
+    width: 160px;
+    height: 2px;
+    border-radius: 2px;
+    background:
+        linear-gradient(var(--commerce-ink), var(--commerce-ink)) 0 0 / var(--fs-pager-done, 0%) 100% no-repeat,
+        var(--commerce-line);
+}
+
 html.commerce-site .commerce-pager__button {
-    min-width: 240px;
-    min-height: 48px !important;
-    padding-inline: 28px;
+    min-width: 0;
+    min-height: 44px !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 6px;
+    border: 0 !important;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--commerce-ink);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+}
+
+@media (hover: hover) {
+    html.commerce-site .commerce-pager__button:hover {
+        text-decoration-thickness: 2px;
+    }
 }
 
 html.commerce-site .commerce-pager__loading,
@@ -10288,8 +10322,15 @@ html.commerce-site .commerce-pager__error {
 
 html.commerce-site .commerce-pager__retry {
     min-height: 40px !important;
-    padding-inline: 18px;
+    padding: 0 6px;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--commerce-ink);
     font-size: 13px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 @media (max-width: 40rem) {
@@ -10297,10 +10338,6 @@ html.commerce-site .commerce-pager__retry {
         --commerce-pager-margin: var(--fs-space-8) 0 0;
     }
 
-    html.commerce-site .commerce-pager__button {
-        width: 100%;
-        max-width: 340px;
-    }
 }
 
 /* Error pages (Commerce 0.6.29's errors.page, overridden in commerce/errors/page.blade.php) ----------

@@ -1,5 +1,5 @@
 {{--
-    <x-commerce::flash-sale> in Furnishop's home-section style (Commerce 0.6.37): $sale, $products.
+    <x-commerce::flash-sale> in Furnishop's home-section style (Commerce 0.6.43): $sale, $products.
     The eyebrow says "Flash sale" with the sale's badge; the heading is the sale's name with its
     countdown ("Ends in 6 days 23:59:59", "Starts in …" for an announced one, which also offers
     "Remind me"); "See the sale" is the quiet text link of the other home sections. At zero only the

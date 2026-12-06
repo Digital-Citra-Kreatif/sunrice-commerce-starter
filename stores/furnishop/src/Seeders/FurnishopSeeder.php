@@ -1295,7 +1295,7 @@ class FurnishopSeeder extends Seeder
     }
 
     /**
-     * Showcase flash sales (Commerce 0.6.37): one running for a week (living room and bedroom pieces, with caps
+     * Showcase flash sales (Commerce 0.6.43): one running for a week (living room and bedroom pieces, with caps
      * so the product pages show "Only N left at this price" and a sold bar once orders come in) and one
      * announced two days ahead (countdown + "Remind me"). Times are midnight and 22:00 in the store's timezone.
      * Seeded once: an install that already has a FURNI- sale keeps its own.

@@ -34,7 +34,7 @@
     {{-- "Earn 1.095 points" (Commerce 0.6.42, loyalty module): quiet, under the price and rating. --}}
     @include(\Sunrice\Commerce\Storefront\Layout::view('partials.points-earn'))
     {{ $slot }}
-    {{-- Commerce 0.6.37: the running or upcoming flash sale (countdown, sold · left, limit, Remind me). --}}
+    {{-- Commerce 0.6.43: the running or upcoming flash sale (countdown, sold · left, limit, Remind me). --}}
     @include(\Sunrice\Commerce\Storefront\Layout::view('partials.flash-block'))
 
     <x-commerce::slot name="product.after_price" :entry="$product->entry" :product="$product" />

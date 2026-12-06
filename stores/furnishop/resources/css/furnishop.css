@@ -11165,7 +11165,7 @@ html.commerce-site .commerce-points__how h2 { font-size: 15px; font-weight: 600;
 html.commerce-site .commerce-points__rules { color: #4a4844; font-size: 14px; line-height: 1.55; }
 html.commerce-site .commerce-points__card { border-radius: var(--commerce-radius); border: 0; }
 
-/* Flash sales (Commerce 0.6.37) ----------------------------------------------
+/* Flash sales (Commerce 0.6.43) ----------------------------------------------
    Quiet urgency in the store's one accent, the Sale badge's terracotta: the countdown's digits, a thin
    sold bar and "-20%" pills; no filled red boxes. Countdowns are tabular and on one line, so ticking
    moves nothing. The product page block sits under the price on a soft tint; cards get one small line;

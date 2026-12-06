@@ -1,6 +1,6 @@
 {{--
     One flash sale with its products and countdown. $sale: FlashSale, $products: the product entries,
-    $ended (Commerce 0.6.37): the sale ended in the last 30 days (products at their prices now).
+    $ended (Commerce 0.6.43): the sale ended in the last 30 days (products at their prices now).
     Before it starts: "Starts in …" and "Remind me". The countdowns reload the page at zero.
 --}}
 @extends(\Sunrice\Commerce\Storefront\Layout::name())

@@ -1,7 +1,7 @@
 {{--
     Sale, new and stock badges. $product: ProductView. The featured flag only
     picks home-page products, so it is not shown to shoppers.
-    Commerce 0.6.37: the sale badge says how much is off ("-20%", ProductView::percentOff(), for the
+    Commerce 0.6.43: the sale badge says how much is off ("-20%", ProductView::percentOff(), for the
     variant shown when $variantPrice is given); commerce.js updates it when another finish is chosen.
 --}}
 @php($visibleBadges = array_values(array_diff($product->badges, ['featured'])))

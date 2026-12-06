@@ -10963,19 +10963,65 @@ html.commerce-site .fs-card .commerce-card__bulk {
     color: var(--commerce-ok);
 }
 
-/* Cart and drawer lines: the bulk saving, then what the next step needs. */
+/* Cart and drawer lines (Commerce >= 0.6.43): calm and compact — a small green tag + the saving in muted
+   text on one line, then the short nudge with its tag icon; breathing room before the stepper. */
 html.commerce-site .commerce-line-tier {
-    margin-top: 4px;
+    gap: 5px;
+    margin: 6px 0 10px;
     font-size: 12.5px;
+    line-height: 1.35;
 }
 
 html.commerce-site .commerce-line-tier__saving {
+    gap: 2px 6px;
+    color: #6b6862;
+    font-weight: 400;
+}
+
+html.commerce-site .commerce-line-tier__tag {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e9f1eb;
     color: var(--commerce-ok);
+    font-size: 11.5px;
     font-weight: 600;
+    letter-spacing: .01em;
 }
 
 html.commerce-site .commerce-line-tier__next {
+    gap: 5px;
     color: #6b6862;
+    font-size: 13px;
+}
+
+html.commerce-site .commerce-line-tier__icon {
+    width: 13px;
+    height: 13px;
+    color: var(--commerce-ok);
+    opacity: 1;
+}
+
+/* Product page: the live subtotal under the quantity and Add to cart (Commerce >= 0.6.43). Quiet text,
+   the total in ink, the saving in green; its second line's room is kept so nothing shifts. */
+html.commerce-site .commerce-subtotal {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+html.commerce-site .commerce-subtotal__label {
+    color: #6b6862;
+}
+
+html.commerce-site .commerce-subtotal__value {
+    color: var(--commerce-fg);
+    font-weight: 600;
+}
+
+html.commerce-site .commerce-subtotal__saving {
+    color: var(--commerce-ok);
+    font-size: 13px;
+    font-weight: 500;
 }
 
 /* Vouchers (Commerce >= 0.6.37) ---------------------------------------------------------------

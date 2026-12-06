@@ -1210,7 +1210,7 @@ class FurnishopSeeder extends Seeder
         if (! Voucher::query()->where('code', 'FURNI-COMEBACK5')->exists()) {
             $voucher->handle($voucher->blank(), [
                 ...$voucher->values($voucher->blank()),
-                'name' => 'Come back: 5% off (marketing emails)',
+                'name' => 'Come back: 5% off',
                 'code' => 'FURNI-COMEBACK5',
                 'type' => 'percent',
                 'percent' => 5,

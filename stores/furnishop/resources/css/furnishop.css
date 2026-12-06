@@ -11566,6 +11566,37 @@ html.commerce-site .commerce-bundle-sets__list {
 html.commerce-site .commerce-bundle-sets__name {
     font-weight: 500;
 }
+/* Commerce >= 0.6.75: each set's own Add set to cart. A soft grey pill like the stepper (no outline: Henry finds
+   outlined pills button-heavy), 44px, sentence case; the finish line muted beside it with an underlined change. */
+html.commerce-site .commerce-bundle-sets__list > li + li {
+    border-top-color: var(--commerce-line);
+}
+html.commerce-site .commerce-bundle-sets__add {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--commerce-surface);
+    color: var(--commerce-ink);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+@media (hover: hover) {
+    html.commerce-site .commerce-bundle-sets__add:not(:disabled):hover {
+        background: #EAEAE8;
+    }
+}
+html.commerce-site .commerce-bundle-sets__add:disabled {
+    opacity: 1;
+    background: var(--commerce-surface);
+    color: var(--commerce-muted);
+}
+html.commerce-site .commerce-bundle-sets__finish,
+html.commerce-site .commerce-bundle-sets__contents {
+    font-size: 13px;
+}
 /* Bag, drawer and checkout: "7 pieces in this set" folds the set's contents. */
 html.commerce-site .commerce-bundle-contents {
     font-size: 13px;

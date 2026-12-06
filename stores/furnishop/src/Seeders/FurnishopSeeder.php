@@ -1124,8 +1124,9 @@ class FurnishopSeeder extends Seeder
         $rules = app(SaveLoyaltyRule::class);
         $sofas = TermTranslation::query()->where('slug', 'sofas')
             ->where('taxonomy_id', Taxonomy::query()->where('handle', 'product_categories')->value('id'))->value('term_id');
-        if ($sofas !== null && ! LoyaltyRule::query()->where('name', 'Sofas earn 5%')->exists()) {
-            $rules->handle($rules->blank(), [...$rules->values($rules->blank()), 'name' => 'Sofas earn 5%', 'type' => 'rate', 'percent' => 5,
+        // Shoppers read the name in My Account → Points as "Sofas: 5%".
+        if ($sofas !== null && ! LoyaltyRule::query()->whereIn('name', ['Sofas', 'Sofas earn 5%'])->exists()) {
+            $rules->handle($rules->blank(), [...$rules->values($rules->blank()), 'name' => 'Sofas', 'type' => 'rate', 'percent' => 5,
                 'targets' => [['type' => 'term', 'id' => (int) $sofas]], 'priority' => 10]);
         }
         if (! LoyaltyRule::query()->where('name', 'Double points weekend')->exists()) {

@@ -10977,3 +10977,139 @@ html.commerce-site .commerce-line-tier__saving {
 html.commerce-site .commerce-line-tier__next {
     color: #6b6862;
 }
+
+/* Vouchers (Commerce >= 0.6.37) ---------------------------------------------------------------
+   Store vouchers list under the voucher field, the best-voucher suggestion and the spend-tier
+   progress. Quiet like the rest of the summary: no filled bars or outlined pills; actions are bold
+   underlined text links, the list a stack of light cards in the bottom sheet. */
+.commerce-site .commerce-discount-progress {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid var(--commerce-line);
+    font-size: 13px;
+    color: #4a4844;
+}
+
+.commerce-site .commerce-discount-progress__message strong {
+    font-weight: 600;
+    color: #161412;
+}
+
+.commerce-site .commerce-discount-progress__message .commerce-icon {
+    color: #6d6059;
+}
+
+.commerce-site .commerce-discount-progress--qualified .commerce-discount-progress__message,
+.commerce-site .commerce-discount-progress--qualified .commerce-discount-progress__message .commerce-icon,
+.commerce-site .commerce-discount-progress--qualified .commerce-discount-progress__message strong {
+    color: var(--commerce-ok);
+}
+
+.commerce-site .commerce-discount-progress__track {
+    height: 3px;
+    background: #e8e2d7;
+}
+
+.commerce-site .commerce-discount-progress__fill {
+    background: #6d6059;
+}
+
+.commerce-site .commerce-voucher-offers {
+    gap: 4px;
+}
+
+.commerce-site .commerce-voucher-suggestion {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #4a4844;
+}
+
+.commerce-site .commerce-voucher-suggestion__text strong {
+    font-weight: 600;
+    color: var(--commerce-ok);
+}
+
+.commerce-site .commerce-voucher-suggestion__text .commerce-icon {
+    color: var(--commerce-ok);
+}
+
+.commerce-site .commerce-voucher-suggestion__apply,
+.commerce-site .commerce-voucher-offer__apply {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: #161412;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    cursor: pointer;
+}
+
+.commerce-site .commerce-voucher-offers__open {
+    min-height: 44px;
+    color: #161412;
+}
+
+.commerce-site .commerce-voucher-offers__open .commerce-icon--tag {
+    color: #6d6059;
+}
+
+.commerce-site .commerce-voucher-offers__list {
+    gap: 12px;
+}
+
+.commerce-site .commerce-voucher-offer {
+    padding: 14px 12px 14px 16px;
+    border: 1px solid var(--commerce-line);
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.commerce-site .commerce-voucher-offer--best {
+    border-color: var(--commerce-ok);
+}
+
+.commerce-site .commerce-voucher-offer--unavailable {
+    background: #faf9f6;
+}
+
+.commerce-site .commerce-voucher-offer__label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #161412;
+}
+
+.commerce-site .commerce-voucher-offer--unavailable .commerce-voucher-offer__label {
+    color: #6b6b6b;
+}
+
+.commerce-site .commerce-voucher-offer__min {
+    font-weight: 500;
+    color: #6d6059;
+}
+
+.commerce-site .commerce-voucher-offer__name {
+    color: #4a4844;
+}
+
+.commerce-site .commerce-voucher-offer__best {
+    padding: 0;
+    background: none;
+    color: var(--commerce-ok);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.commerce-site .commerce-voucher-offer__saving {
+    font-weight: 600;
+}
+
+.commerce-site .commerce-voucher-offer__expiry--soon {
+    color: #9a4b2f;
+}

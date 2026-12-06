@@ -1108,6 +1108,53 @@ class FurnishopSeeder extends Seeder
                 'min_subtotal' => 3000000,
             ]);
         }
+        $this->showcaseVouchers();
+    }
+
+    /**
+     * Demo vouchers shoppers can see (Commerce >= 0.6.37): store voucher badges on product pages, the
+     * "See store vouchers" list and best-voucher suggestion in the cart, a spend-tier progress bar
+     * and a buy-2-get-1 on lighting. Each is made once (by code or name), so a rerun keeps edits.
+     */
+    protected function showcaseVouchers(): void
+    {
+        $save = app(SaveVoucher::class);
+        $make = function (string $code, bool $automatic, array $values) use ($save): void {
+            $exists = $automatic
+                ? Voucher::query()->where('automatic', true)->where('name', $values['name'])->exists()
+                : Voucher::query()->where('code', $code)->exists();
+            if (! $exists) {
+                $blank = $save->blank($automatic);
+                $save->handle($blank, [...$save->values($blank), 'code' => $automatic ? null : $code, 'show_on_storefront' => true, ...$values]);
+            }
+        };
+        $make('WELCOME10', false, [
+            'name' => 'Welcome: 10% off your first order',
+            'description' => "For your first order with us, on everything in the shop. One use per customer.",
+            'type' => 'percent', 'percent' => 10, 'max_discount' => 1000000,
+            'audience' => 'first_order', 'usage_limit_per_customer' => 1,
+        ]);
+        $make('ONGKIR', false, [
+            'name' => 'Free delivery from Rp5.000.000',
+            'description' => 'Free delivery on orders from Rp5.000.000. Works with one other code.',
+            'type' => 'free_shipping', 'amount' => null, 'min_subtotal' => 5000000,
+        ]);
+        $make('', true, [
+            'name' => 'Belanja 20jt: save up to 10%',
+            'description' => 'Spend Rp10.000.000 and save 5%; spend Rp20.000.000 and save 10% (up to Rp3.000.000). Applied in your bag by itself.',
+            'type' => 'percent', 'percent' => null, 'max_discount' => 3000000, 'priority' => 10,
+            'tiers' => [['min_subtotal' => 10000000, 'percent' => 5], ['min_subtotal' => 20000000, 'percent' => 10]],
+        ]);
+        $lighting = $this->terms['product_categories/lighting-decor']
+            ?? TermTranslation::query()->where('slug', 'lighting-decor')->value('term_id');
+        if ($lighting !== null) {
+            $make('LAMPU3', false, [
+                'name' => 'Lighting & mirrors: buy 2, get 1 free',
+                'description' => 'Buy any 2 lamps or mirrors and the third (the lowest priced) is free.',
+                'type' => 'buy_x_get_y',
+                'bxgy' => ['buy_qty' => 2, 'get_qty' => 1, 'get_type' => 'free', 'buy_targets' => [['type' => 'term', 'id' => (int) $lighting, 'label' => 'Lighting & Mirrors']], 'get_targets' => []],
+            ]);
+        }
     }
 
     /**

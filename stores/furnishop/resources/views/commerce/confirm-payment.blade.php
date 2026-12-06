@@ -36,7 +36,7 @@
                     <input type="number" name="amount" value="{{ old('amount', $payment->amount) }}" min="1" required inputmode="numeric" {{ commerce_field_error_attributes('amount') }}>
                     @include($L::view('partials.field-error'), ['name' => 'amount'])</label>
                 <label class="commerce-field"><span>{{ __('commerce::payments.confirm.date') }} *</span>
-                    <input type="date" name="transferred_at" value="{{ old('transferred_at', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required {{ commerce_field_error_attributes('transferred_at') }}>
+                    <input type="date" name="transferred_at" value="{{ old('transferred_at', \Sunrice\Commerce\Support\StoreTime::today()) }}" max="{{ \Sunrice\Commerce\Support\StoreTime::today() }}" required {{ commerce_field_error_attributes('transferred_at') }}>
                     @include($L::view('partials.field-error'), ['name' => 'transferred_at'])</label>
                 @if ($accounts)
                     <label class="commerce-field"><span>{{ __('commerce::payments.confirm.account') }} *</span>

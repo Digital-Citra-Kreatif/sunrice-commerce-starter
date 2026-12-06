@@ -7,7 +7,7 @@
             <div><dt>{{ __('commerce::checkout.order.payment') }}</dt><dd>{{ $S::shopperPayment($order) }}</dd></div>
             @if ($delivery = $S::shopperFulfillment($order))<div class="commerce-order__delivery commerce-order__delivery--{{ $delivery['state'] }}"><dt>{{ $delivery['label'] }}</dt><dd>{{ $delivery['text'] }}</dd></div>@endif
         @endunless
-        <div><dt>{{ __('commerce::checkout.order.date') }}</dt><dd>{{ $order->placed_at?->translatedFormat('j F Y H:i') }}</dd></div>
+        <div><dt>{{ __('commerce::checkout.order.date') }}</dt><dd>{{ commerce_time($order->placed_at, 'j F Y, H:i') }}</dd></div>
     </dl>
 
     @if ($order->shipping_address)

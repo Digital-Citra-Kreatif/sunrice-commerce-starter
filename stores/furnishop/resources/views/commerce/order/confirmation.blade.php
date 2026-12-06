@@ -9,7 +9,7 @@
 @endphp
 <header @class(['commerce-order__hero', 'commerce-order__hero--cancelled' => $cancelled])>
     <span class="commerce-order__check" aria-hidden="true">@include($L::view('partials.icon'), ['name' => $cancelled ? 'close' : 'check'])</span>
-    <p class="commerce-eyebrow">{{ $order->placed_at?->translatedFormat('j F Y H:i') }}</p>
+    <p class="commerce-eyebrow">{{ commerce_time($order->placed_at, 'j F Y, H:i') }}</p>
     @if (filled($confirmationCopy['heading'] ?? null))
         <h1 class="commerce-order__title">{{ $confirmationCopy['heading'] }}</h1>
         <p class="commerce-muted">{{ $orderTitle }}</p>
@@ -18,7 +18,7 @@
     @endif
     @if ($order->isQuote() && $order->status === $S::QUOTED)
         <p class="commerce-order__thanks">{{ __('commerce::checkout.quote.intro') }}
-            @if ($order->quote_valid_until) {{ __('commerce::checkout.quote.valid_until', ['date' => $order->quote_valid_until->translatedFormat('j F Y')]) }}@endif</p>
+            @if ($order->quote_valid_until) {{ __('commerce::checkout.quote.valid_until', ['date' => commerce_date($order->quote_valid_until)]) }}@endif</p>
         @if (! $order->quote_valid_until?->isPast())
             <div class="commerce-order__quote-actions">
                 <form method="POST" action="{{ commerce_url('commerce.quote.accept', ['key' => $order->order_key]) }}">@csrf

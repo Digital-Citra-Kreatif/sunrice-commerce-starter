@@ -3063,7 +3063,7 @@ body.fs-is-home .fs-header::before {
     background: #f5f0e8;
 }
 
-.commerce-site .commerce-cart__info a {
+.commerce-site .commerce-cart__info > a {
     font-size: 16px;
     font-weight: 500;
     color: #161412;
@@ -8406,7 +8406,7 @@ html.commerce-site .account-auth .account-auth__title {
         color: var(--commerce-muted);
     }
 
-    html.commerce-site .commerce-cart__lines .commerce-cart__info a {
+    html.commerce-site .commerce-cart__lines .commerce-cart__info > a {
         font-size: 15px;
         line-height: 1.3;
     }

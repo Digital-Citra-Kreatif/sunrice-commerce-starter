@@ -80,9 +80,9 @@ bin/check-html-budget https://furnishop.stag.demo-ku.com /products/senja-sofa /p
 It prints each page's gzip and brotli size and exits non-zero when one is over (`HTML_BUDGET` bytes, default 13000), so it can run in CI against a deployed demo. What keeps Furnishop under it:
 
 - Below-the-fold parts load as the shopper scrolls near them: the product page wraps the reviews and "Pairs well with" in `<x-commerce::deferred>` (Commerce ≥ 0.6.35, its `docs/performance.md`). Description, specifications, price and the buy form stay in the HTML.
-- No inline `<style>`/`<script>` in the layout: the font faces live in `furnishop.css` with content-hash versions (`bin/stamp-font-versions.mjs` runs after `npm run build:furnishop`; the layout's preloads compute the same hash), the variant picker script is in `furnishop.js`.
+- No inline `<style>`/`<script>` in the layout: the font faces live in `furnishop.css` with content-hash versions (`bin/stamp-font-versions.mjs` runs after `npm run build:furnishop`; the layout's preloads compute the same hash); the variant picker runs from Commerce's `commerce.js` (≥ 0.6.67).
 - The header and footer carry one class per element; their Tailwind utilities are applied in `furnishop.css` (`@layer utilities { .fs-header { @apply … } }`), not repeated in every page.
-- `CompactHtml` drops template indentation.
+- Commerce's `CompactHtml` middleware (≥ 0.6.67, `commerce.storefront.compact_html`) drops template indentation, tidies tags, makes the site's own links relative and writes JSON attributes in plain quotes.
 
 Furnishop's Senja Sofa (6 variants, 5 reviews): 14.9 KB gzip / 13.1 KB brotli before Commerce 0.6.35, 12.3 / 11.2 KB after.
 

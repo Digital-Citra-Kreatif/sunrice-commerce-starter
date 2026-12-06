@@ -66,8 +66,6 @@ final class StarterServiceProvider extends BaseProvider
             ['batu', 'stone', 'travertine'],
         ]]);
         $this->app->booted(function (): void {
-            // Storefront HTML without the templates' indentation (CompactHtml): keeps a product page in one round trip.
-            $this->app['router']->pushMiddlewareToGroup('web', CompactHtml::class);
             $this->overridePackageViews('account', $this->storePath().'/resources/views/vendor/account');
             $this->overridePackageTranslations($this->storePath().'/resources/lang');
         });

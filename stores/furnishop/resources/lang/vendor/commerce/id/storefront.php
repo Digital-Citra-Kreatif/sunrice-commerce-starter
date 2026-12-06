@@ -7,6 +7,8 @@
  */
 return [
     'price' => [
+        // The last bulk step: short, one line under the table (Commerce 0.6.47).
+        'tier_best' => 'Harga terbaik tercapai (hemat :percent)',
         // Bulk prices count every finish of a piece together (Commerce 0.6.37).
         'tier_next_any' => 'Tambah :count lagi (finishing apa saja), jadi :price per pcs (hemat :percent)',
     ],

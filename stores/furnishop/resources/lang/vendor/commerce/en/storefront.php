@@ -7,6 +7,8 @@
  */
 return [
     'price' => [
+        // The last bulk step: short, one line under the table (Commerce 0.6.47).
+        'tier_best' => 'Best price reached (save :percent)',
         // Bulk prices count every finish of a piece together (Commerce 0.6.37).
         'tier_next_any' => 'Add :count more, in any finish, to pay :price each (save :percent)',
     ],

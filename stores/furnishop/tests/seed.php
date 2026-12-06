@@ -41,7 +41,7 @@ $measure = static fn (): array => [
 
 $before = $measure();
 $expected = ['variants' => 38, 'products' => 14, 'pages' => 9, 'starter_text' => 0, 'menus' => 2, 'zones' => 1, 'vouchers' => 1,
-    'reviews' => 16, 'redirects' => 3, 'customer' => 1, 'media' => 63, 'homepage' => true];
+    'reviews' => 16, 'redirects' => 3, 'customer' => 1, 'media' => 65, 'homepage' => true];
 if ($before !== $expected) {
     throw new RuntimeException('Unexpected seed state: '.json_encode($before, JSON_THROW_ON_ERROR));
 }

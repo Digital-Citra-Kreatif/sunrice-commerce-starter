@@ -7,23 +7,44 @@
 
 @php
     $values = commerce_values($entry);
-    $heroTitle = filled($values['hero_title'] ?? null) ? $values['hero_title'] : 'Solid teak furniture, made in Java.';
-    $heroImage = $values['hero_image'] ?? null;
-    $heroLink = trim((string) ($values['hero_link'] ?? ''));
-    $heroLink = $heroLink !== '' && \Sunrice\Cms\Support\SafeUrl::isSafe($heroLink) ? $heroLink : '#rooms';
-    $heroSecondaryLink = trim((string) ($values['hero_secondary_link'] ?? ''));
-    $heroSecondaryLink = $heroSecondaryLink !== '' && \Sunrice\Cms\Support\SafeUrl::isSafe($heroSecondaryLink) ? $heroSecondaryLink : null;
-    $heroSecondaryButton = trim((string) ($values['hero_secondary_button'] ?? ''));
     $freeDelivery = app(\Furnishop\Storefront\FreeDelivery::class);
+    $safeLink = fn ($link, ?string $fallback = null): ?string => ($link = trim((string) $link)) !== '' && \Sunrice\Cms\Support\SafeUrl::isSafe($link) ? $link : $fallback;
     // Hero photo: the CMS image (srcset of its 800/1600 copies and the 1920×1080 original), else the bundled
     // public/images/living-room (1920×1080 and an 800 copy, AVIF + WebP). It is the page's LCP: preloaded in <head>
     // with the same srcset/sizes, fetchpriority high, never lazy, width/height for no shift.
-    $heroMedia = $heroImage instanceof \Sunrice\Admin\Media\Media ? $heroImage : null;
-    $heroWidth = (int) ($heroMedia?->width ?: 1920);
-    $heroHeight = (int) ($heroMedia?->height ?: 1080);
+    $heroMedia = ($values['hero_image'] ?? null) instanceof \Sunrice\Admin\Media\Media ? $values['hero_image'] : null;
     $fsImage = fn (string $file): string => asset('vendor/furnishop/images/'.$file).'?v='.(@filemtime(public_path('vendor/furnishop/images/'.$file)) ?: '1');
     $heroAvifSet = $fsImage('living-room-800.avif').' 800w, '.$fsImage('living-room.avif').' 1920w';
     $heroWebpSet = $fsImage('living-room-800.webp').' 800w, '.$fsImage('living-room.webp').' 1920w';
+    // Slide 1 is the hero fields; "More hero slides" (hero_slides, up to 4 rows with a title) make it a slideshow.
+    // One slide renders the plain static hero and loads no slider script.
+    $heroSlides = [[
+        'image' => $heroMedia,
+        'eyebrow' => $values['hero_eyebrow'] ?? null,
+        'title' => filled($values['hero_title'] ?? null) ? $values['hero_title'] : 'Solid teak furniture, made in Java.',
+        'text' => $values['hero_text'] ?? null,
+        'button' => filled($values['hero_button'] ?? null) ? $values['hero_button'] : 'Shop all furniture',
+        'link' => $safeLink($values['hero_link'] ?? null, '#rooms'),
+        'secondary_button' => trim((string) ($values['hero_secondary_button'] ?? '')),
+        'secondary_link' => $safeLink($values['hero_secondary_link'] ?? null),
+        'focus' => null,
+    ]];
+    foreach ($values['hero_slides'] ?? [] as $row) {
+        if (count($heroSlides) < 5 && filled($row['title'] ?? null)) {
+            $heroSlides[] = [
+                'image' => ($row['image'] ?? null) instanceof \Sunrice\Admin\Media\Media ? $row['image'] : null,
+                'eyebrow' => $row['eyebrow'] ?? null,
+                'title' => $row['title'],
+                'text' => $row['text'] ?? null,
+                'button' => trim((string) ($row['button'] ?? '')),
+                'link' => $safeLink($row['link'] ?? null),
+                'secondary_button' => trim((string) ($row['secondary_button'] ?? '')),
+                'secondary_link' => $safeLink($row['secondary_link'] ?? null),
+                'focus' => in_array($row['phone_focus'] ?? null, ['left', 'center', 'right'], true) ? $row['phone_focus'] : null,
+            ];
+        }
+    }
+    $heroSlider = count($heroSlides) > 1;
 
     $structure = app(\Sunrice\Commerce\Catalog\StorefrontStructure::class);
     $catTax = $structure->taxonomy((string) config('commerce.catalog.category_taxonomy', 'product_categories'));
@@ -61,48 +82,80 @@
 @section('content')
     @include(\Sunrice\Commerce\Storefront\Layout::view('partials.assets'))
 
-    <section class="fs-home-hero relative w-full flex flex-col justify-end overflow-hidden bg-ink" aria-labelledby="fs-home-title">
-        @if ($heroMedia !== null)
-            <img
-                src="{{ $heroMedia->url() }}"
-                srcset="{{ $heroMedia->srcset() }}"
-                sizes="100vw"
-                alt="{{ $heroMedia->altIn() ?? '' }}"
-                width="{{ $heroWidth }}" height="{{ $heroHeight }}" fetchpriority="high"
-                class="fs-home-hero__image absolute inset-0 w-full h-full object-cover"
-            >
-        @else
-            <picture>
-                <source type="image/avif" srcset="{{ $heroAvifSet }}" sizes="100vw">
+    {{-- Hero. Slideshow (2–5 slides): slide 1 is server-rendered exactly like the static hero (LCP, preloaded); the
+         others' photos are lazy and clipped off-screen until furnishop.js loads Splide (public/splide, after the page
+         has loaded or on the first touch/focus/key) and crossfades them over slide 1. Controls are hidden until then. --}}
+    <section @class(['fs-home-hero relative w-full flex flex-col justify-end overflow-hidden bg-ink', 'fs-hero splide' => $heroSlider])
+        @if ($heroSlider) aria-label="{{ __('furnishop::theme.hero_label') }}" data-fs-hero="{{ asset('vendor/furnishop/splide/splide.min.js') }}?v={{ @filemtime(public_path('vendor/furnishop/splide/splide.min.js')) ?: '1' }}" data-fs-hero-i18n="{{ json_encode(__('furnishop::theme.hero_i18n')) }}" @else aria-labelledby="fs-home-title" @endif>
+        @if ($heroSlider)
+            <div class="fs-hero__controls" data-fs-hero-controls>
+                <button type="button" class="fs-hero__toggle splide__toggle" aria-label="{{ __('furnishop::theme.hero_i18n.pause') }}">
+                    <svg class="splide__toggle__play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/></svg>
+                    <svg class="splide__toggle__pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4 2.5v9M10 2.5v9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                </button>
+                <ul class="fs-hero__pagination splide__pagination"></ul>
+                <div class="fs-hero__arrows splide__arrows">
+                    <button type="button" class="fs-hero__arrow splide__arrow splide__arrow--prev"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4 6 9l5 5"/></svg></button>
+                    <button type="button" class="fs-hero__arrow splide__arrow splide__arrow--next"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7 4 5 5-5 5"/></svg></button>
+                </div>
+            </div>
+            <div class="fs-hero__track splide__track"><ul class="fs-hero__list splide__list">
+        @endif
+        @foreach ($heroSlides as $i => $slide)
+            @if ($heroSlider)<li @class(['fs-hero__slide splide__slide', 'fs-hero__slide--'.$slide['focus'] => $slide['focus'] !== null])>@endif
+            @if ($slide['image'] !== null)
                 <img
-                    src="{{ $fsImage('living-room.webp') }}"
-                    srcset="{{ $heroWebpSet }}"
+                    src="{{ $slide['image']->url() }}"
+                    srcset="{{ $slide['image']->srcset() }}"
                     sizes="100vw"
-                    alt="Linen sofa on a teak frame and a travertine coffee table in a sunlit living room"
-                    width="1920" height="1080" fetchpriority="high"
+                    alt="{{ $slide['image']->altIn() ?? '' }}"
+                    width="{{ (int) ($slide['image']->width ?: 1920) }}" height="{{ (int) ($slide['image']->height ?: 1080) }}"
+                    @if ($i === 0) fetchpriority="high" @else loading="lazy" decoding="async" @endif
                     class="fs-home-hero__image absolute inset-0 w-full h-full object-cover"
                 >
-            </picture>
-        @endif
-        <div class="fs-home-hero__shade absolute inset-0" aria-hidden="true"></div>
+            @elseif ($i === 0)
+                <picture>
+                    <source type="image/avif" srcset="{{ $heroAvifSet }}" sizes="100vw">
+                    <img
+                        src="{{ $fsImage('living-room.webp') }}"
+                        srcset="{{ $heroWebpSet }}"
+                        sizes="100vw"
+                        alt="Linen sofa on a teak frame and a travertine coffee table in a sunlit living room"
+                        width="1920" height="1080" fetchpriority="high"
+                        class="fs-home-hero__image absolute inset-0 w-full h-full object-cover"
+                    >
+                </picture>
+            @endif
+            <div class="fs-home-hero__shade absolute inset-0" aria-hidden="true"></div>
 
-        <div class="fs-home-hero__content relative z-10">
-            @if (filled($values['hero_eyebrow'] ?? null))
-                <p class="fs-home-hero__eyebrow">{{ $values['hero_eyebrow'] }}</p>
-            @endif
-            <h1 id="fs-home-title" class="fs-home-hero__title">{{ $heroTitle }}</h1>
-            @if (filled($values['hero_text'] ?? null))
-                <p class="fs-home-hero__text">{{ $freeDelivery->fill($values['hero_text']) }}</p>
-            @endif
-            <div class="fs-home-hero__actions">
-                <a href="{{ $heroLink }}" class="fs-home-button fs-home-button--light">
-                    {{ filled($values['hero_button'] ?? null) ? $values['hero_button'] : 'Shop all furniture' }}
-                </a>
-                @if ($heroSecondaryLink !== null && $heroSecondaryButton !== '')
-                    <a href="{{ $heroSecondaryLink }}" class="fs-home-button fs-home-button--ghost">{{ $heroSecondaryButton }}</a>
+            <div class="fs-home-hero__content relative z-10">
+                @if (filled($slide['eyebrow']))
+                    <p class="fs-home-hero__eyebrow">{{ $slide['eyebrow'] }}</p>
+                @endif
+                @if ($i === 0)
+                    <h1 id="fs-home-title" class="fs-home-hero__title">{{ $slide['title'] }}</h1>
+                @else
+                    <h2 class="fs-home-hero__title">{{ $slide['title'] }}</h2>
+                @endif
+                @if (filled($slide['text']))
+                    <p class="fs-home-hero__text">{{ $freeDelivery->fill($slide['text']) }}</p>
+                @endif
+                @if (($slide['link'] !== null && $slide['button'] !== '') || ($slide['secondary_link'] !== null && $slide['secondary_button'] !== ''))
+                    <div class="fs-home-hero__actions">
+                        @if ($slide['link'] !== null && $slide['button'] !== '')
+                            <a href="{{ $slide['link'] }}" class="fs-home-button fs-home-button--light">{{ $slide['button'] }}</a>
+                        @endif
+                        @if ($slide['secondary_link'] !== null && $slide['secondary_button'] !== '')
+                            <a href="{{ $slide['secondary_link'] }}" class="fs-home-button fs-home-button--ghost">{{ $slide['secondary_button'] }}</a>
+                        @endif
+                    </div>
                 @endif
             </div>
-        </div>
+            @if ($heroSlider)</li>@endif
+        @endforeach
+        @if ($heroSlider)
+            </ul></div>
+        @endif
     </section>
 
     {{-- Service facts: icon + heading only. Icons are decorative (aria-hidden). --}}

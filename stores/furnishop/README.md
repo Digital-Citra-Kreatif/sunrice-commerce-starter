@@ -47,7 +47,7 @@ Furnishop needs Commerce 0.6 and Account 0.3, which the package requires (`^0.6`
 ## Folder
 
 - `config/furnishop.php` — settings, merged under `furnishop`.
-- `public/` — `furnishop.css` (built, see below), `furnishop.js` (header search drawer, product-card finish swatches, catalog toolbar), `images/` (the eight room photos the home page shows and the seeder uploads for categories and pages, plus `-800.webp` copies of the home page's static photos for phones) and `fonts/` (self-hosted Inter and a Material Symbols subset of the icons the store uses; its README lists them and how to regenerate the subset when a template adds an icon). See [Performance](../../docs/performance.md).
+- `public/` — `furnishop.css` (built, see below), `furnishop.js` (header search drawer, product-card finish swatches, catalog toolbar), `images/` (the eight room photos the home page shows and the seeder uploads for categories and pages, plus `-800.webp` copies of the home page's static photos for phones, and the 1920×1080 hero slides `living-room`, `dining-hero` and `bedroom-hero` with 800 px and AVIF copies), `splide/` (Splide 4.1.4, MIT, for the home hero slideshow only; see [Home hero slideshow](#home-hero-slideshow)) and `fonts/` (self-hosted Inter and a Material Symbols subset of the icons the store uses; its README lists them and how to regenerate the subset when a template adds an icon). See [Performance](../../docs/performance.md).
 - `resources/css/furnishop.css` — the stylesheet source, Tailwind CSS 4. Rebuild with `npm run build:furnishop` and commit `public/furnishop.css`; stores ship no Node build. `package-classes.txt` lists the utility classes the original app's Vite build found in compiled package views, so the built file matches it.
 - `resources/images/products/` — the 55 product photos (`{code}-{finish or angle}.webp`) the seeder uploads to the media library. Not published.
 - `resources/views/` — the templates under [Overrides](#overrides) and the `<x-furnishop::…>` components (`site-header`, `site-footer`, `product-card`, `page-head`, `account-side`).
@@ -66,6 +66,18 @@ While `FURNISHOP_STOREFRONT` is on:
 - Commerce's `storefront.theme.shipping_estimate` and `secure_checkout` strings use Furnishop's wording.
 - The shop search treats common Indonesian furniture words as their English product words (`commerce.catalog.search_synonyms`: kursi → chair, meja → table, jati → teak, lampu → lamp…; Commerce 0.6.8).
 
+## Home hero slideshow
+
+The home hero is CMS content. Slide 1 is the **Hero** fields of the home page (eyebrow, title, text, image, button and link, second button and link). **More hero slides** (`hero_slides`, a repeater of up to 4 rows: image, eyebrow, title, one-line text, button and link, optional second button and link, phone crop left/centre/right) adds slides; a row needs a title. With one slide the page renders the static hero and loads no slider script. The seeder adds the field to existing stores (`addHeroSlidesField()`) and seeds Dining and Bedroom slides on a new install (`dining-hero`, `bedroom-hero`: the 1376×768 room photos upscaled with Real-ESRGAN x2 to 1920×1080; replace them with real 1920 photos when there are some).
+
+With 2–5 slides:
+
+- Slide 1 is server-rendered exactly like the static hero: preloaded, `fetchpriority="high"`, the only `<h1>`. The other slides' photos are `loading="lazy"` and sit clipped to the right of the track, so the browser doesn't fetch them until the slider stacks them.
+- `furnishop.js` loads `public/splide/splide.min.js` 2 s after the page's `load` event (or at once on the first touch, focus or key in the hero), so neither the script nor the other photos start before the LCP. Splide's CSS isn't loaded: the few rules the fade needs are in `furnishop.css` (`.fs-hero…`), and before Splide mounts the controls are hidden and slides 2+ invisible, so nothing moves when it arrives (CLS 0).
+- Crossfade (1.4 s, the outgoing slide stays visible underneath; texts fade out first and in after) with the slow settle zoom on the active photo; 6 s autoplay that pauses on hover, focus, touch and while the tab is hidden; a pause/play button first in the tab order (WCAG 2.2.2); thin line pagination with the autoplay progress (tabs, arrow keys); arrow keys while focus is in the hero; swipe on phones (Furnishop's own, since Splide's fade drag reads a slow swipe as "next"); subtle arrows on desktop only. With `prefers-reduced-motion` there is no autoplay (the button starts it), no zoom and no fade.
+- Labels are `furnishop::theme.hero_label` and `hero_i18n.*` (English and Indonesian).
+- Splide is the one slider allowed in the starter, and only here: Henry asked for it for this hero. Don't load it on other pages.
+
 ## Overrides
 
 Furnishop replaces many of Commerce's storefront templates: its catalog, product, cart, checkout and account pages have their own page heads, editorial copy and layout, not only colours. Each one is served after the app's own copy, so a host's view at the same path still wins. Check them against Commerce on upgrades (`resources/commerce-overrides.json` in the original app recorded the Commerce `dev-main` templates they started from).
@@ -73,7 +85,7 @@ Furnishop replaces many of Commerce's storefront templates: its catalog, product
 | Template | Replaces | Why |
 | --- | --- | --- |
 | `cms.layout` | The CMS's, Commerce's and Account's default site layout name | Furnishop's page frame: announcement bar, header, footer, Inter and Material Symbols. Extends `starter::shell`. |
-| `cms.home` | Nothing; the seeded home page's template | Hero, delivery and warranty facts, shop by room, best sellers, materials, workshop and showroom, or the page's custom editorial sections. |
+| `cms.home` | Nothing; the seeded home page's template | Hero (a crossfading slideshow when the home page has more hero slides, see [Home hero slideshow](#home-hero-slideshow)), delivery and warranty facts, shop by room, best sellers, materials, workshop and showroom, or the page's custom editorial sections. |
 | `cms.collections.pages.show` | The CMS's entry template for `pages` | Content and policy pages with intro, image, body, editorial sections and the showroom contact form. |
 | `cms.collections.products.index` | Commerce's `storefront.shop` | The catalog page with its editable heading and intro (`storefront_pages` global). |
 | `cms.collections.products.show` | Commerce's `storefront.product` | The editorial product page: gallery, buying block, service note, specifications, reviews and "Pairs well with". Below 64rem it is app-style: no site header (its menu button floats over the photo), an edge-to-edge swipe carousel with the "1 / 4" counter and no thumbnails, share and save buttons on the photo, and a rounded panel with category, rating, title and price above the fold. |

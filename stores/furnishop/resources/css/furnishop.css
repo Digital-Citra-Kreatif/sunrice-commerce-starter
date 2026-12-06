@@ -9957,7 +9957,7 @@ html.commerce-site .fs-pdp-related > .fs-section__title {
     isolation: isolate;
 }
 
-.fs-home-hero > .fs-home-hero__image {
+.fs-home-hero .fs-home-hero__image {
     width: 100%;
     height: 100%;
     max-width: none;
@@ -10066,7 +10066,7 @@ html.commerce-site .fs-pdp-related > .fs-section__title {
     }
 
     /* The photo fills the upper two thirds (sofa clear of the text) and fades into the ink below. */
-    .fs-home-hero > .fs-home-hero__image {
+    .fs-home-hero .fs-home-hero__image {
         inset: 0 0 auto;
         height: 66%;
         object-position: 82% 50%;
@@ -10119,6 +10119,291 @@ html.commerce-site .fs-pdp-related > .fs-section__title {
 
     .commerce-site .fs-home-hero__actions .fs-home-button {
         flex-basis: 100%;
+    }
+}
+
+/* Home hero slideshow (2–5 slides, cms.home + furnishop.js + public/splide) -------------------------------------
+   Slide 1 renders exactly like the static hero. Before Splide mounts (it loads after the page), the other slides sit
+   clipped to the right and hidden, and the controls are invisible, so nothing moves when it arrives. Splide's fade
+   stacks the slides; the incoming one fades in over the outgoing one (which stays visible underneath until the fade
+   is done), and the active photo gets the slow settle zoom. Only the bits of splide-core.css this needs are here. */
+.fs-hero.fs-home-hero {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    --fs-hero-fade: 1.4s;
+    --fs-hero-controls-bottom: clamp(1.5rem, 4svh, 2.5rem);
+}
+
+.fs-hero__track {
+    position: relative;
+    z-index: 0;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.fs-hero__list {
+    display: flex;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none;
+}
+
+.fs-hero__slide {
+    position: relative;
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-ink);
+    list-style: none;
+}
+
+.fs-hero:not(.is-initialized) .fs-hero__slide + .fs-hero__slide {
+    visibility: hidden;
+}
+
+.fs-hero .splide__track--fade > .splide__list > .splide__slide {
+    margin: 0 !important;
+    opacity: 0;
+    z-index: 0;
+    transition: opacity 0s var(--fs-hero-fade) !important;
+}
+
+.fs-hero .splide__track--fade > .splide__list > .splide__slide.is-active {
+    opacity: 1;
+    z-index: 1;
+    transition: opacity var(--fs-hero-fade) cubic-bezier(.4, 0, .2, 1) !important;
+}
+
+/* The texts don't cross: the outgoing one fades out quickly, the incoming one fades in once the photo is half there. */
+.fs-hero.is-initialized .fs-hero__slide:not(.is-active) .fs-home-hero__content {
+    opacity: 0;
+    transition: opacity .35s ease;
+}
+
+.fs-hero.is-initialized .fs-hero__slide.is-active .fs-home-hero__content {
+    opacity: 1;
+    transition: opacity .7s ease .6s;
+}
+
+.fs-hero .fs-home-hero__shade {
+    background:
+        linear-gradient(180deg, rgb(14 12 10 / 52%) 0%, rgb(14 12 10 / 0%) 26%),
+        linear-gradient(0deg, rgb(14 12 10 / 62%) 0%, rgb(14 12 10 / 0%) 50%),
+        linear-gradient(90deg, rgb(14 12 10 / 62%) 0%, rgb(14 12 10 / 30%) 40%, rgb(14 12 10 / 0%) 66%);
+}
+
+.fs-hero .fs-home-hero__content {
+    padding-bottom: calc(var(--fs-hero-controls-bottom) + 40px + 1.75rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fs-hero .fs-home-hero__image {
+        animation: none;
+    }
+
+    .fs-hero:not(.is-initialized) .fs-hero__slide:first-child .fs-home-hero__image,
+    .fs-hero .fs-hero__slide:is(.is-active, .is-leaving) .fs-home-hero__image {
+        animation: fs-hero-settle 7s cubic-bezier(.2, .6, .2, 1) both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fs-hero .splide__track--fade > .splide__list > .splide__slide,
+    .fs-hero .splide__track--fade > .splide__list > .splide__slide.is-active,
+    .fs-hero.is-initialized .fs-hero__slide .fs-home-hero__content {
+        transition: none !important;
+    }
+}
+
+.fs-hero__controls {
+    position: absolute;
+    right: 0;
+    bottom: var(--fs-hero-controls-bottom);
+    left: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(100%, var(--commerce-container));
+    margin-inline: auto;
+    padding-inline: var(--commerce-gutter);
+    color: #fff;
+    pointer-events: none;
+    transition: opacity .5s ease;
+}
+
+.fs-hero__controls > * {
+    pointer-events: auto;
+}
+
+.fs-hero:not(.is-initialized) .fs-hero__controls {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.fs-hero__toggle,
+.fs-hero__arrow {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 999px;
+    background: rgb(14 12 10 / 16%);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.fs-hero__toggle::after,
+.fs-hero__arrow::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+}
+
+.fs-hero__toggle svg,
+.fs-hero__arrow svg {
+    display: block;
+}
+
+.fs-hero__toggle .splide__toggle__pause,
+.fs-hero__toggle.is-active .splide__toggle__play {
+    display: none;
+}
+
+.fs-hero__toggle.is-active .splide__toggle__pause {
+    display: block;
+}
+
+.fs-hero__pagination {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-hero__pagination li {
+    display: flex;
+    margin: 0;
+    list-style: none;
+}
+
+.fs-hero__pagination button {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.fs-hero__pagination button::before,
+.fs-hero__pagination button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 1px;
+}
+
+.fs-hero__pagination button::before {
+    right: 2px;
+    background: rgb(255 255 255 / 38%);
+}
+
+.fs-hero__pagination button::after {
+    width: 0;
+    background: #fff;
+}
+
+.fs-hero__pagination button.is-active::after {
+    width: calc((100% - 4px) * var(--fs-hero-progress, 1));
+}
+
+.fs-hero__arrows {
+    display: none;
+}
+
+.fs-hero :is(.fs-hero__toggle, .fs-hero__arrow, .fs-hero__pagination button):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .fs-hero__toggle:hover,
+    .fs-hero__arrow:hover {
+        border-color: #fff;
+        background: rgb(255 255 255 / 14%);
+    }
+
+    .fs-hero__pagination button:hover::before {
+        background: rgb(255 255 255 / 70%);
+    }
+}
+
+@media (min-width: 64rem) {
+    .fs-hero__arrows {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    .fs-hero__arrow {
+        width: 40px;
+        height: 40px;
+        border-color: rgb(255 255 255 / 35%);
+        background: transparent;
+    }
+}
+
+@media (max-width: 63.99rem) {
+    .fs-hero.fs-home-hero {
+        --fs-hero-controls-bottom: .375rem;
+    }
+
+    .fs-hero .fs-home-hero__content {
+        padding-bottom: calc(var(--fs-hero-controls-bottom) + 32px + .75rem);
+    }
+
+    .fs-hero .fs-home-hero__shade {
+        background:
+            linear-gradient(0deg, rgb(17 17 17) 34%, rgb(17 17 17 / 72%) 44%, rgb(17 17 17 / 0%) 62%),
+            linear-gradient(180deg, rgb(17 17 17 / 18%), rgb(17 17 17 / 0%) 20%);
+    }
+
+    .fs-hero__slide + .fs-hero__slide .fs-home-hero__image,
+    .fs-hero .fs-hero__slide--center .fs-home-hero__image {
+        object-position: 50% 50%;
+    }
+
+    .fs-hero .fs-hero__slide--left .fs-home-hero__image {
+        object-position: 18% 50%;
+    }
+
+    .fs-hero .fs-hero__slide--right .fs-home-hero__image {
+        object-position: 82% 50%;
+    }
+
+    /* A slide with one button keeps it pill-sized instead of stretching it across the screen. */
+    .commerce-site .fs-hero .fs-home-hero__actions .fs-home-button:only-child {
+        flex: 0 1 auto;
+        padding-inline: 1.75rem;
     }
 }
 

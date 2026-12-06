@@ -20,6 +20,7 @@ use Sunrice\Admin\Actions\Media\UploadMedia;
 use Sunrice\Admin\Actions\Settings\SaveSettings;
 use Sunrice\Admin\Media\Media;
 use Sunrice\Admin\Media\MediaFolder;
+use Sunrice\Cms\Actions\Blueprints\SaveBlueprint;
 use Sunrice\Cms\Actions\Entries\ChangeBlueprint;
 use Sunrice\Cms\Actions\Entries\CreateEntry;
 use Sunrice\Cms\Actions\Entries\PublishEntry;
@@ -28,6 +29,7 @@ use Sunrice\Cms\Actions\Entries\SaveEntrySettings;
 use Sunrice\Cms\Actions\Entries\SetHomepage;
 use Sunrice\Cms\Actions\Globals\SaveGlobals;
 use Sunrice\Cms\Actions\Terms\CreateTerm;
+use Sunrice\Cms\Models\Blueprint;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Models\Entry;
 use Sunrice\Cms\Models\EntryTranslation;
@@ -96,6 +98,7 @@ class FurnishopSeeder extends Seeder
         app(ScaffoldStore::class)->handle();
         $this->structure();
         app(ScaffoldStore::class)->handle();
+        $this->addHeroSlidesField();
         $this->call(EditorialFieldsSeeder::class);
         $this->settings();
         $this->taxonomies();
@@ -107,6 +110,61 @@ class FurnishopSeeder extends Seeder
         $this->menus();
         $this->customerAndReviews();
         $this->redirects();
+    }
+
+    /**
+     * The home hero's extra slides (slide 1 is the hero_* fields): a repeater of up to four rows. Two or more slides
+     * make cms.home render a crossfading slideshow (Splide, loaded by furnishop.js only then).
+     *
+     * @return array<string, mixed>
+     */
+    public static function heroSlidesField(): array
+    {
+        return [
+            'handle' => 'hero_slides',
+            'type' => 'repeater',
+            'label' => 'More hero slides',
+            'instructions' => 'Slide 1 is the hero above. Add up to 4 more slides to make the hero a slideshow (a slide needs a title). Photos 1920 × 1080 with calm space on the left for the text.',
+            'config' => ['max' => 4],
+            'fields' => [
+                ['handle' => 'image', 'type' => 'media', 'label' => 'Image', 'config' => ['types' => ['image']]],
+                ['handle' => 'eyebrow', 'type' => 'text', 'label' => 'Eyebrow'],
+                ['handle' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true],
+                ['handle' => 'text', 'type' => 'textarea', 'label' => 'Text', 'instructions' => 'One short line.'],
+                ['handle' => 'button', 'type' => 'text', 'label' => 'Button'],
+                ['handle' => 'link', 'type' => 'text', 'label' => 'Button link', 'translatable' => false],
+                ['handle' => 'secondary_button', 'type' => 'text', 'label' => 'Second button'],
+                ['handle' => 'secondary_link', 'type' => 'text', 'label' => 'Second button link', 'translatable' => false],
+                ['handle' => 'phone_focus', 'type' => 'select', 'label' => 'Phone crop', 'instructions' => 'The part of the photo kept in view on phones.', 'translatable' => false, 'config' => ['options' => [
+                    ['value' => 'left', 'label' => 'Left'],
+                    ['value' => 'center', 'label' => 'Centre'],
+                    ['value' => 'right', 'label' => 'Right'],
+                ]]],
+            ],
+        ];
+    }
+
+    /**
+     * Existing stores: the structure import refuses to rewrite the home blueprint (it gained the editorial
+     * fields), so add the hero slides field after the hero's second link when it is missing.
+     */
+    protected function addHeroSlidesField(): void
+    {
+        $blueprint = Blueprint::query()->where('handle', 'home')->first();
+        if ($blueprint === null || in_array('hero_slides', array_column($blueprint->fields, 'handle'), true)) {
+            return;
+        }
+        $fields = [];
+        foreach ($blueprint->fields as $field) {
+            $fields[] = $field;
+            if (($field['handle'] ?? null) === 'hero_secondary_link') {
+                $fields[] = self::heroSlidesField();
+            }
+        }
+        if (! in_array('hero_slides', array_column($fields, 'handle'), true)) {
+            $fields[] = self::heroSlidesField();
+        }
+        app(SaveBlueprint::class)->handle(['title' => $blueprint->title, 'fields' => $fields], $blueprint);
     }
 
     /**
@@ -153,6 +211,7 @@ class FurnishopSeeder extends Seeder
                     ['handle' => 'hero_link', 'type' => 'text', 'label' => 'Hero link', 'translatable' => false],
                     ['handle' => 'hero_secondary_button', 'type' => 'text', 'label' => 'Hero second button'],
                     ['handle' => 'hero_secondary_link', 'type' => 'text', 'label' => 'Hero second link', 'translatable' => false],
+                    self::heroSlidesField(),
                     ['handle' => 'body', 'type' => 'rich_text', 'label' => 'Editorial note'],
                 ]],
                 ['handle' => 'color', 'title' => 'Finish', 'fields' => [
@@ -1054,6 +1113,26 @@ class FurnishopSeeder extends Seeder
             'hero_link' => '/products',
             'hero_secondary_button' => 'Visit the showroom',
             'hero_secondary_link' => '/showroom',
+            'hero_slides' => [
+                [
+                    'image' => $this->asset('room-dining-hero', self::storePath('public/images/dining-hero.webp'), 'A solid teak dining table and upholstered teak chairs under a linen pendant, a garden behind the window'),
+                    'eyebrow' => 'Dining · Seats six to ten',
+                    'title' => 'Tables made for long dinners.',
+                    'text' => 'Solid teak tables in three lengths, and chairs to match.',
+                    'button' => 'Shop dining',
+                    'link' => '/products/category/dining',
+                    'phone_focus' => 'center',
+                ],
+                [
+                    'image' => $this->asset('room-bedroom-hero', self::storePath('public/images/bedroom-hero.webp'), 'A low teak platform bed with linen bedding and a teak bedside table beside a garden window'),
+                    'eyebrow' => 'Bedroom · Teak and linen',
+                    'title' => 'Low teak beds for slow mornings.',
+                    'text' => 'Platform beds with linen headboards, bedside tables with dovetailed drawers.',
+                    'button' => 'Shop bedroom',
+                    'link' => '/products/category/bedroom',
+                    'phone_focus' => 'right',
+                ],
+            ],
         ], 'home', 'cms.home');
 
         if (app(SiteSettings::class)->homepage !== $home->id) {

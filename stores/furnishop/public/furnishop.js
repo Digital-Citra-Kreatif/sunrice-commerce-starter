@@ -418,3 +418,91 @@ document.addEventListener('DOMContentLoaded', () => {
     update();
     document.addEventListener('commerce:listing-page-loaded', () => requestAnimationFrame(update));
 })();
+
+/* Home hero slideshow (cms.home prints [data-fs-hero] only with 2+ slides). Splide (public/splide, MIT) loads 2 s
+   after the page has loaded, or at once on the first touch, focus or key in the hero, so it never competes
+   with the first slide's photo. Crossfade with the settle zoom (CSS), 6 s autoplay that pauses on hover, focus,
+   touch and while the tab is hidden, a pause/play button (WCAG 2.2.2), swipe, arrows on desktop, and no autoplay
+   with prefers-reduced-motion (Splide's reducedMotion: the button starts it). */
+(() => {
+    const root = document.querySelector('[data-fs-hero]');
+    if (!root) return;
+    let started = false;
+    const start = () => {
+        if (started) return;
+        started = true;
+        if (window.Splide) { mount(); return; }
+        const script = document.createElement('script');
+        script.src = root.dataset.fsHero;
+        script.onload = mount;
+        document.head.appendChild(script);
+    };
+    const mount = () => {
+        let i18n = {};
+        try { i18n = JSON.parse(root.dataset.fsHeroI18n || '{}'); } catch (e) { /* keep Splide's English */ }
+        const slider = new window.Splide(root, {
+            type: 'fade',
+            rewind: true,
+            speed: 1400,
+            interval: 6000,
+            autoplay: true,
+            pauseOnHover: true,
+            pauseOnFocus: true,
+            resetProgress: true,
+            keyboard: 'focused',
+            drag: false, // Splide's fade drag reads a slow or end-of-list swipe as "next": own swipe below
+            arrows: true,
+            pagination: true,
+            i18n,
+        });
+        const progress = (rate) => {
+            const page = root.querySelector('.fs-hero__pagination .is-active');
+            root.querySelectorAll('.fs-hero__pagination button').forEach((b) => { if (b !== page) b.style.removeProperty('--fs-hero-progress'); });
+            if (page) page.style.setProperty('--fs-hero-progress', String(rate));
+        };
+        // The outgoing slide keeps its zoom while it fades out underneath (CSS .is-leaving), then resets.
+        slider.on('move', (index, prev) => {
+            const leaving = slider.Components.Slides.getAt(prev);
+            if (!leaving || prev === index) return;
+            leaving.slide.classList.add('is-leaving');
+            setTimeout(() => leaving.slide.classList.remove('is-leaving'), 1500);
+        });
+        slider.on('autoplay:playing', progress);
+        slider.on('autoplay:pause', () => progress(1));
+        slider.on('moved', () => { if (slider.Components.Autoplay.isPaused()) progress(1); });
+        slider.on('mounted', () => progress(slider.Components.Autoplay.isPaused() ? 1 : 0));
+        slider.mount();
+        const autoplay = slider.Components.Autoplay;
+        const toggle = root.querySelector('.splide__toggle');
+        const running = () => toggle && toggle.classList.contains('is-active'); // not stopped by the visitor
+        // Swipe (the track is touch-action: pan-y, so vertical scrolling stays the browser's), and touch holds the
+        // autoplay while a finger is on the slideshow, then gives the slide a fresh 6 s.
+        const track = root.querySelector('.splide__track');
+        let touch = null;
+        track.addEventListener('touchstart', (e) => {
+            touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        }, { passive: true });
+        track.addEventListener('touchend', (e) => {
+            const end = e.changedTouches[0];
+            if (!touch || !end) return;
+            const dx = end.clientX - touch.x;
+            const dy = end.clientY - touch.y;
+            touch = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) slider.go(dx < 0 ? '>' : '<');
+        }, { passive: true });
+        root.addEventListener('touchstart', () => { if (running()) autoplay.pause(false); }, { passive: true });
+        root.addEventListener('touchend', () => setTimeout(() => { if (running() && !document.hidden) autoplay.play(); }, 0), { passive: true });
+        // A hidden tab doesn't advance; it continues when the visitor comes back (unless they paused it).
+        document.addEventListener('visibilitychange', () => {
+            if (!running()) return;
+            if (document.hidden) autoplay.pause(false);
+            else if (!root.matches(':hover') && !root.contains(document.activeElement)) autoplay.play();
+        });
+    };
+    ['pointerdown', 'focusin', 'keydown', 'touchstart'].forEach((type) => root.addEventListener(type, start, { once: true, passive: true }));
+    // 2 s after load: well after slide 1 has painted, so neither the script nor the other photos are fetched
+    // before the LCP (Lighthouse counts every request that starts before it). The first change is 6 s later anyway.
+    const idle = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 1000 }) : start()), 2000);
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+})();

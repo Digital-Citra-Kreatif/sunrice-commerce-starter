@@ -6,6 +6,10 @@
  * lang/vendor/commerce/id/storefront.php still wins.
  */
 return [
+    'price' => [
+        // Bulk prices count every finish of a piece together (Commerce 0.6.37).
+        'tier_next_any' => 'Tambah :count lagi (finishing apa saja), jadi :price per pcs (hemat :percent)',
+    ],
     'theme' => [
         // The cart summary's two assurances.
         'shipping_estimate' => 'Pengiriman dan penataan di Jawa & Bali.',

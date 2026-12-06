@@ -10880,3 +10880,98 @@ html.commerce-site .commerce-pager__retry {
         justify-self: center;
     }
 }
+
+/* Bulk prices (Commerce 0.6.37): the quantity ladder on the product page, quiet like the rest of the
+   buying block — a soft panel, the reached row on white with bold text, savings in the store's green. */
+html.commerce-site .commerce-quantity-offer {
+    margin: 18px 0 4px;
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+    background: var(--commerce-surface);
+}
+
+html.commerce-site .commerce-tiers caption {
+    margin-bottom: 6px;
+    padding-inline: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html.commerce-site .commerce-tiers__row > * {
+    padding-block: 7px;
+    font-size: 14px;
+}
+
+html.commerce-site .commerce-tiers__row th {
+    font-weight: 400;
+    color: #4a4844;
+}
+
+html.commerce-site .commerce-tiers__row strong,
+html.commerce-site .commerce-tiers__row:not(:first-child) strong {
+    color: var(--commerce-fg);
+    font-size: 14.5px;
+    font-weight: 500;
+}
+
+html.commerce-site .commerce-tiers__saving {
+    color: var(--commerce-ok);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+html.commerce-site .commerce-tiers__row.is-active {
+    background: transparent;
+    box-shadow: none;
+}
+
+html.commerce-site .commerce-tiers__row.is-active > * {
+    background: #fff;
+}
+
+html.commerce-site .commerce-tiers__row.is-active > :first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+html.commerce-site .commerce-tiers__row.is-active > :last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+html.commerce-site .commerce-tiers__row.is-active th,
+html.commerce-site .commerce-tiers__row.is-active strong {
+    color: var(--commerce-fg);
+    font-weight: 600;
+}
+
+html.commerce-site .commerce-tiers__next {
+    margin: 8px 8px 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--commerce-fg);
+}
+
+/* Product cards: "Beli banyak hemat s.d. 10%" under the price. */
+.fs-card .commerce-card__bulk {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--commerce-ok);
+}
+
+/* Cart and drawer lines: the bulk saving, then what the next step needs. */
+html.commerce-site .commerce-line-tier {
+    margin-top: 4px;
+    font-size: 12.5px;
+}
+
+html.commerce-site .commerce-line-tier__saving {
+    color: var(--commerce-ok);
+    font-weight: 600;
+}
+
+html.commerce-site .commerce-line-tier__next {
+    color: #6b6862;
+}

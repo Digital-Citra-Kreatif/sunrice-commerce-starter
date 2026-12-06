@@ -47,7 +47,8 @@
 
     <x-commerce::slot name="product.after_price" :entry="$product->entry" :product="$product" />
 
-    @if ($product->tiers !== [])
+    {{-- Commerce 0.6.37: the quantity ladder of the chosen variant (also for a product whose first variant has none). --}}
+    @if ($product->hasBulkPrices())
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.bulk-pricing'), ['tiers' => $product->tiers])
     @endif
 

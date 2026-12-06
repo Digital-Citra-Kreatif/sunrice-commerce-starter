@@ -94,5 +94,9 @@
                 @if ($onSale)<del class="fs-card__compare">{{ $card->price['compareFormatted'] }}</del>@endif
             </span>
         @endif
+        @if ($card)
+            {{-- "Beli banyak hemat s.d. 10%" when bulk prices apply (Commerce 0.6.37, bulk-hint pattern). --}}
+            @include(\Sunrice\Commerce\Storefront\Layout::view('partials.bulk-hint'), ['product' => $card])
+        @endif
     </div>
 </article>

@@ -638,6 +638,11 @@ class FurnishopSeeder extends Seeder
                 ],
                 'compare' => null,
                 'stock' => ['natural-teak' => 12, 'smoked-teak' => 8],
+                // Bulk prices (Commerce 0.6.37 shows the ladder): a set of 4 or 6 chairs, any mix of finishes.
+                'tiers' => [
+                    ['min_qty' => 4, 'type' => 'percent_off', 'value' => 500, 'variant' => null],
+                    ['min_qty' => 6, 'type' => 'percent_off', 'value' => 1000, 'variant' => null],
+                ],
                 'excerpt' => 'A light teak dining chair with a curved back rail and an upholstered seat.',
                 'description' => '<p>A solid teak chair with a steam-bent back rail that supports the lower back, and an upholstered seat in an oatmeal linen and wool blend. At 6 kg it is easy to lift with one hand.</p>'
                     .'<p>The seat height suits the Surya table, leaving 20 cm between seat and tabletop. The seat pad unscrews from below if it ever needs recovering.</p>',
@@ -963,6 +968,7 @@ class FurnishopSeeder extends Seeder
                 'featured' => $p['featured'],
                 'options' => $options,
                 'variants' => $variants,
+                'tiers' => $p['tiers'] ?? [],
             ];
 
             $terms = [

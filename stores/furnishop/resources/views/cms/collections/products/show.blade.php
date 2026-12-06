@@ -164,7 +164,9 @@
             </section>
         @endif
 
-        <x-commerce::reviews :entry="$entry" :projected-product="$projectedProduct" />
+        {{-- Far below the fold: left out of the first HTML and loaded as the shopper scrolls near
+             (<x-commerce::deferred>, Commerce >= 0.6.35), so the page fits the first round trip (docs/performance.md). --}}
+        <x-commerce::deferred name="reviews" id="reviews"><x-commerce::reviews :entry="$entry" :projected-product="$projectedProduct" /></x-commerce::deferred>
 
         @if ($product && $product->cta['type'] === 'inquiry' && \Sunrice\Cms\Models\Form::query()->where('handle', config('commerce.catalog.inquiry_form'))->exists())
             <section class="commerce-inquiry" id="inquiry" style="margin-top:48px;">
@@ -173,7 +175,9 @@
             </section>
         @endif
 
-        @include($L::view('product.related'))
-        @include($L::view('product.upsells'))
+        <x-commerce::deferred name="recommendations">
+            @include($L::view('product.related'))
+            @include($L::view('product.upsells'))
+        </x-commerce::deferred>
     </article>
 @endsection

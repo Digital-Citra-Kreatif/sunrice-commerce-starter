@@ -5,7 +5,7 @@
         "test:browser": "node --test stores/sela/tests/storefront.test.cjs",
         "test:browser:sela": "node --test stores/sela/tests/storefront.test.cjs",
         "test:browser:kain": "node --test stores/kain/tests/storefront.test.cjs",
-        "build:furnishop": "tailwindcss -i stores/furnishop/resources/css/furnishop.css -o stores/furnishop/public/furnishop.css --minify",
+        "build:furnishop": "tailwindcss -i stores/furnishop/resources/css/furnishop.css -o stores/furnishop/public/furnishop.css --minify && node stores/furnishop/bin/stamp-font-versions.mjs",
         "test:browser:furnishop": "node --test stores/furnishop/tests/storefront.test.cjs"
     },
     "devDependencies": {

@@ -25,19 +25,15 @@
 @section('starter.fonts')
     {{-- The phone's browser bar matches the page (it was picking up a pink tint). --}}
     <meta name="theme-color" content="#ffffff">
-    {{-- Self-hosted (public/fonts, see its README): no Google Fonts round trip before the first paint.
-         ?v= is the file's mtime, so a regenerated icon subset is not served from a month-old browser cache. --}}
+    {{-- Self-hosted (public/fonts, see its README): no Google Fonts round trip before the first paint. The faces
+         are declared in furnishop.css (not an inline <style>: ~0.5 KB less HTML on every page), whose font URLs
+         carry each file's content hash (bin/stamp-font-versions.mjs at build); the preloads use the same ?v=,
+         so they're reused and a regenerated icon subset is never served from a month-old browser cache. --}}
     @php
-        $fsFont = fn (string $file): string => asset('vendor/furnishop/fonts/'.$file).'?v='.(@filemtime(public_path('vendor/furnishop/fonts/'.$file)) ?: '1');
+        $fsFont = fn (string $file): string => asset('vendor/furnishop/fonts/'.$file).'?v='.substr((string) (@md5_file(public_path('vendor/furnishop/fonts/'.$file)) ?: '1'), 0, 10);
     @endphp
     <link rel="preload" href="{{ $fsFont('inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ $fsFont('material-symbols-outlined.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <style>
-        @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('{{ $fsFont('inter-latin.woff2') }}') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-        @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('{{ $fsFont('inter-latin-ext.woff2') }}') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-        @font-face { font-family: 'Material Symbols Outlined'; font-style: normal; font-weight: 100 700; font-display: block; src: url('{{ $fsFont('material-symbols-outlined.woff2') }}') format('woff2'); }
-        .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; letter-spacing: normal; text-transform: none; word-wrap: normal; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
-    </style>
 @endsection
 
 @section('starter.head')

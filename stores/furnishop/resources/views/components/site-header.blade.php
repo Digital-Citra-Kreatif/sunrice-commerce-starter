@@ -48,13 +48,13 @@
 @endphp
 
 @if ($minimal)
-<header class="fs-header fs-header--minimal commerce-header sticky top-0 z-40 w-full border-b border-outline-variant/70 bg-bone-surface/95 backdrop-blur-md" data-commerce-header>
+<header class="fs-header fs-header--minimal commerce-header" data-commerce-header>
     <div class="fs-header__bar fs-header__bar--minimal">
         <a class="fs-header__back" href="{{ $isCheckout && \Illuminate\Support\Facades\Route::has('commerce.cart') ? commerce_url('commerce.cart') : $searchUrl }}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m0 0 6 6m-6-6 6-6"/></svg>
             <span>{{ $isCheckout ? __('furnishop::theme.back_to_cart') : __('furnishop::theme.continue_shopping') }}</span>
         </a>
-        <a class="fs-logo justify-self-center font-serif text-[22px] md:text-[24px] font-semibold tracking-[-0.02em] text-obsidian-ink" href="{{ $home }}" aria-label="{{ $storeName }} Home">
+        <a class="fs-logo" href="{{ $home }}" aria-label="{{ $storeName }} Home">
             @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
                 <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
             @else
@@ -75,15 +75,15 @@
     <p class="fs-announcement">{{ app(\Furnishop\Storefront\FreeDelivery::class)->fill($site['announcement']) }}</p>
 @endif
 
-<header class="fs-header commerce-header sticky top-0 z-40 w-full border-b border-outline-variant/70 bg-bone-surface/95 backdrop-blur-md" data-commerce-header>
-    <div class="fs-header__bar grid w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-[72px] grid-cols-3 items-center">
+<header class="fs-header commerce-header" data-commerce-header>
+    <div class="fs-header__bar">
         {{-- Left: Commerce's mega menu (the main menu with category photos; a drawer on phones). "Shop all" comes first (Furnishop\Storefront\StarterServiceProvider). --}}
-        <div class="fs-header__left flex items-center gap-6">
+        <div class="fs-header__left">
             {{-- Phones: the drawer opens on the wordmark (Furnishop's commerce.partials.mega-menu.menu adds the
                  `brand` slot) and ends with the footer menu's useful pages and the showroom's contact line. --}}
             <x-commerce::mega-menu source="menu" menu="main" :depth="2" :images="true" :columns="3" class="fs-mega" id="fs-mega" :label="__('furnishop::theme.menu')">
                 <x-slot name="brand">
-                    <a class="fs-mega__brand font-serif text-[22px] font-semibold tracking-[-0.02em] text-obsidian-ink" href="{{ $home }}" aria-label="{{ $storeName }} Home">
+                    <a class="fs-mega__brand" href="{{ $home }}" aria-label="{{ $storeName }} Home">
                         @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
                             <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
                         @else
@@ -137,7 +137,7 @@
         </div>
 
         {{-- Centered wordmark --}}
-        <a class="fs-logo justify-self-center font-serif text-[22px] md:text-[24px] font-semibold tracking-[-0.02em] text-obsidian-ink" href="{{ $home }}" aria-label="{{ $storeName }} Home" @if (cms_page()?->home) aria-current="page" @endif>
+        <a class="fs-logo" href="{{ $home }}" aria-label="{{ $storeName }} Home" @if (cms_page()?->home) aria-current="page" @endif>
             @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
                 <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
             @else
@@ -146,7 +146,7 @@
         </a>
 
         {{-- Right icon actions --}}
-        <div class="fs-header__right flex items-center justify-end gap-2 sm:gap-3">
+        <div class="fs-header__right">
             <a href="{{ $siteSearchUrl }}" class="fs-icon-btn" data-fs-search-toggle aria-expanded="false" aria-controls="fs-header-search" aria-label="{{ __('commerce::storefront.theme.search') }}">
                 <span class="material-symbols-outlined text-[20px]">search</span>
             </a>

@@ -19,14 +19,14 @@
     $minimal = request()->routeIs('commerce.cart', 'commerce.cart.*', 'commerce.checkout', 'commerce.checkout.*');
 @endphp
 
-<footer class="fs-footer border-t border-outline-variant/70 bg-bone-surface">
+<footer class="fs-footer">
     <div class="fs-footer__container">
         @unless ($minimal)
         <div @class(['fs-footer__main', 'fs-footer__main--with-menu' => $footerMenu !== []])>
             <div class="fs-footer__identity">
-                <span class="font-serif text-[22px] font-semibold text-obsidian-ink">{{ $storeName }}</span>
+                <span class="fs-footer__name">{{ $storeName }}</span>
                 @if (filled($footer['text'] ?? null))
-                    <div class="fs-footer__sub text-[13px] text-on-surface-variant">{!! $footer['text'] !!}</div>
+                    <div class="fs-footer__sub">{!! $footer['text'] !!}</div>
                 @endif
                 <address class="fs-footer__contact">
                     <span>Jl. Ir. H. Juanda No. 108, Dago, Bandung 40135</span>
@@ -48,7 +48,7 @@
                             @if ($col['children'] !== [])
                                 <ul>
                                     @foreach ($col['children'] as $child)
-                                        <li><a class="text-[13px] text-obsidian-ink hover:text-vermilion transition-colors duration-150" href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif>{{ $child['label'] }}</a></li>
+                                        <li><a class="fs-footer__link" href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif>{{ $child['label'] }}</a></li>
                                     @endforeach
                                 </ul>
                             @endif

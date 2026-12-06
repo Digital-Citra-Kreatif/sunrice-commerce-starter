@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Usage: bin/check-html-budget BASE_URL PATH... — prints each page's compressed HTML size (gzip and brotli,
+# as the server sends them) and fails when one is over HTML_BUDGET bytes (default 13000; the first network
+# round trip carries ~14.6 KB including headers, see docs/performance.md "The HTML fits the first round trip").
+set -u
+base=${1:?base URL}; shift
+budget=${HTML_BUDGET:-13000}
+status=0
+for path in "$@"; do
+    gz=$(curl -s -H 'Accept-Encoding: gzip' "$base$path" | wc -c)
+    br=$(curl -s -H 'Accept-Encoding: br' "$base$path" | wc -c)
+    verdict=ok
+    if [ "$gz" -gt "$budget" ] || [ "$br" -gt "$budget" ]; then verdict="OVER $budget"; status=1; fi
+    printf '%-40s gzip %6d  br %6d  %s\n' "$path" "$gz" "$br" "$verdict"
+done
+exit $status

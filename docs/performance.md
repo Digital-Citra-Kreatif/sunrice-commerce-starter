@@ -17,7 +17,7 @@ Desktop should be 95 or more. Total blocking time is usually 0–20 ms because t
 ### 1. Fonts never block the first paint
 
 - **Self-host every web font** in `stores/{slug}/public/fonts/` (published to `public/vendor/{slug}/fonts`). Don't link Google Fonts or any other font CDN: the CSS is a render-blocking request to another origin, followed by a second connection for the files. On Furnishop that cost about 750 ms on mobile before anything painted.
-- Declare the faces in an inline `<style>` in the layout's `starter.fonts` section, with the `unicode-range` subsets Google Fonts serves (usually `latin` and `latin-ext`). Use a variable font with one `font-weight` range (`400 700`) instead of one file per weight.
+- Declare the faces in an inline `<style>` in the layout's `starter.fonts` section (or, as Furnishop does since Commerce 0.6.35, in the store's stylesheet with content-hash `?v=` matching the preloads, which keeps ~0.5 KB out of every page), with the `unicode-range` subsets Google Fonts serves (usually `latin` and `latin-ext`). Use a variable font with one `font-weight` range (`400 700`) instead of one file per weight.
 - **Version every font URL** with `?v={{ filemtime(...) }}` in both the preload and the `@font-face`, like the stylesheets. Static files are cached for a month, so a regenerated icon subset under the same name keeps the old file in browsers, and a new icon shows as its name ("IOS_SHARE") until the cache expires.
 - **Preload only the file the first screen needs** (normally the `latin` text font), with `as="font" type="font/woff2" crossorigin`.
 - Text fonts use `font-display: swap`.
@@ -68,6 +68,23 @@ Desktop should be 95 or more. Total blocking time is usually 0–20 ms because t
 - Ship one built stylesheet per store (Tailwind output committed to `public/`) after Commerce's `commerce.css`. Don't add a second framework or a CDN stylesheet.
 - Scripts are `defer` (or at the end of the body), small, and only for presentation. No sliders, animation libraries, analytics or chat widgets in a starter's layout. A host adds its own tracking.
 - Static files under `public/vendor/{slug}` are versioned with `?v={{ filemtime(...) }}`, so hosts can cache them for a year (see [Production server checklist](#production-server-checklist)).
+
+### 5. The HTML fits the first round trip (~14 KB)
+
+Lighthouse's mobile run (and a phone on a new connection) gets about **14.6 KB in the first network round trip**, headers and cookies included. A bigger document costs a whole extra round trip before the stylesheet even starts: Furnishop's product page fell from 99–100 to 97 when its HTML grew from 12.6 to 18.6 KB. **Budget: every page under 13 KB compressed** (brotli as browsers get it; gzip under 13 KB too), measured on the page with the most variants, reviews and the longest description:
+
+```bash
+bin/check-html-budget https://furnishop.stag.demo-ku.com /products/senja-sofa /products/kala-lounge-chair / /products
+```
+
+It prints each page's gzip and brotli size and exits non-zero when one is over (`HTML_BUDGET` bytes, default 13000), so it can run in CI against a deployed demo. What keeps Furnishop under it:
+
+- Below-the-fold parts load as the shopper scrolls near them: the product page wraps the reviews and "Pairs well with" in `<x-commerce::deferred>` (Commerce ≥ 0.6.35, its `docs/performance.md`). Description, specifications, price and the buy form stay in the HTML.
+- No inline `<style>`/`<script>` in the layout: the font faces live in `furnishop.css` with content-hash versions (`bin/stamp-font-versions.mjs` runs after `npm run build:furnishop`; the layout's preloads compute the same hash), the variant picker script is in `furnishop.js`.
+- The header and footer carry one class per element; their Tailwind utilities are applied in `furnishop.css` (`@layer utilities { .fs-header { @apply … } }`), not repeated in every page.
+- `CompactHtml` drops template indentation.
+
+Furnishop's Senja Sofa (6 variants, 5 reviews): 14.9 KB gzip / 13.1 KB brotli before Commerce 0.6.35, 12.3 / 11.2 KB after.
 
 ## Production server checklist
 

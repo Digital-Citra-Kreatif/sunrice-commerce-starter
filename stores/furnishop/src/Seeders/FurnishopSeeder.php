@@ -1471,7 +1471,31 @@ class FurnishopSeeder extends Seeder
      */
     protected function productImage(string $name, string $alt): int
     {
-        return $this->asset($name, self::storePath("resources/images/products/{$name}.webp"), $alt);
+        return $this->asset($name, self::storePath("resources/images/products/{$name}.webp"), self::productPhotoAlt($name) ?? $alt);
+    }
+
+    /**
+     * What a product photo shows, from its file name: "{code}-{finish}" is "Senja Sofa in Sage Linen",
+     * "{code}-{angle}" is "Senja Sofa, front view". Category tiles reuse product photos and are seeded
+     * first, so the photo's alt text must not be the category's name ("Sofas"): the product page's
+     * gallery, its lightbox and its share image read it.
+     */
+    public static function productPhotoAlt(string $name): ?string
+    {
+        [$code, $rest] = array_pad(explode('-', $name, 2), 2, '');
+        foreach (self::catalog() as $product) {
+            if (strtolower($product['code']) !== $code) {
+                continue;
+            }
+            if (isset(self::finishes()[$rest])) {
+                return "{$product['title']} in ".self::finishes()[$rest]['label'];
+            }
+            if (isset($product['angles'][$rest])) {
+                return "{$product['title']}, {$product['angles'][$rest]}";
+            }
+        }
+
+        return null;
     }
 
     /**

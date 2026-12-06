@@ -11593,3 +11593,119 @@ html.commerce-site .commerce-subtotal__saving:empty {
 html.commerce-site .commerce-tiers__next {
     display: none !important;
 }
+
+/* Sticky buy bar from 768px (tablet + desktop): one calm row lined up with the page.
+   Left: photo, name, then "Finish · price" on the second line (no price floating mid-bar).
+   Right: a compact stepper and Add to cart, both 44px tall. */
+@media (min-width: 768px) {
+    html.commerce-site .commerce-buy-bar--summary {
+        gap: 32px;
+        padding-block: 10px;
+    }
+
+    html.commerce-site .commerce-buy-bar__summary {
+        display: grid;
+        grid-template-columns: 44px auto auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        column-gap: 12px;
+        row-gap: 2px;
+        align-items: center;
+    }
+
+    html.commerce-site .commerce-buy-bar__image {
+        grid-row: 1 / span 2;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+    }
+
+    html.commerce-site .commerce-buy-bar__text {
+        display: contents;
+    }
+
+    html.commerce-site .commerce-buy-bar__title {
+        grid-column: 2 / -1;
+        grid-row: 1;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    html.commerce-site .commerce-buy-bar__variant {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: 13px;
+        line-height: 1.3;
+    }
+
+    html.commerce-site .commerce-buy-bar__variant:not(:empty)::after {
+        content: "·";
+        margin-inline-start: 8px;
+        color: var(--commerce-line-strong, #bdb8af);
+    }
+
+    html.commerce-site .commerce-buy-bar__price {
+        grid-column: 3;
+        grid-row: 2;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    html.commerce-site .commerce-buy-bar__price .commerce-price {
+        gap: 6px;
+        align-items: baseline;
+    }
+
+    html.commerce-site .commerce-buy-bar__price .commerce-price__compare {
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    html.commerce-site .commerce-buy-bar--summary .commerce-buy-bar__controls {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 10px;
+        width: auto;
+        max-width: none;
+        margin-inline: auto 0;
+    }
+
+    html.commerce-site .commerce-buy-bar .commerce-stepper {
+        height: 44px;
+    }
+
+    html.commerce-site .commerce-buy-bar .commerce-stepper input[type=number] {
+        width: 40px;
+        min-height: 44px;
+    }
+
+    html.commerce-site .commerce-buy-bar .commerce-stepper__button {
+        width: 36px;
+        min-height: 44px;
+    }
+
+    html.commerce-site .commerce-buy-bar--summary .commerce-add__button {
+        width: auto;
+        min-width: 200px;
+        min-height: 44px;
+        padding: 0 28px;
+        border-radius: 999px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+}
+
+/* Tablet: the struck-through price goes, so the name keeps its room. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    html.commerce-site .commerce-buy-bar__price .commerce-price__compare {
+        display: none;
+    }
+
+    html.commerce-site .commerce-buy-bar--summary .commerce-add__button {
+        min-width: 160px;
+        padding: 0 22px;
+    }
+}

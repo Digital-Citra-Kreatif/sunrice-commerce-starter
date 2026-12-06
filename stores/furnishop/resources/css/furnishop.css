@@ -11587,3 +11587,9 @@ html.commerce-site .commerce-subtotal__saving {
 html.commerce-site .commerce-subtotal__saving:empty {
     display: none;
 }
+
+/* Bulk table: no sentence under it. The marked row and the live subtotal say it all; hidden at every
+   quantity, so nothing above the stepper changes height. */
+html.commerce-site .commerce-tiers__next {
+    display: none !important;
+}

@@ -109,6 +109,8 @@ The tested baseline is Laravel 13.45.0, PHP 8.4.1, Sunrice Admin 0.8.5, CMS 0.8.
 | 0.6 | Supported, with Account 0.3. |
 | 0.5 | Not supported by this version. Pin the package to a commit from before the switch to Commerce's components (it requires Commerce `^0.5.0`). |
 
+The package also requires the payment and courier integrations Henry chose for the stores: Midtrans (`sunrice/commerce-midtrans` `^0.3`, primary), Xendit (`sunrice/commerce-xendit` `^0.2`, backup) and Biteship (`sunrice/commerce-biteship` `^0.4`). They install switched off: without their `.env` keys the payment methods are hidden at checkout, no Biteship rates are quoted, and the health card says "Not configured". Each package's `docs/setup.md` lists the sandbox keys, the webhook URL to paste in its dashboard and the go-live checklist; put Midtrans before Xendit in Settings → Store → Payments so Xendit is offered as the fallback.
+
 The package also requires `spatie/laravel-responsecache` (`^8.4`), so Sunrice CMS's whole-page cache can be switched on without a Composer change. It does nothing until `SUNRICE_PAGE_CACHE=true` or Settings → Cache turns it on; see the [production server checklist](docs/performance.md#production-server-checklist).
 
 Furnishop's account templates use Account 0.3, and the stores are tested on it, so the package requires `^0.3` although Commerce 0.6 still accepts Account 0.2.

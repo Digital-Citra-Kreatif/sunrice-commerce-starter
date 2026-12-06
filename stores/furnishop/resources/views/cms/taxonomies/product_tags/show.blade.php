@@ -19,5 +19,7 @@
         'pageTitle' => $pageTitle,
         'eyebrow' => 'Tags',
         'shopUrl' => $shopUrl,
+        // The page's own brand/tag is the listing itself, not a filter: no ticked box, chip or count.
+        'without' => 'tag',
     ])
 @endsection

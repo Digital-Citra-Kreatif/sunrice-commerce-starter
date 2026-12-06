@@ -2,7 +2,7 @@
 @php($S = \Sunrice\Commerce\Orders\OrderStatus::class)
 <aside class="commerce-order__side">
     <dl class="commerce-order__states">
-        <div><dt>{{ __('commerce::checkout.order.status') }}</dt><dd><span class="commerce-status commerce-status--{{ $S::shopperStatus($order) }}">{{ $S::shopperLabel($order) }}</span></dd></div>
+        <div><dt>{{ __('commerce::checkout.order.status') }}</dt><dd><span class="commerce-status commerce-status--{{ $S::shopperStatus($order) }}">{{ $S::shopperLabel($order) }}</span>@if ($cancelledText = $S::shopperCancellationText($order))<small class="commerce-order__cancelled">{{ $cancelledText }}</small>@endif</dd></div>
         @unless ($order->isQuote())
             <div><dt>{{ __('commerce::checkout.order.payment') }}</dt><dd>{{ $S::shopperPayment($order) }}</dd></div>
             @if ($delivery = $S::shopperFulfillment($order))<div class="commerce-order__delivery commerce-order__delivery--{{ $delivery['state'] }}"><dt>{{ $delivery['label'] }}</dt><dd>{{ $delivery['text'] }}</dd></div>@endif

@@ -2737,6 +2737,17 @@ body.fs-is-home .fs-header::before {
     color: #824429;
 }
 
+/* The core error icon sits in the left padding: keep room for it (Furnishop's padding above
+   would otherwise put the icon on top of the first word), centred on the first line. */
+.commerce-site .commerce-message--error {
+    padding-left: 44px;
+}
+
+.commerce-site .commerce-message--error::before {
+    left: 18px;
+    top: calc(13px + (1lh - 16px) / 2);
+}
+
 .commerce-site .commerce-empty {
     border-radius: 20px;
     border: 1px solid var(--commerce-line);

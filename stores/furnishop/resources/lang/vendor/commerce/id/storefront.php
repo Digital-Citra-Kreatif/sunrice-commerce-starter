@@ -12,6 +12,11 @@ return [
         // Bulk prices count every finish of a piece together (Commerce 0.6.37).
         'tier_next_any' => 'Tambah :count lagi (finishing apa saja), jadi :price per pcs (hemat :percent)',
     ],
+    'product' => [
+        // The live subtotal: just the total, the saving beside it (Commerce >= 0.6.44).
+        'subtotal_many' => ':total',
+        'subtotal_saving' => 'Hemat :amount',
+    ],
     'theme' => [
         // The cart summary's two assurances.
         'shipping_estimate' => 'Pengiriman dan penataan di Jawa & Bali.',

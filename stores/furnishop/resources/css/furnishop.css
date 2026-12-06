@@ -11570,3 +11570,20 @@ html.commerce-site .commerce-bundle-contents__items {
         max-width: none;
     }
 }
+
+/* Live subtotal, terse: "Subtotal Rp10.530.000  Save Rp1.170.000" on one line. */
+html.commerce-site .commerce-subtotal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+}
+
+html.commerce-site .commerce-subtotal__line,
+html.commerce-site .commerce-subtotal__saving {
+    margin: 0;
+}
+
+html.commerce-site .commerce-subtotal__saving:empty {
+    display: none;
+}

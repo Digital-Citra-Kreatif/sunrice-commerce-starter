@@ -8,7 +8,7 @@
         "laravel/framework": "^13.0",
         "spatie/laravel-responsecache": "^8.4",
         "sunrice/account": "^0.3",
-        "sunrice/commerce": "^0.6.60",
+        "sunrice/commerce": "^0.6.62",
         "sunrice/commerce-biteship": "^0.4",
         "sunrice/commerce-midtrans": "^0.3",
         "sunrice/commerce-xendit": "^0.2"

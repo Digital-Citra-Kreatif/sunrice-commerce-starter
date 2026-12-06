@@ -11472,3 +11472,101 @@ html.commerce-site .commerce-flash-sales__name {
     font-weight: 600;
     color: #161412;
 }
+
+/* Bundles (Commerce >= 0.6.38): the saving under the price row, the set's pieces with their finish choices above the
+   quantity, a bag line's folded contents and "Buy it as a set and save" on a piece's own page. Quiet emphasis only:
+   the saving in the store's muted green, hairlines, no filled bars or outlined pills. */
+html.commerce-site {
+    --commerce-bundle-save: var(--commerce-ok);
+    --commerce-bundle-thumb: 64px;
+}
+html.commerce-site .fs-pdp-purchase .commerce-bundle-deal {
+    margin: 6px 0 0;
+    gap: 2px 6px;
+    font-size: 14px;
+}
+html.commerce-site .commerce-bundle-deal__save {
+    font-weight: 600;
+}
+html.commerce-site .fs-pdp-purchase .commerce-bundle-offer {
+    margin: 20px 0 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--commerce-line);
+}
+html.commerce-site .commerce-bundle-offer__title,
+html.commerce-site .commerce-bundle-sets__title {
+    font-family: var(--commerce-font);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+html.commerce-site .commerce-bundle-offer__items {
+    gap: 14px;
+}
+html.commerce-site .commerce-bundle-offer__thumb,
+html.commerce-site .commerce-bundle-sets__thumb {
+    border-radius: 12px;
+    background: var(--commerce-surface);
+}
+html.commerce-site .commerce-bundle-offer__name {
+    font-weight: 500;
+    font-size: 14.5px;
+}
+html.commerce-site .commerce-bundle-offer__qty {
+    color: var(--commerce-muted);
+    font-weight: 400;
+}
+/* The finish choice: the store's one field shape (12px corners, ~44px), a small label-free select. */
+html.commerce-site .commerce-bundle-offer__choice select {
+    max-width: 260px;
+    min-height: 44px;
+    padding: 0 36px 0 12px;
+    border: 1px solid var(--commerce-line);
+    border-radius: 12px;
+    background: var(--commerce-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+    color: var(--commerce-ink);
+    font-size: 14px;
+    -webkit-appearance: none;
+    appearance: none;
+}
+html.commerce-site .commerce-bundle-offer__choice select:focus-visible {
+    outline: none;
+    border-color: var(--commerce-ink);
+    box-shadow: 0 0 0 1px var(--commerce-ink);
+}
+html.commerce-site .commerce-bundle-offer__unavailable {
+    color: var(--commerce-warn);
+}
+/* Listing cards: "Set · Save 12%" in the sold-out badge's pill, the saving's green. */
+.fs-card__badge--set {
+    color: var(--commerce-ok);
+    letter-spacing: .04em;
+}
+/* A piece's page: the sets it belongs to, as plain rows under the buying block. */
+html.commerce-site .fs-pdp-summary .commerce-bundle-sets {
+    margin: 24px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--commerce-line);
+}
+html.commerce-site .commerce-bundle-sets__list {
+    gap: 10px;
+}
+html.commerce-site .commerce-bundle-sets__name {
+    font-weight: 500;
+}
+/* Bag, drawer and checkout: "7 pieces in this set" folds the set's contents. */
+html.commerce-site .commerce-bundle-contents {
+    font-size: 13px;
+}
+html.commerce-site .commerce-bundle-contents summary {
+    min-height: 28px;
+}
+html.commerce-site .commerce-bundle-contents__items {
+    color: var(--commerce-muted);
+}
+@media (max-width: 63.98rem) {
+    html.commerce-site .commerce-bundle-offer__choice select {
+        max-width: none;
+    }
+}

@@ -21,6 +21,8 @@
     $maxSwatches = 4;
     // "Sold out" only when no finish can be bought (every variant out of stock, none on backorder).
     $soldOut = $card?->soldOut() ?? false;
+    // A set that saves against its pieces bought separately: "Set · Save 12%" (Commerce >= 0.6.37).
+    $setSavings = $card?->bundleSavings();
 
     /** @var array<int, array{label: string, hex: string, url: string|null, image: string|null}> $swatches */
     $swatches = [];
@@ -59,6 +61,8 @@
         </a>
         @if ($soldOut)
             <span class="fs-card__badge fs-card__badge--sold-out">{{ __('furnishop::theme.sold_out_badge') }}</span>
+        @elseif ($setSavings !== null)
+            <span class="fs-card__badge fs-card__badge--set">{{ $setSavings['percent'] > 0 ? __('commerce::storefront.bundle.badge', ['percent' => $setSavings['percent']]) : __('commerce::storefront.bundle.badge_plain') }}</span>
         @elseif ($onSale && ($percentOff = $card->percentOff()) !== null)
             {{-- Commerce 0.6.43: how much is off, in the Sold out badge's spot and style. --}}
             <span class="fs-card__badge fs-card__badge--sale">{{ __('commerce::storefront.price.percent_off', ['percent' => $percentOff]) }}</span>

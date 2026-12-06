@@ -110,6 +110,7 @@ class FurnishopSeeder extends Seeder
         $this->settings();
         $this->taxonomies();
         $this->products();
+        $this->bundles();
         $this->shipping();
         $this->payments();
         $this->promotions();
@@ -290,7 +291,7 @@ class FurnishopSeeder extends Seeder
             ],
         ]);
 
-        foreach (['cart', 'checkout', 'orders', 'wishlist', 'compare', 'reviews', 'vouchers', 'variants', 'accounts'] as $feature) {
+        foreach (['cart', 'checkout', 'orders', 'wishlist', 'compare', 'reviews', 'vouchers', 'variants', 'accounts', 'bundles'] as $feature) {
             app(ToggleFeature::class)->handle($feature, true);
         }
 
@@ -993,6 +994,89 @@ class FurnishopSeeder extends Seeder
         }
 
         $this->relateProducts($catalog, $entries);
+    }
+
+    /**
+     * Showcase sets (Commerce >= 0.6.37 bundles): pieces bought together for less than separately, the shopper picking
+     * each piece's finish (and size) on the set's page. Priced from the pieces, so they follow the catalogue's prices.
+     *
+     * @return list<array{sku: string, title: string, category: string, scene: string, pricing: string, value: int, items: list<array{0: string, 1: int}>, excerpt: string, description: string}>
+     */
+    public static function sets(): array
+    {
+        return [
+            [
+                'sku' => self::SKU_PREFIX.'SET-DINING',
+                'title' => 'Surya Dining Set',
+                'category' => 'dining',
+                'scene' => 'dining',
+                'pricing' => 'percent_off',
+                'value' => 1200, // 12% off the pieces
+                'items' => [[self::SKU_PREFIX.'DIN01-NATE-160CM', 1], [self::SKU_PREFIX.'DIN02-NATE', 6]],
+                'excerpt' => 'The Surya table with six Aruna chairs, 12% less than buying the pieces separately. Pick the finish and length.',
+                'description' => '<p>Everything for a dining room for six: the solid teak Surya table and six Aruna chairs with upholstered seats. Choose natural or smoked teak for the table and the chairs, and a longer table if you seat more people at the ends.</p>',
+            ],
+            [
+                'sku' => self::SKU_PREFIX.'SET-BEDROOM',
+                'title' => 'Teduh Bedroom Set',
+                'category' => 'bedroom',
+                'scene' => 'bedroom',
+                'pricing' => 'amount_off',
+                'value' => 2000000, // Rp 2.000.000 off the pieces
+                'items' => [[self::SKU_PREFIX.'BED01-NATE-QUEEN', 1], [self::SKU_PREFIX.'BED02-NATE', 2]],
+                'excerpt' => 'The Teduh bed with a Rimba bedside table on each side, Rp 2.000.000 less than separately.',
+                'description' => '<p>The low teak Teduh platform bed with a pair of Rimba bedside tables. Pick queen or king, and natural or smoked teak for the bed and the tables.</p>',
+            ],
+            [
+                'sku' => self::SKU_PREFIX.'SET-LIVING',
+                'title' => 'Senja Living Set',
+                'category' => 'living-room',
+                'scene' => 'living-room',
+                'pricing' => 'percent_off',
+                'value' => 1000, // 10% off the pieces
+                'items' => [[self::SKU_PREFIX.'SOF01-OALI-3SEATER', 1], [self::SKU_PREFIX.'TBL01-TR', 1]],
+                'excerpt' => 'The Senja sofa with the Lembah travertine coffee table, 10% less than separately.',
+                'description' => '<p>The Senja sofa in the linen and size you choose, with the honed travertine Lembah coffee table in front of it.</p>',
+            ],
+        ];
+    }
+
+    /** Seeds sets(): skipped once they exist, or while a piece is missing. */
+    protected function bundles(): void
+    {
+        foreach (self::sets() as $idx => $set) {
+            if (Variant::query()->where('sku', $set['sku'])->exists()) {
+                continue;
+            }
+            $items = [];
+            $gallery = [$this->scene($set['scene'], $set['title'].' in a furnished room')];
+            foreach ($set['items'] as [$sku, $quantity]) {
+                $variant = Variant::query()->with('product')->where('sku', $sku)->first();
+                if ($variant === null) {
+                    continue 2;
+                }
+                $items[] = ['variant_id' => $variant->id, 'quantity' => $quantity, 'choose' => true];
+                if ($variant->image_asset_id !== null) {
+                    $gallery[] = (int) $variant->image_asset_id;
+                }
+            }
+            $value = [
+                'type' => 'bundle',
+                'featured' => false,
+                'variants' => [['id' => 'set', 'sku' => $set['sku'], 'price' => 0, 'track_stock' => false]],
+                'bundle' => ['pricing' => $set['pricing'], 'value' => $set['value'], 'items' => $items],
+            ];
+            $data = [
+                'excerpt' => $set['excerpt'],
+                'description' => $set['description'],
+                'gallery' => array_values(array_unique($gallery)),
+            ];
+            $terms = [
+                config('commerce.catalog.category_taxonomy', 'product_categories').'/'.$set['category'],
+                config('commerce.catalog.brand_taxonomy', 'brands').'/furnishop',
+            ];
+            $this->productEntry($set['title'], $value, $data, $terms, now()->subDays(3)->subMinutes($idx));
+        }
     }
 
     /**

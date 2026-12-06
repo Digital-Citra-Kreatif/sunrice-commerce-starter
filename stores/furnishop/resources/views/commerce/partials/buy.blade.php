@@ -5,6 +5,8 @@
     sits right above the quantity and Add to cart: one low-stock message, where the shopper decides
     (Commerce 0.6.21 drops the limit line's repeat of it). A sold-out finish shows Commerce's sold-out
     block (partials.sold-out, with the back-in-stock form) in their place.
+    A bundle (Commerce >= 0.6.37): the saving under the price row, then the set's pieces with their
+    finish choices right above the quantity and Add to cart.
 --}}
 @php($default = $product->defaultVariant())
 @if ($product->isVariable() && isset($errors) && $errors->hasAny(['variant', 'email']))
@@ -14,12 +16,17 @@
 @if ($product->price['isRange'] && ! request()->filled('variant') && ! old('variant'))
     @php($variantPrice = null)
 @endif
+@php($bundleOffer = $product->isBundle() ? app(\Sunrice\Commerce\Catalog\BundleOffers::class)->for($product, is_array($bundleChoices = old('bundle', request()->query('bundle'))) ? $bundleChoices : null) : null)
+@if (($bundleOffer['price'] ?? null) !== null && ! $product->price['hidden'])
+    @php($variantPrice = ['price_formatted' => app(\Sunrice\Commerce\Support\MoneyFormatter::class)->format($bundleOffer['price']), 'compare_at' => $product->price['compareFormatted']])
+@endif
 <div @class(['commerce-buy', 'commerce-buy--sold-out' => $product->cta['type'] === 'cart' && $product->variantSoldOut($default)]) data-commerce-product="{{ $product->id() }}">
     {{-- Price with its badges (Sale) on one line, above the fold. --}}
     <div class="fs-pdp-price-row">
-        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.price'), ['variantPrice' => $variantPrice, 'updateVariantPrice' => $product->isVariable()])
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.price'), ['variantPrice' => $variantPrice, 'updateVariantPrice' => $product->isVariable() || ($bundleOffer['selectable'] ?? false)])
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.badges'), ['variantPrice' => $variantPrice])
     </div>
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.bundle-savings'))
     @if (commerce_feature('reviews') && $product->product->rating_count > 0)
         {{-- The rating the reviews section (partials.reviews) summarises; links down to it. --}}
         @php($ratingAverage = (float) $product->product->rating_average)
@@ -70,6 +77,7 @@
                         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.field-error'), ['name' => 'gift_card.message'])</label>
                 </fieldset>
             @endif
+            @include(\Sunrice\Commerce\Storefront\Layout::view('partials.bundle-items'), ['choose' => true])
             {{-- "Only 2 left" (or "Available on backorder") right above the quantity and Add to cart. --}}
             @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
             @include(\Sunrice\Commerce\Storefront\Layout::view('product.buy-controls'))
@@ -96,6 +104,7 @@
             <div class="commerce-add">@include(\Sunrice\Commerce\Storefront\Layout::view('partials.variant-picker'))</div>
         @endif
         {{ $sizeGuide ?? '' }}
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.bundle-items'), ['choose' => false])
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock'))
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.cta'))
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.stock-alert'))

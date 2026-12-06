@@ -11709,3 +11709,17 @@ html.commerce-site .commerce-tiers__next {
         padding: 0 22px;
     }
 }
+
+/* Same soft stepper in the bar at every width (desktop had a bordered one). */
+@media (min-width: 768px) {
+    html.commerce-site .commerce-buy-bar .commerce-stepper {
+        border: 0;
+        border-radius: 999px;
+        background: var(--commerce-surface);
+    }
+
+    html.commerce-site .commerce-buy-bar .commerce-stepper :is(input, button) {
+        border: 0;
+        background: transparent;
+    }
+}

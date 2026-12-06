@@ -41,6 +41,7 @@ use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Structure\StructureImporter;
 use Sunrice\Cms\Support\Locales;
 use Sunrice\Commerce\Catalog\Actions\ScaffoldStore;
+use Sunrice\Commerce\Catalog\Models\Product;
 use Sunrice\Commerce\Catalog\Models\Variant;
 use Sunrice\Commerce\Customers\Actions\SaveAddress;
 use Sunrice\Commerce\Customers\Models\Customer;
@@ -49,7 +50,9 @@ use Sunrice\Commerce\Loyalty\Actions\SaveLoyaltyRule;
 use Sunrice\Commerce\Loyalty\Models\LoyaltyRule;
 use Sunrice\Commerce\Marketing\Actions\SaveCampaign;
 use Sunrice\Commerce\Marketing\Models\Campaign;
+use Sunrice\Commerce\Promotions\Actions\SaveFlashSale;
 use Sunrice\Commerce\Promotions\Actions\SaveVoucher;
+use Sunrice\Commerce\Promotions\FlashSales\FlashSale;
 use Sunrice\Commerce\Promotions\Vouchers\Voucher;
 use Sunrice\Commerce\Reviews\Models\Review;
 use Sunrice\Commerce\Reviews\ProductRating;
@@ -112,6 +115,7 @@ class FurnishopSeeder extends Seeder
         $this->promotions();
         $this->automations();
         $this->loyalty();
+        $this->flashSales();
         $this->pages();
         $this->menus();
         $this->customerAndReviews();
@@ -1288,6 +1292,60 @@ class FurnishopSeeder extends Seeder
         @unlink((string) $tmp);
 
         return $media->id;
+    }
+
+    /**
+     * Showcase flash sales (Commerce 0.6.37): one running for a week (living room and bedroom pieces, with caps
+     * so the product pages show "Only N left at this price" and a sold bar once orders come in) and one
+     * announced two days ahead (countdown + "Remind me"). Times are midnight and 22:00 in the store's timezone.
+     * Seeded once: an install that already has a FURNI- sale keeps its own.
+     */
+    public function flashSales(): void
+    {
+        if (! commerce_feature('flash_sales') || FlashSale::query()->where('slug', 'like', 'furni-%')->exists()) {
+            return;
+        }
+        $products = fn (array $titles): array => Product::query()->whereNull('removed_at')
+            ->whereIn('entry_id', EntryTranslation::query()->whereIn('title', $titles)->select('entry_id'))
+            ->get()->keyBy(fn (Product $product) => EntryTranslation::query()->where('entry_id', $product->entry_id)->whereIn('title', $titles)->value('title'))->all();
+        $item = fn (?Product $product, int $percent, ?int $cap, ?int $perCustomer = null): ?array => $product === null ? null : [
+            'target' => [['type' => 'product', 'id' => $product->id]], 'discount_type' => 'percent_off', 'percent' => $percent,
+            'quantity_limit' => $cap, 'per_customer_limit' => $perCustomer,
+        ];
+        $local = now(config('app.timezone'));
+        $save = app(SaveFlashSale::class);
+        $running = $products(['Kala Lounge Chair', 'Lembah Coffee Table', 'Rimba Bedside Table']);
+        $upcoming = $products(['Teduh Bed', 'Bumi Reading Armchair']);
+        $sales = [
+            [
+                'name' => 'Year-End Flash Sale', 'slug' => 'furni-year-end', 'badge' => 'Flash sale',
+                'description' => ['en' => 'A week of quiet savings on pieces for the living room and bedroom, while the sale stock lasts.',
+                    'id' => 'Seminggu harga spesial untuk ruang keluarga dan kamar tidur, selama stok flash sale masih ada.'],
+                'dates' => ['start' => $local->copy()->startOfDay()->toIso8601String(), 'end' => $local->copy()->addDays(7)->setTime(22, 0)->toIso8601String()],
+                'items' => array_values(array_filter([
+                    $item($running['Kala Lounge Chair'] ?? null, 15, 6),
+                    $item($running['Lembah Coffee Table'] ?? null, 20, 5),
+                    $item($running['Rimba Bedside Table'] ?? null, 25, 8, 2),
+                ])),
+            ],
+            [
+                'name' => 'Bedroom Flash Sale', 'slug' => 'furni-bedroom', 'badge' => 'One day only',
+                'description' => ['en' => 'One day only: the Teduh bed and the Bumi reading armchair at their lowest price of the year.',
+                    'id' => 'Hanya sehari: ranjang Teduh dan kursi baca Bumi dengan harga terendah tahun ini.'],
+                'dates' => ['start' => $local->copy()->addDays(2)->startOfDay()->toIso8601String(), 'end' => $local->copy()->addDays(3)->startOfDay()->toIso8601String()],
+                'items' => array_values(array_filter([
+                    $item($upcoming['Teduh Bed'] ?? null, 15, 4, 1),
+                    $item($upcoming['Bumi Reading Armchair'] ?? null, 20, 4, 1),
+                ])),
+            ],
+        ];
+        foreach ($sales as $sale) {
+            if ($sale['items'] === []) {
+                continue;
+            }
+            $save->handle($save->blank(), [...$save->values($save->blank()), ...$sale, 'active' => true,
+                'show_countdown' => true, 'show_progress' => true, 'show_teaser' => true]);
+        }
     }
 
     protected function pages(): void

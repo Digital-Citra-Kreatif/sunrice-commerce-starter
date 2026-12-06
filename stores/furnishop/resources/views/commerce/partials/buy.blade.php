@@ -18,7 +18,7 @@
     {{-- Price with its badges (Sale) on one line, above the fold. --}}
     <div class="fs-pdp-price-row">
         @include(\Sunrice\Commerce\Storefront\Layout::view('partials.price'), ['variantPrice' => $variantPrice, 'updateVariantPrice' => $product->isVariable()])
-        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.badges'))
+        @include(\Sunrice\Commerce\Storefront\Layout::view('partials.badges'), ['variantPrice' => $variantPrice])
     </div>
     @if (commerce_feature('reviews') && $product->product->rating_count > 0)
         {{-- The rating the reviews section (partials.reviews) summarises; links down to it. --}}
@@ -34,18 +34,8 @@
     {{-- "Earn 1.095 points" (Commerce 0.6.42, loyalty module): quiet, under the price and rating. --}}
     @include(\Sunrice\Commerce\Storefront\Layout::view('partials.points-earn'))
     {{ $slot }}
-    @if ($product->flashSale)
-        <div class="commerce-flash" data-commerce-flash>
-            <strong>{{ $product->flashSale['badge'] ?: $product->flashSale['name'] }}</strong>
-            @if ($product->flashSale['countdown'])
-                {{ __('commerce::storefront.flash.ends_in') }} @include(\Sunrice\Commerce\Storefront\Layout::view('partials.countdown'), ['until' => $product->flashSale['ends_at']])
-            @endif
-            @if ($product->flashSale['sold_percent'] !== null)
-                <progress max="100" value="{{ $product->flashSale['sold_percent'] }}">{{ $product->flashSale['sold_percent'] }}%</progress>
-                <span>{{ __('commerce::storefront.flash.sold', ['sold' => $product->flashSale['sold'], 'limit' => $product->flashSale['limit']]) }}</span>
-            @endif
-        </div>
-    @endif
+    {{-- Commerce 0.6.37: the running or upcoming flash sale (countdown, sold · left, limit, Remind me). --}}
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.flash-block'))
 
     <x-commerce::slot name="product.after_price" :entry="$product->entry" :product="$product" />
 

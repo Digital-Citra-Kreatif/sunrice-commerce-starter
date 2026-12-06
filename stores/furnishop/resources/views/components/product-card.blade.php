@@ -4,7 +4,8 @@
     Swatches come from the first option whose terms have a `swatch` hex (as the
     package's own card and variant picker read them); choosing one shows that
     variant's image when it has one and links the card to it (?variant=<uid>).
-    A variable product with different prices shows "From <lowest>".
+    A variable product with different prices shows "From <lowest>". On sale: the old price struck
+    through and "-20%" on the photo; a flash sale adds its countdown under the price (Commerce 0.6.37).
     Usage: <x-furnishop::product-card :entry="$entry" />
 --}}
 @props(['entry'])
@@ -58,6 +59,9 @@
         </a>
         @if ($soldOut)
             <span class="fs-card__badge fs-card__badge--sold-out">{{ __('furnishop::theme.sold_out_badge') }}</span>
+        @elseif ($onSale && ($percentOff = $card->percentOff()) !== null)
+            {{-- Commerce 0.6.37: how much is off, in the Sold out badge's spot and style. --}}
+            <span class="fs-card__badge fs-card__badge--sale">{{ __('commerce::storefront.price.percent_off', ['percent' => $percentOff]) }}</span>
         @endif
 
         @if ($card && commerce_feature('wishlist') && \Illuminate\Support\Facades\Route::has('commerce.wishlist.add'))
@@ -93,6 +97,8 @@
                 {{ $priceLabel }}
                 @if ($onSale)<del class="fs-card__compare">{{ $card->price['compareFormatted'] }}</del>@endif
             </span>
+            {{-- Commerce 0.6.37: a running flash sale's countdown, or when an announced one starts. --}}
+            @include(\Sunrice\Commerce\Storefront\Layout::view('partials.flash-card'), ['product' => $card])
         @endif
         @if ($card)
             {{-- "Beli banyak hemat s.d. 10%" when bulk prices apply (Commerce 0.6.37, bulk-hint pattern). --}}

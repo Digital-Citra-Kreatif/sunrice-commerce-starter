@@ -209,6 +209,10 @@
             </section>
         @endif
 
+        {{-- The running flash sale, else the next announced one (Starts in + Remind me); nothing between sales
+             (Commerce 0.6.37: kept copies of this page expire the second a sale starts or ends). --}}
+        <x-commerce::flash-sale :upcoming="true" :limit="4" />
+
         @if ($featuredProducts->isNotEmpty())
             <section id="best-sellers" class="fs-home-section" aria-labelledby="best-sellers-title">
                 <div class="fs-home-section__head">

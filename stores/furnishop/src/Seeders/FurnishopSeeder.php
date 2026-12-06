@@ -286,7 +286,8 @@ class FurnishopSeeder extends Seeder
             'logo' => $this->emailLogo(),
             'address' => [
                 'line1' => 'Jl. Ir. H. Juanda No. 108, Dago',
-                'region' => ['country' => 'ID', 'province_code' => '32', 'city_code' => '32.73'],
+                // Coblong district: the Dago studio is also the Bandung warehouse couriers collect from.
+                'region' => ['country' => 'ID', 'province_code' => '32', 'city_code' => '32.73', 'district_code' => '32.73.02'],
                 'postal_code' => '40135',
             ],
         ]);
@@ -1125,7 +1126,10 @@ class FurnishopSeeder extends Seeder
 
     protected function shipping(): void
     {
-        if (ShippingZone::query()->where('name', 'Java & Bali')->exists()) {
+        $existing = ShippingZone::query()->where('name', 'Java & Bali')->first();
+        if ($existing !== null) {
+            $this->biteship($existing);
+
             return;
         }
 
@@ -1155,6 +1159,37 @@ class FurnishopSeeder extends Seeder
                 ['name' => 'Furnishop Dago', 'address' => self::SHOWROOM_ADDRESS, 'instructions' => 'Bring your order number. We help load your car. Open daily 09:00–19:00 WIB.'],
             ]],
         ]);
+        $this->biteship($java);
+    }
+
+    /**
+     * Live courier and cargo rates (sunrice/commerce-biteship), after the store's own delivery and
+     * pickup. Parcels leave from the store address (the Dago studio = the Bandung warehouse, postal
+     * code 40135), the courier asks for the store's name and landline. Couriers that take heavy,
+     * bulky pieces: JNE (trucking), J&T Cargo, Sentral Cargo, Lion Parcel (big pack), and Lalamove
+     * vans for same-day Bandung (quoted once the store and the customer have map coordinates).
+     * Made once; switched off until BITESHIP_API_KEY is set (no key = no rates anyway).
+     */
+    protected function biteship(ShippingZone $zone): void
+    {
+        if (! class_exists(\Sunrice\CommerceBiteship\BiteshipShipping::class) || $zone->methods()->where('type', 'biteship')->exists()) {
+            return;
+        }
+        $zone->methods()->create([
+            'type' => 'biteship',
+            'title' => ['en' => 'Courier and cargo (Biteship)'],
+            'active' => filled(config('commerce-biteship.api_key')),
+            'position' => (int) $zone->methods()->max('position') + 1,
+            'settings' => [
+                'couriers' => ['jne', 'jntcargo', 'sentralcargo', 'lion', 'lalamove'],
+                'booking' => 'manual',
+                'collection' => 'pickup',
+                'insurance' => true,
+                'label' => 'store',
+                'label_paper' => '10x15cm',
+                'category' => 'home_accessories',
+            ],
+        ]);
     }
 
     protected function payments(): void
@@ -1180,6 +1215,8 @@ class FurnishopSeeder extends Seeder
             'title' => ['en' => 'Pay on delivery'],
             'description' => ['en' => 'Jakarta, Banten and West Java only. Pay the delivery team by card or QRIS.'],
             'provinces' => ['31', '32', '36'],
+            // Our own team collects the money: never with Biteship couriers.
+            'shipping_methods' => ['weight', 'free', 'pickup'],
         ];
         $payments['order'] = ['bank_transfer', 'cod'];
         $settings->saveSection('payments', $payments);

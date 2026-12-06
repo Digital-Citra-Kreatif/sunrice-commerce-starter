@@ -49,7 +49,7 @@ Sign in as the demo customer `customer@example.com` with the password `password`
 
 ### Furnishop
 
-Sign in as the demo customer `customer@furnishop.test` with the password `password`, or create an account. Delivery and placement covers Java and Bali, free from Rp8.000.000, with pickup at the Dago showroom. Payment is by bank transfer or pay on delivery in Jakarta, Banten and West Java. `FURNI10` takes 10% off orders from Rp3.000.000. The demo installer leaves out Commerce's store-portal configuration, as the original app did; see the [Furnishop README](stores/furnishop/README.md#install).
+Sign in as the demo customer `customer@furnishop.test` with the password `password`, or create an account. Delivery and placement covers Java and Bali, free from Rp8.000.000, with pickup at the Dago showroom. A Biteship courier and cargo method follows them, switched off until `BITESHIP_API_KEY` is set. Payment is by bank transfer or pay on delivery in Jakarta, Banten and West Java. `FURNI10` takes 10% off orders from Rp3.000.000. The demo installer leaves out Commerce's store-portal configuration, as the original app did; see the [Furnishop README](stores/furnishop/README.md#install).
 
 ## Import into an existing Sunrice Commerce app
 

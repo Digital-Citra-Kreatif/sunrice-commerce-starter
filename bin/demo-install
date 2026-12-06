@@ -45,8 +45,8 @@ if [[ "$store" == sela ]]; then
 fi
 
 composer config repositories.sunrice-starter path "$starter_root"
-# The stores need Commerce 0.6.69 (or later 0.6) and Account 0.3. The starter itself is not on Packagist: it comes from the path repository above.
-composer require 'sunrice/commerce:^0.6.69' 'sunrice/account:^0.3' digital-citra-kreatif/sunrice-commerce-starter:@dev --no-interaction -W
+# The stores need Commerce 0.6.70 (or later 0.6) and Account 0.3. The starter itself is not on Packagist: it comes from the path repository above.
+composer require 'sunrice/commerce:^0.6.70' 'sunrice/account:^0.3' digital-citra-kreatif/sunrice-commerce-starter:@dev --no-interaction -W
 cp "$starter_root/demo/stubs/User.php" app/Models/User.php
 cp "$starter_root/demo/stubs/StorePanelProvider.php" app/Providers/StorePanelProvider.php
 if [[ "$store" == furnishop ]]; then

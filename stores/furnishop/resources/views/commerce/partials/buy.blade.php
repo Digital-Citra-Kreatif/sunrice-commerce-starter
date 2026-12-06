@@ -31,6 +31,8 @@
             <span class="fs-pdp-rating__count" aria-hidden="true">{{ trans_choice('commerce::storefront.reviews.count', $product->product->rating_count) }}</span>
         </a>
     @endif
+    {{-- "Earn 1.095 points" (Commerce 0.6.42, loyalty module): quiet, under the price and rating. --}}
+    @include(\Sunrice\Commerce\Storefront\Layout::view('partials.points-earn'))
     {{ $slot }}
     @if ($product->flashSale)
         <div class="commerce-flash" data-commerce-flash>

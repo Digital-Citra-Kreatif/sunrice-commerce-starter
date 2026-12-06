@@ -45,6 +45,8 @@ use Sunrice\Commerce\Catalog\Models\Variant;
 use Sunrice\Commerce\Customers\Actions\SaveAddress;
 use Sunrice\Commerce\Customers\Models\Customer;
 use Sunrice\Commerce\Features\Actions\ToggleFeature;
+use Sunrice\Commerce\Loyalty\Actions\SaveLoyaltyRule;
+use Sunrice\Commerce\Loyalty\Models\LoyaltyRule;
 use Sunrice\Commerce\Marketing\Actions\SaveCampaign;
 use Sunrice\Commerce\Marketing\Models\Campaign;
 use Sunrice\Commerce\Promotions\Actions\SaveVoucher;
@@ -109,6 +111,7 @@ class FurnishopSeeder extends Seeder
         $this->payments();
         $this->promotions();
         $this->automations();
+        $this->loyalty();
         $this->pages();
         $this->menus();
         $this->customerAndReviews();
@@ -1092,6 +1095,42 @@ class FurnishopSeeder extends Seeder
         ];
         $payments['order'] = ['bank_transfer', 'cod'];
         $settings->saveSection('payments', $payments);
+    }
+
+    /**
+     * Loyalty points (Commerce 0.6.42): 2% back on everything, 5% on sofas, at most 500.000 points an order,
+     * points expire after a year with a reminder 14 days before; spending from 10.000 points, at most 30% of
+     * an order, in whole thousands; 10.000 points for signing up and 5.000 for a review of a purchase. A
+     * "Double points weekend" rule is left switched off as an example to schedule.
+     */
+    protected function loyalty(): void
+    {
+        app(ToggleFeature::class)->handle('loyalty', true);
+        $settings = app(StoreSettings::class);
+        app(SaveStoreSettings::class)->handle('loyalty', [
+            ...$settings->section('loyalty'),
+            'earn_percent' => 2,
+            'max_points' => 500000,
+            'expiry_days' => 365,
+            'expiry_reminder_days' => 14,
+            'show_on_product' => true,
+            'redeem_min_points' => 10000,
+            'redeem_max_percent' => 30,
+            'redeem_step' => 1000,
+            'bonus_signup' => 10000,
+            'bonus_review' => 5000,
+            'bonus_review_verified' => true,
+        ]);
+        $rules = app(SaveLoyaltyRule::class);
+        $sofas = TermTranslation::query()->where('slug', 'sofas')
+            ->where('taxonomy_id', Taxonomy::query()->where('handle', 'product_categories')->value('id'))->value('term_id');
+        if ($sofas !== null && ! LoyaltyRule::query()->where('name', 'Sofas earn 5%')->exists()) {
+            $rules->handle($rules->blank(), [...$rules->values($rules->blank()), 'name' => 'Sofas earn 5%', 'type' => 'rate', 'percent' => 5,
+                'targets' => [['type' => 'term', 'id' => (int) $sofas]], 'priority' => 10]);
+        }
+        if (! LoyaltyRule::query()->where('name', 'Double points weekend')->exists()) {
+            $rules->handle($rules->blank(), [...$rules->values($rules->blank()), 'name' => 'Double points weekend', 'active' => false, 'type' => 'multiplier', 'multiplier' => 2]);
+        }
     }
 
     protected function promotions(): void

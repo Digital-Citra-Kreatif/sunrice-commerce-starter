@@ -14,6 +14,7 @@
         <div class="commerce-order__address">
             <h2>{{ __('commerce::checkout.sections.shipping') }}</h2>
             <address>{!! nl2br(e($order->shippingAddress()->format($order->locale))) !!}</address>
+            @include(\Sunrice\Commerce\Storefront\Layout::view('partials.pin-thumbnail'), ['address' => $order->shipping_address])
             @if ($order->shipping_method)<p>{{ $order->shipping_method['label'] ?? '' }}@if (! empty($order->shipping_method['eta'])) · {{ $order->shipping_method['eta'] }}@endif</p>@endif
         </div>
     @elseif ($order->meta('pickup'))

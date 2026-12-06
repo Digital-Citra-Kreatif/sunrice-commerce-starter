@@ -45,6 +45,8 @@ use Sunrice\Commerce\Catalog\Models\Variant;
 use Sunrice\Commerce\Customers\Actions\SaveAddress;
 use Sunrice\Commerce\Customers\Models\Customer;
 use Sunrice\Commerce\Features\Actions\ToggleFeature;
+use Sunrice\Commerce\Marketing\Actions\SaveCampaign;
+use Sunrice\Commerce\Marketing\Models\Campaign;
 use Sunrice\Commerce\Promotions\Actions\SaveVoucher;
 use Sunrice\Commerce\Promotions\Vouchers\Voucher;
 use Sunrice\Commerce\Reviews\Models\Review;
@@ -57,7 +59,7 @@ use Sunrice\Commerce\Support\Staff;
 /**
  * Seeds Furnishop: store structure, furniture categories, finishes and sizes,
  * a 14-piece catalogue with studio photography, editorial pages, menus,
- * shipping, payments, a welcome voucher, and customer reviews.
+ * shipping, payments, a welcome voucher, marketing automations (as drafts), and customer reviews.
  *
  * Product photos live in the store's resources/images/products ({code}-{finish|angle}.webp);
  * room photos live in its public/images, staged to public/vendor/furnishop/images and also
@@ -106,6 +108,7 @@ class FurnishopSeeder extends Seeder
         $this->shipping();
         $this->payments();
         $this->promotions();
+        $this->automations();
         $this->pages();
         $this->menus();
         $this->customerAndReviews();
@@ -271,6 +274,8 @@ class FurnishopSeeder extends Seeder
             'email' => self::STORE_EMAIL,
             'phone' => self::STORE_PHONE,
             'brand_color' => '#6D6059',
+            // The wordmark for emails and invoices (the site header has its own text logo).
+            'logo' => [$this->emailLogo()],
             'address' => [
                 'line1' => 'Jl. Ir. H. Juanda No. 108, Dago',
                 'region' => ['country' => 'ID', 'province_code' => '32', 'city_code' => '32.73'],
@@ -1056,7 +1061,7 @@ class FurnishopSeeder extends Seeder
             'title' => ['en' => 'Collect from the Dago showroom'],
             'active' => true,
             'settings' => ['cost' => 0, 'locations' => [
-                ['name' => 'Furnishop Dago', 'address' => self::SHOWROOM_ADDRESS, 'instructions' => 'We will message you when your order is ready. Open daily 09:00–19:00 WIB.'],
+                ['name' => 'Furnishop Dago', 'address' => self::SHOWROOM_ADDRESS, 'instructions' => 'Bring your order number. We help load your car. Open daily 09:00–19:00 WIB.'],
             ]],
         ]);
     }
@@ -1103,6 +1108,99 @@ class FurnishopSeeder extends Seeder
                 'min_subtotal' => 3000000,
             ]);
         }
+    }
+
+    /**
+     * Marketing automations a furniture store would run, saved as drafts (Shop → Marketing →
+     * Automations; turn each on there). They only ever email customers who accept marketing,
+     * keep quiet hours on Jakarta's clock and a frequency cap, and stop once the customer orders.
+     */
+    protected function automations(): void
+    {
+        if (! class_exists(SaveCampaign::class) || ! class_exists(Campaign::class)) {
+            return;
+        }
+        $voucher = app(SaveVoucher::class);
+        if (! Voucher::query()->where('code', 'FURNI-COMEBACK5')->exists()) {
+            $voucher->handle($voucher->blank(), [
+                ...$voucher->values($voucher->blank()),
+                'name' => 'Come back: 5% off (marketing emails)',
+                'code' => 'FURNI-COMEBACK5',
+                'type' => 'percent',
+                'percent' => 5,
+                'max_discount' => 1000000,
+            ]);
+        }
+        $sending = ['quiet_hours' => ['enabled' => true, 'start' => '21:00', 'end' => '08:00', 'timezone' => 'Asia/Jakarta'], 'frequency_cap' => ['emails' => 3, 'days' => 7]];
+        foreach (self::automationTemplates() as $automation) {
+            if (Campaign::query()->where('type', 'automation')->where('name', $automation['name'])->exists()) {
+                continue;
+            }
+            app(SaveCampaign::class)->handle(new Campaign(['type' => 'automation', 'status' => 'draft']), [...$sending, ...$automation]);
+        }
+    }
+
+    /** @return array<int, array<string, mixed>> SaveCampaign input for each automation */
+    public static function automationTemplates(): array
+    {
+        $email = fn (string $subject, string $preheader, string $body, string $button = '', string $url = '') => ['en' => [
+            'subject' => $subject, 'preheader' => $preheader, 'body' => $body, 'button_label' => $button, 'button_url' => $url,
+        ]];
+
+        return [
+            ['name' => 'Abandoned cart: 1 hour', 'trigger' => 'abandoned_cart', 'delay' => 1, 'content' => $email(
+                'Your {store_name} pieces are waiting',
+                'We saved your bag for you.',
+                '<p>Hi {first_name|there},</p><p>You left these in your bag:</p>{cart_items}<p>Every piece is made to order in our Jepara workshop, so stock of each finish is small. Have a question about size, fabric or delivery? Just reply to this email.</p>',
+                'Back to my bag', '{cart_url}')],
+            ['name' => 'Abandoned cart: 24 hours, with 5% off', 'trigger' => 'abandoned_cart', 'delay' => 24, 'voucher_code' => 'FURNI-COMEBACK5', 'content' => $email(
+                'Still thinking it over? Here is 5% off',
+                'Use {voucher_code} on the pieces in your bag.',
+                '<p>Hi {first_name|there},</p><p>Your bag is still saved. To help you decide, here is <strong>5% off</strong> with the code <strong>{voucher_code}</strong>, already applied when you open your bag from this email:</p>{cart_items}',
+                'Open my bag with 5% off', '{cart_url}')],
+            ['name' => 'Welcome', 'trigger' => 'welcome', 'delay' => 1, 'voucher_code' => 'FURNI10', 'content' => $email(
+                'Welcome to {store_name}, {first_name|friend}',
+                'Solid teak, made in Java. Here is 10% off your first order.',
+                '<p>Hi {first_name|there},</p><p>Thanks for joining {store_name}. We make sofas, tables, beds and storage from solid teak in our own workshop in Jepara and upholster them in Bandung.</p><p>As a welcome, use <strong>{voucher_code}</strong> for 10% off your first order over Rp3 million.</p><p>Visit our showroom in Dago any day from 09:00 to 19:00 to sit on everything first.</p>',
+                'Shop the collection', '{store_url}')],
+            ['name' => 'Welcome: no first order after 7 days', 'trigger' => 'first_order', 'delay' => 7, 'voucher_code' => 'FURNI10', 'content' => $email(
+                'Need help choosing, {first_name|friend}?',
+                'Measurements, fabrics and delivery: we are happy to help.',
+                '<p>Hi {first_name|there},</p><p>Choosing furniture online is hard. Send us your room size or a photo and we will suggest pieces that fit, or book a visit to our Dago showroom.</p><p>Your welcome code <strong>{voucher_code}</strong> still gives 10% off your first order over Rp3 million.</p>',
+                'Browse sofas and tables', '{store_url}')],
+            ['name' => 'Review request: 5 days after delivery', 'trigger' => 'review_request', 'delay' => 5, 'content' => $email(
+                'How is your new {store_name} piece?',
+                'A short review helps other people choose.',
+                '<p>Hi {first_name|there},</p><p>Your order {order_number} has had a few days to settle in. How do you like it? A short review, a photo of it at home, helps other shoppers choose and helps our workshop improve.</p>{review_items}<p>Something not right? Reply to this email and we will make it right.</p>')],
+            ['name' => 'Win back: 90 days', 'trigger' => 'win_back', 'delay' => 90, 'voucher_code' => 'FURNI-COMEBACK5', 'content' => $email(
+                'New from the workshop, {first_name|friend}',
+                'New finishes and pieces since your last order, and 5% off.',
+                '<p>Hi {first_name|there},</p><p>It has been a while since your last order. Since then our workshop has added new finishes and pieces for living, dining and bedroom.</p><p>Use <strong>{voucher_code}</strong> for 5% off anything new.</p>',
+                'See what is new', '{store_url}')],
+            ['name' => 'Wishlist price drop', 'trigger' => 'price_drop', 'delay' => 5, 'content' => $email(
+                'A piece you saved is now cheaper',
+                'Prices dropped on your wishlist.',
+                '<p>Hi {first_name|there},</p><p>Good news: pieces in your wishlist at {store_name} cost less now.</p>{wishlist_items}<p>Sale prices and stock of each finish are limited.</p>',
+                'See my wishlist', '{wishlist_url}')],
+        ];
+    }
+
+    /** public/images/email-logo.png (the wordmark at 3×, transparent) as a media file, once. */
+    protected function emailLogo(): int
+    {
+        $existing = Media::query()->where('filename', 'furnishop-email-logo.png')->value('id');
+        if ($existing !== null) {
+            return (int) $existing;
+        }
+        $this->folder ??= (int) (MediaFolder::query()->where('name', 'Furnishop')->whereNull('parent_id')->value('id')
+            ?? app(SaveMediaFolder::class)->handle('Furnishop')->id);
+        $tmp = tempnam(sys_get_temp_dir(), 'furni');
+        copy(self::storePath('public/images/email-logo.png'), (string) $tmp);
+        $media = app(UploadMedia::class)->handle(new UploadedFile((string) $tmp, 'furnishop-email-logo.png', 'image/png', null, true),
+            ['folder_id' => $this->folder, 'alt' => 'Furnishop', 'title' => 'Furnishop email logo']);
+        @unlink((string) $tmp);
+
+        return $media->id;
     }
 
     protected function pages(): void

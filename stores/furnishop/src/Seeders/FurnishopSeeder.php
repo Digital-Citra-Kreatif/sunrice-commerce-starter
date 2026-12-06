@@ -997,7 +997,7 @@ class FurnishopSeeder extends Seeder
     }
 
     /**
-     * Showcase sets (Commerce >= 0.6.37 bundles): pieces bought together for less than separately, the shopper picking
+     * Showcase sets (Commerce >= 0.6.46 bundles): pieces bought together for less than separately, the shopper picking
      * each piece's finish (and size) on the set's page. Priced from the pieces, so they follow the catalogue's prices.
      *
      * @return list<array{sku: string, title: string, category: string, scene: string, pricing: string, value: int, items: list<array{0: string, 1: int}>, excerpt: string, description: string}>

@@ -21,7 +21,7 @@
     $maxSwatches = 4;
     // "Sold out" only when no finish can be bought (every variant out of stock, none on backorder).
     $soldOut = $card?->soldOut() ?? false;
-    // A set that saves against its pieces bought separately: "Set · Save 12%" (Commerce >= 0.6.37).
+    // A set that saves against its pieces bought separately: "Set · Save 12%" (Commerce >= 0.6.46).
     $setSavings = $card?->bundleSavings();
 
     /** @var array<int, array{label: string, hex: string, url: string|null, image: string|null}> $swatches */

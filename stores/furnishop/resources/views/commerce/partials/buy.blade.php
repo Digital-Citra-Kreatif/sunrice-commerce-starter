@@ -5,7 +5,7 @@
     sits right above the quantity and Add to cart: one low-stock message, where the shopper decides
     (Commerce 0.6.21 drops the limit line's repeat of it). A sold-out finish shows Commerce's sold-out
     block (partials.sold-out, with the back-in-stock form) in their place.
-    A bundle (Commerce >= 0.6.37): the saving under the price row, then the set's pieces with their
+    A bundle (Commerce >= 0.6.46): the saving under the price row, then the set's pieces with their
     finish choices right above the quantity and Add to cart.
 --}}
 @php($default = $product->defaultVariant())

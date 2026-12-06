@@ -128,7 +128,7 @@
                     @if (commerce_feature('wishlist') || commerce_feature('compare'))
                         @include($L::view('product.actions'))
                     @endif
-                    {{-- The sets this piece is part of: "Buy it as a set and save" (Commerce >= 0.6.37). --}}
+                    {{-- The sets this piece is part of: "Buy it as a set and save" (Commerce >= 0.6.46). --}}
                     @include($L::view('product.bundles'))
                 @else
                     @if (filled($excerpt))

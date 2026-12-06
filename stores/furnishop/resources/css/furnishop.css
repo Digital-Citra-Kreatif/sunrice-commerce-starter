@@ -11473,7 +11473,7 @@ html.commerce-site .commerce-flash-sales__name {
     color: #161412;
 }
 
-/* Bundles (Commerce >= 0.6.38): the saving under the price row, the set's pieces with their finish choices above the
+/* Bundles (Commerce >= 0.6.46): the saving under the price row, the set's pieces with their finish choices above the
    quantity, a bag line's folded contents and "Buy it as a set and save" on a piece's own page. Quiet emphasis only:
    the saving in the store's muted green, hairlines, no filled bars or outlined pills. */
 html.commerce-site {

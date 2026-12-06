@@ -1013,7 +1013,7 @@ class FurnishopSeeder extends Seeder
                 'pricing' => 'percent_off',
                 'value' => 1200, // 12% off the pieces
                 'items' => [[self::SKU_PREFIX.'DIN01-NATE-160CM', 1], [self::SKU_PREFIX.'DIN02-NATE', 6]],
-                'excerpt' => 'The Surya table with six Aruna chairs, 12% less than buying the pieces separately. Pick the finish and length.',
+                'excerpt' => 'The Surya table with six Aruna chairs, for less than the pieces cost separately. Pick the finish and the length.',
                 'description' => '<p>Everything for a dining room for six: the solid teak Surya table and six Aruna chairs with upholstered seats. Choose natural or smoked teak for the table and the chairs, and a longer table if you seat more people at the ends.</p>',
             ],
             [
@@ -1024,7 +1024,7 @@ class FurnishopSeeder extends Seeder
                 'pricing' => 'amount_off',
                 'value' => 2000000, // Rp 2.000.000 off the pieces
                 'items' => [[self::SKU_PREFIX.'BED01-NATE-QUEEN', 1], [self::SKU_PREFIX.'BED02-NATE', 2]],
-                'excerpt' => 'The Teduh bed with a Rimba bedside table on each side, Rp 2.000.000 less than separately.',
+                'excerpt' => 'The Teduh bed with a Rimba bedside table on each side, for less than the pieces cost separately.',
                 'description' => '<p>The low teak Teduh platform bed with a pair of Rimba bedside tables. Pick queen or king, and natural or smoked teak for the bed and the tables.</p>',
             ],
             [
@@ -1035,7 +1035,7 @@ class FurnishopSeeder extends Seeder
                 'pricing' => 'percent_off',
                 'value' => 1000, // 10% off the pieces
                 'items' => [[self::SKU_PREFIX.'SOF01-OALI-3SEATER', 1], [self::SKU_PREFIX.'TBL01-TR', 1]],
-                'excerpt' => 'The Senja sofa with the Lembah travertine coffee table, 10% less than separately.',
+                'excerpt' => 'The Senja sofa with the Lembah travertine coffee table, for less than the pieces cost separately.',
                 'description' => '<p>The Senja sofa in the linen and size you choose, with the honed travertine Lembah coffee table in front of it.</p>',
             ],
         ];

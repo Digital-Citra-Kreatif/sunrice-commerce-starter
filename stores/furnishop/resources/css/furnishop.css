@@ -10953,9 +10953,11 @@ html.commerce-site .commerce-tiers__next {
     color: var(--commerce-fg);
 }
 
-/* Product cards: "Beli banyak hemat s.d. 10%" under the price. */
-.fs-card .commerce-card__bulk {
-    margin: 2px 0 0;
+/* Product cards: "Beli banyak hemat s.d. 10%" last, under the swatches, so price and swatch rows stay
+   level with the cards beside it. */
+html.commerce-site .fs-card .commerce-card__bulk {
+    order: 4;
+    margin: 4px 0 0;
     font-size: 12.5px;
     font-weight: 500;
     color: var(--commerce-ok);

@@ -10845,3 +10845,38 @@ html.commerce-site .commerce-pager__retry {
         box-shadow: 0 2px 10px rgb(0 0 0 / .1);
     }
 }
+
+/* Header order: the wordmark comes first in the markup (keyboard order logo → menu → icons); grid areas
+   place the parts. Phones and tablets keep the menu button left and the wordmark centred; desktop puts
+   the wordmark at the left like a regular site, the menu centred and the icons right, still 72px tall. */
+.fs-header .fs-header__bar:not(.fs-header__bar--minimal) {
+    grid-template-areas: "menu logo icons";
+}
+
+.fs-header .fs-header__bar:not(.fs-header__bar--minimal) > .fs-header__left {
+    grid-area: menu;
+}
+
+.fs-header .fs-header__bar:not(.fs-header__bar--minimal) > .fs-logo {
+    grid-area: logo;
+}
+
+.fs-header .fs-header__bar:not(.fs-header__bar--minimal) > .fs-header__right {
+    grid-area: icons;
+}
+
+@media (width >= 64rem) {
+    .fs-header .fs-header__bar:not(.fs-header__bar--minimal) {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-areas: "logo menu icons";
+        column-gap: 32px;
+    }
+
+    .fs-header .fs-header__bar:not(.fs-header__bar--minimal) > .fs-logo {
+        justify-self: start;
+    }
+
+    .fs-header .fs-header__bar:not(.fs-header__bar--minimal) > .fs-header__left {
+        justify-self: center;
+    }
+}

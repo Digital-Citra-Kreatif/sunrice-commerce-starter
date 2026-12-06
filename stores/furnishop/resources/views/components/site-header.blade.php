@@ -77,7 +77,17 @@
 
 <header class="fs-header commerce-header" data-commerce-header>
     <div class="fs-header__bar">
-        {{-- Left: Commerce's mega menu (the main menu with category photos; a drawer on phones). "Shop all" comes first (Furnishop\Storefront\StarterServiceProvider). --}}
+        {{-- The wordmark first (keyboard order: logo, menu, icons). Grid areas place it: centred on phones and
+             tablets (menu button left), at the left on desktop with the menu centred (furnishop.css). --}}
+        <a class="fs-logo" href="{{ $home }}" aria-label="{{ $storeName }} Home" @if (cms_page()?->home) aria-current="page" @endif>
+            @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
+                <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
+            @else
+                {{ $storeName }}
+            @endif
+        </a>
+
+        {{-- The menu: Commerce's mega menu (the main menu with category photos; a drawer on phones). "Shop all" comes first (Furnishop\Storefront\StarterServiceProvider). --}}
         <div class="fs-header__left">
             {{-- Phones: the drawer opens on the wordmark (Furnishop's commerce.partials.mega-menu.menu adds the
                  `brand` slot) and ends with the footer menu's useful pages and the showroom's contact line. --}}
@@ -135,15 +145,6 @@
                 @endif
             </x-commerce::mega-menu>
         </div>
-
-        {{-- Centered wordmark --}}
-        <a class="fs-logo" href="{{ $home }}" aria-label="{{ $storeName }} Home" @if (cms_page()?->home) aria-current="page" @endif>
-            @if ($storeLogo instanceof \Sunrice\Admin\Media\Media)
-                <img class="fs-logo__image" src="{{ $storeLogo->url() }}" alt="" width="120" height="40">
-            @else
-                {{ $storeName }}
-            @endif
-        </a>
 
         {{-- Right icon actions --}}
         <div class="fs-header__right">

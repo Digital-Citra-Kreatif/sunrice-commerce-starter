@@ -11241,6 +11241,14 @@ html.commerce-site .commerce-flash-remind > :is(.commerce-flash-remind__note, .c
     grid-column: 1 / -1;
 }
 
+html.commerce-site .commerce-flash-remind .commerce-field {
+    margin: 0;
+}
+
+html.commerce-site :is(.fs-flash-section, .commerce-flash-sale) .commerce-card__flash {
+    display: none;
+}
+
 html.commerce-site .commerce-flash-remind .commerce-field > span {
     font-size: 12.5px;
     font-weight: 500;
@@ -11248,13 +11256,16 @@ html.commerce-site .commerce-flash-remind .commerce-field > span {
 }
 
 html.commerce-site .commerce-flash-remind .commerce-field input {
-    min-height: 44px;
+    box-sizing: border-box;
+    height: 48px;
+    min-height: 48px;
     border-radius: 12px;
     background: #fff;
 }
 
 html.commerce-site .commerce-flash-remind__submit {
-    min-height: 44px;
+    align-self: end;
+    min-height: 48px;
     padding: .5rem 1.1rem;
     border: 0;
     border-radius: 12px;

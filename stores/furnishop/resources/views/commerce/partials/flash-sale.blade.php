@@ -9,7 +9,7 @@
 <section @class(['fs-home-section fs-flash-section', 'fs-flash-section--upcoming' => $saleUpcoming]) data-commerce-flash-sale="{{ $sale->id }}" aria-labelledby="flash-sale-{{ $sale->id }}">
     <div class="fs-home-section__head fs-flash-section__head">
         <div class="fs-flash-section__title">
-            <p class="fs-eyebrow">{{ __('commerce::storefront.flash.title') }}@if (filled($sale->badge)) · {{ $sale->badge }}@endif</p>
+            <p class="fs-eyebrow">{{ __('commerce::storefront.flash.title') }}@if (filled($sale->badge) && mb_strtolower($sale->badge) !== mb_strtolower(__('commerce::storefront.flash.title'))) · {{ $sale->badge }}@endif</p>
             <h2 id="flash-sale-{{ $sale->id }}">{{ $sale->name }}</h2>
             @if ($saleUpcoming)
                 <p class="fs-flash-section__timer">@include(\Sunrice\Commerce\Storefront\Layout::view('partials.countdown'), ['until' => $sale->starts_at->toIso8601String(), 'mode' => 'starts', 'zero' => 'ended'])</p>

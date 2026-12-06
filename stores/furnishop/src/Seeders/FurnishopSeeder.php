@@ -1318,7 +1318,7 @@ class FurnishopSeeder extends Seeder
         $upcoming = $products(['Teduh Bed', 'Bumi Reading Armchair']);
         $sales = [
             [
-                'name' => 'Year-End Flash Sale', 'slug' => 'furni-year-end', 'badge' => 'Flash sale',
+                'name' => 'Year-End Flash Sale', 'slug' => 'furni-year-end', 'badge' => null,
                 'description' => ['en' => 'A week of quiet savings on pieces for the living room and bedroom, while the sale stock lasts.',
                     'id' => 'Seminggu harga spesial untuk ruang keluarga dan kamar tidur, selama stok flash sale masih ada.'],
                 'dates' => ['start' => $local->copy()->startOfDay()->toIso8601String(), 'end' => $local->copy()->addDays(7)->setTime(22, 0)->toIso8601String()],
@@ -1329,7 +1329,7 @@ class FurnishopSeeder extends Seeder
                 ])),
             ],
             [
-                'name' => 'Bedroom Flash Sale', 'slug' => 'furni-bedroom', 'badge' => 'One day only',
+                'name' => 'Bedroom Flash Sale', 'slug' => 'furni-bedroom', 'badge' => null,
                 'description' => ['en' => 'One day only: the Teduh bed and the Bumi reading armchair at their lowest price of the year.',
                     'id' => 'Hanya sehari: ranjang Teduh dan kursi baca Bumi dengan harga terendah tahun ini.'],
                 'dates' => ['start' => $local->copy()->addDays(2)->startOfDay()->toIso8601String(), 'end' => $local->copy()->addDays(3)->startOfDay()->toIso8601String()],

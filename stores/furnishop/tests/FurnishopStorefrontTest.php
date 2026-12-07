@@ -294,7 +294,7 @@ class FurnishopStorefrontTest extends TestCase
         $tableLink = $toolbar->querySelector('.fs-catalog-toolbar__views a:last-child')?->getAttribute('href');
         $this->assertSame(url('/products?in_stock=1&sort=-price&view=table'), $tableLink);
 
-        $this->assertNotNull($document->querySelector('.fs-product-list .fs-product-list__item'));
+        $this->assertNotNull($document->querySelector('.commerce-product-table .commerce-product-row .commerce-product-row__aside'));
         $this->assertNull($document->querySelector('.fs-catalog-grid'));
 
         $filters = $document->querySelector('[data-commerce-filter-panel] form[data-commerce-filters]');

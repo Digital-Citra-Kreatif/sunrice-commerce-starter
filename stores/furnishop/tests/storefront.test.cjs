@@ -34,6 +34,16 @@ async function open(width) {
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 
+// Cart and checkout share the site's page container: the minimal header's back link starts where the
+// page title starts, and on checkout "Secure checkout" ends where the form/summary columns end.
+const alignedWithHeader = (page, content) => page.evaluate((selector) => {
+    const box = (s) => document.querySelector(s)?.getBoundingClientRect();
+    const back = box('.fs-header__back'), title = box('.commerce-main h1'), body = box(selector), secure = box('.fs-header__secure');
+    const near = (a, b) => Math.abs(a - b) <= 1;
+    return Boolean(back && title && body) && near(back.left, title.left) && near(title.left, body.left)
+        && (! secure || secure.width === 0 || near(secure.right, body.right));
+}, content);
+
 for (const width of [1440, 390]) {
     test(`${width}px Furnishop shell: home, search, catalog, content, policies and 404`, { timeout: 90000 }, () => shell(width));
     test(`${width}px Furnishop shopping: product, cart drawer, sign-in, wishlist and checkout`, { timeout: 120000 }, () => shopping(width));
@@ -104,6 +114,7 @@ async function shopping(width) {
 
         await visit(page, '/cart');
         await page.getByText('Kala Lounge Chair').first().waitFor();
+        assert(await alignedWithHeader(page, '.commerce-cart__layout'), 'Cart content is not aligned with the header');
         await capture(page, `${screen}-cart`);
 
         await visit(page, '/account/login');
@@ -123,6 +134,7 @@ async function shopping(width) {
         await visit(page, '/checkout');
         await page.getByText('Kala Lounge Chair').first().waitFor();
         assert(await noOverflow(page), 'Horizontal overflow on checkout');
+        assert(await alignedWithHeader(page, 'form.commerce-checkout'), 'Checkout content is not aligned with the header');
         await capture(page, `${screen}-checkout`);
         assert.deepEqual(errors, []);
     } finally {

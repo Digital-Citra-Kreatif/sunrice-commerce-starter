@@ -5325,9 +5325,8 @@ html.commerce-site .commerce-dialog__close {
     background: var(--commerce-surface);
 }
 
-.commerce-checkout-page {
-    max-width: 1064px;
-}
+/* Checkout uses the standard page container (.commerce-main: --commerce-container + --commerce-gutter) like the
+   cart, so the minimal header's back link and "Secure checkout" line up with the title and the two columns. */
 
 .commerce-checkout-page .plinth-page-head {
     border: 0;
@@ -5422,9 +5421,10 @@ html.commerce-site .commerce-dialog__close {
 }
 
 @media (min-width: 64rem) {
+    /* Same columns on cart and checkout: the form/lines take the rest, the summary 360–440px. */
     .commerce-site .commerce-cart__layout,
     .commerce-site form.commerce-checkout {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 440px);
         gap: clamp(2rem, 5vw, 3rem);
     }
 }
@@ -5998,7 +5998,8 @@ a.fs-pdp-brand:hover {
     .fs-header .fs-header__bar {
         height: 58px;
         grid-template-columns: 1fr minmax(0, auto) 1fr;
-        padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+        /* The page gutter (1rem on phones, ~32–48px on tablets), so the header lines up with the content. */
+        padding-inline: max(var(--commerce-gutter), env(safe-area-inset-left)) max(var(--commerce-gutter), env(safe-area-inset-right));
     }
 
     .fs-header .fs-logo {

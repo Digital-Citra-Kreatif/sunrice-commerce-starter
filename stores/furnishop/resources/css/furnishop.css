@@ -6740,8 +6740,9 @@ html.js .fs-catalog-toolbar__sort-submit {
     box-shadow: 0 1px 2px rgb(0 0 0 / .08);
 }
 
-/* List view (?view=table): Commerce's calm rows (.commerce-product-row, 0.6.92), in Furnishop's type, pills and
-   quiet actions. "Choose options" stays an outlined pill (one per row; filled black x12 is too loud), Add to cart filled. */
+/* List view (?view=table): Commerce's calm rows (.commerce-product-row; 0.6.93: action left under the text, no heart,
+   "From" prices), in Furnishop's type, pills and quiet actions. "Choose options" stays an outlined pill (one per row;
+   filled black x12 is too loud), Add to cart filled. */
 .commerce-product-table { --commerce-row-gap: 14px; }
 .commerce-product-row__media { border-radius: 12px; }
 .commerce-product-row__body { color: #6f675d; }
@@ -6755,7 +6756,7 @@ html.js .fs-catalog-toolbar__sort-submit {
 .commerce-product-row__actions .commerce-button--primary:is(a) { background: #fff; border-color: #dbd4c9; color: #161412; }
 @media (hover: hover) { .commerce-product-row__actions .commerce-button--primary:is(a):hover { background: #f4f1ea; border-color: #161412; } }
 @media (width < 48rem) {
-    /* Phones: the row's action is a full-width 44px button (the store's button rule would make it 40px). */
+    /* Phones: the row's action keeps a 44px touch target (the store's button rule would make it 40px). */
     html.commerce-site .commerce-product-row__actions .commerce-button { min-height: 44px; }
 }
 @media (width >= 48rem) {

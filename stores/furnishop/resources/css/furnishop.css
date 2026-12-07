@@ -6618,14 +6618,14 @@ a.fs-pdp-brand:hover {
     list-style: disc;
 }
 
+/* Checkout's reason to sign in: plain text, flush with the tabs and fields (no inset box). */
 .fs-auth-checkout-note {
     margin: 0 0 1.25rem;
-    padding: .85rem 1rem;
-    border-radius: 12px;
-    background: var(--commerce-surface);
+    padding: 0;
     color: var(--commerce-ink);
     font-size: .8125rem;
     line-height: 1.5;
+    text-align: start;
 }
 
 /* Catalog toolbar: result count, filter button (small screens), sort, grid/list switch */

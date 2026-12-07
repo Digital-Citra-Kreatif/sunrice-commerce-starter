@@ -8,6 +8,7 @@ return [
     'facts_ships' => 'Ships in 2–4 working days',
     'facts_returns' => '14-day returns',
     'facts_warranty' => '5-year frame warranty',
+    'checkout_sign_in_note' => 'Sign in or create an account to check out. Your cart is saved, and you can track your order and delivery date from your account.',
     'account_hello' => 'Hi, :name',
     'account_signout_title' => 'Sign out of your account?',
     'account_signout_text' => 'You can sign back in any time with your email.',

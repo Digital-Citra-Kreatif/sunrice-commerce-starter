@@ -648,6 +648,32 @@ class FurnishopStorefrontTest extends TestCase
         $this->get('/storefront')->assertRedirect('/');
     }
 
+    /** The checkout sign-in note (auth.intro, plain text flush with the form) and a failed registration landing on Register. */
+    public function test_checkout_sign_in_note_and_register_errors_stay_in_their_tab(): void
+    {
+        $this->seedMinimalStore();
+
+        $this->get('/account/login')->assertOk()->assertDontSee('fs-auth-checkout-note', false);
+        $this->get('/account/login?return=/checkout')->assertOk()
+            ->assertSee('<p class="fs-auth-checkout-note">'.e(__('furnishop::theme.checkout_sign_in_note')), false);
+        $this->assertStringStartsWith('Sign in or create an account to check out.', trans('furnishop::theme.checkout_sign_in_note', [], 'en'));
+        $this->assertStringStartsWith('Masuk atau buat akun untuk checkout.', trans('furnishop::theme.checkout_sign_in_note', [], 'id'));
+
+        $this->from('/account/login?return=/checkout')->post('/account/register', [
+            'name' => 'Rina Wijaya', 'email' => 'rina@example.com', 'password' => 'kursijatiku-1', 'password_confirmation' => 'kursijatiku-2',
+        ])->assertRedirect('/account/register?return=/checkout');
+        $html = (string) $this->get('/account/register?return=/checkout')->assertOk()->getContent();
+        $login = \Illuminate\Support\Str::between($html, 'id="account-panel-login"', 'id="account-panel-register"');
+        $register = \Illuminate\Support\Str::after($html, 'id="account-panel-register"');
+
+        $this->assertMatchesRegularExpression('/id="account-tab-register"[^>]*aria-selected="true"/', $html);
+        $this->assertStringContainsString('fs-auth-checkout-note', $html);
+        $this->assertStringContainsString(e(__('account::validation.new_password.confirmed')), \Illuminate\Support\Str::after($register, 'name="password_confirmation"'));
+        $this->assertStringContainsString('value="rina@example.com"', $register);
+        $this->assertStringNotContainsString('rina@example.com', $login);
+        $this->assertStringNotContainsString('account-field__error', $login);
+    }
+
     public function test_customer_auth_and_account_pages_render(): void
     {
         $this->seedMinimalStore();

@@ -340,7 +340,7 @@ body.fs-is-home .fs-header::before {
 .fs-mega {
     --commerce-mega-bg: #ffffff;
     --commerce-mega-line: var(--commerce-line);
-    --commerce-mega-max-width: 960px;
+    --commerce-mega-max-width: calc(var(--commerce-container) - 2 * var(--commerce-gutter)); /* the header bar's content width: the panel lines up with the logo and icons */
     --commerce-mega-radius: 14px;
     --commerce-mega-shadow: 0 18px 40px -12px rgb(22 20 18 / .14);
     --commerce-mega-offset: 15px;

@@ -6618,9 +6618,9 @@ a.fs-pdp-brand:hover {
     list-style: disc;
 }
 
-/* Checkout's reason to sign in: plain text, flush with the tabs and fields (no inset box). */
+/* Checkout's reason to sign in: plain text, flush with the tabs and fields (no inset box); the
+   sign-in card's own rhythm spaces it (24px under the tabs, 24px to the form). */
 .fs-auth-checkout-note {
-    margin: 0 0 1.25rem;
     padding: 0;
     color: var(--commerce-ink);
     font-size: .8125rem;

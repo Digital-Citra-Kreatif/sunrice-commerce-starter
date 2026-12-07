@@ -11852,3 +11852,25 @@ html.commerce-site .commerce-tiers__next {
         transition: none;
     }
 }
+
+/* Product video in the gallery (Commerce ≥ 0.6.81): the play button looks like the floating photo buttons, YouTube's own
+   thumbnail shows whole on a dark ground (photos are cropped to fill), and on phones the player stops above the panel
+   that overlaps the photo (24px), so its controls stay tappable. */
+html.commerce-site .commerce-product__gallery {
+    --commerce-gallery-play-bg: rgb(255 255 255 / .94);
+    --commerce-gallery-play-fg: var(--commerce-ink);
+    --commerce-gallery-play-size: 72px;
+    --commerce-gallery-video-bg: #161412;
+}
+
+html.commerce-site .fs-pdp-media .commerce-gallery__video--wide img {
+    object-fit: contain !important;
+    background: var(--commerce-gallery-video-bg);
+}
+
+@media (width < 64rem) {
+    html.commerce-site .fs-pdp-layout--with-media .commerce-product__gallery {
+        --commerce-gallery-play-size: 60px;
+        --commerce-gallery-player-bottom: 24px;
+    }
+}

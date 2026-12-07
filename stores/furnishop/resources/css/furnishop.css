@@ -11616,6 +11616,12 @@ html.commerce-site .commerce-bundle-contents summary {
 html.commerce-site .commerce-bundle-contents__items {
     color: var(--commerce-muted);
 }
+/* Commerce >= 0.6.83 draws each cart line's rule on its row (so a limit message's band sits inside the line);
+   Furnishop keeps its lines without rules on wide screens, and phones keep their own tr + tr rule. */
+html.commerce-site .commerce-cart__lines {
+    --commerce-cart-line-border: none;
+}
+
 /* Cart (Commerce >= 0.6.80 starts every cell at the top): the line total sits on the middle of the 48px desktop stepper. */
 @media (width >= 48rem) {
     html.commerce-site .commerce-cart__lines {

@@ -11765,3 +11765,11 @@ html.commerce-site .commerce-tiers__next {
         background: transparent;
     }
 }
+
+/* Desktop mega menu at the header's width: four photo tiles a row (rooms have 2-4 categories), so the
+   tiles keep a calm size instead of stretching to three across 1184px. */
+@media (width >= 64rem) {
+    .fs-mega .commerce-mega__columns--flat {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

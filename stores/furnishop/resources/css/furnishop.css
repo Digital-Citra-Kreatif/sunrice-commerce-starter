@@ -6740,21 +6740,18 @@ html.js .fs-catalog-toolbar__sort-submit {
     box-shadow: 0 1px 2px rgb(0 0 0 / .08);
 }
 
-/* List view (?view=table): Commerce 0.6.86's rows (.commerce-product-row), in Furnishop's type, pills and quiet
-   actions. "Choose options" stays an outlined pill (one per row; filled black x12 is too loud), Add to cart filled. */
+/* List view (?view=table): Commerce's calm rows (.commerce-product-row, 0.6.92), in Furnishop's type, pills and
+   quiet actions. "Choose options" stays an outlined pill (one per row; filled black x12 is too loud), Add to cart filled. */
 .commerce-product-table { --commerce-row-gap: 14px; }
 .commerce-product-row__media { border-radius: 12px; }
 .commerce-product-row__body { color: #6f675d; }
-.commerce-product-row__category { color: #8a8176; font-size: 10.5px; letter-spacing: .1em; }
 .commerce-product-row__title { font-weight: 600; color: var(--commerce-ink, #161412); letter-spacing: -.01em; }
 @media (hover: hover) { .commerce-product-row__title a:hover { text-underline-offset: .2em; } }
-.commerce-product-row__rating { color: #161412; }
-.commerce-product-row__specs { color: #161412; }
+.commerce-product-row__rating { color: #8a8176; letter-spacing: 0; }
 .commerce-product-row__stock--in_stock { color: #3d7a4a; }
-.commerce-product-row .commerce-badges { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .commerce-product-row .commerce-badge { margin: 0; padding: 3px 8px; border-radius: 999px; background: #f3e6e1; color: #9a3b26; font-size: 11px; font-weight: 600; letter-spacing: .02em; line-height: 1.3; text-transform: uppercase; }
-.commerce-product-row__aside .commerce-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-weight: 600; color: #161412; }
-.commerce-product-row__aside .commerce-price__compare { order: 1; font-size: 12.5px; font-weight: 400; color: #b3a99d; }
+.commerce-product-row__price { align-items: baseline; font-weight: 600; color: #161412; }
+.commerce-product-row__price .commerce-price__compare { font-size: 12.5px; color: #b3a99d; }
 .commerce-product-row__actions .commerce-button--primary:is(a) { background: #fff; border-color: #dbd4c9; color: #161412; }
 @media (hover: hover) { .commerce-product-row__actions .commerce-button--primary:is(a):hover { background: #f4f1ea; border-color: #161412; } }
 @media (width < 48rem) {
@@ -6763,7 +6760,6 @@ html.js .fs-catalog-toolbar__sort-submit {
 }
 @media (width >= 48rem) {
     .commerce-product-table { --commerce-row-gap: 24px; }
-    .commerce-product-row__aside .commerce-price { flex-direction: column; align-items: flex-end; }
 }
 
 @media (width < 64rem) {

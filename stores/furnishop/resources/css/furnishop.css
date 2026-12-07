@@ -11529,9 +11529,17 @@ html.commerce-site .commerce-bundle-offer__qty {
     color: var(--commerce-muted);
     font-weight: 400;
 }
-/* The finish choice: the store's one field shape (12px corners, ~44px), a small label-free select. */
+/* The finish choice: the store's one field shape (12px corners, ~44px), a label-free select as wide as the piece's
+   text column, so "Oatmeal Linen / 3-Seater (+Rp1.500.000)" reads whole (a 260px cap cut it mid-price). */
+html.commerce-site .commerce-bundle-offer__choice {
+    display: block;
+    min-width: 0;
+}
 html.commerce-site .commerce-bundle-offer__choice select {
-    max-width: 260px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: 44px;
     padding: 0 36px 0 12px;
     border: 1px solid var(--commerce-line);
@@ -11633,9 +11641,39 @@ html.commerce-site .commerce-bundle-contents__items {
         font-size: 15px;
     }
 }
-@media (max-width: 63.98rem) {
+/* Phones: a piece with a choice keeps photo | name + worth on top and gives the select the row's full width under
+   them, drawn at 14px (16px for iOS, scaled with zoom), so the longest label with its price fits from 360px up. */
+@media (max-width: 40rem) {
+    html.commerce-site .commerce-bundle-offer__item:has(> .commerce-bundle-offer__body > .commerce-bundle-offer__choice) {
+        grid-template-rows: auto 1fr auto;
+        row-gap: 4px;
+    }
+    html.commerce-site .commerce-bundle-offer__item:has(> .commerce-bundle-offer__body > .commerce-bundle-offer__choice) > .commerce-bundle-offer__body {
+        display: contents;
+    }
+    html.commerce-site .commerce-bundle-offer__item:has(> .commerce-bundle-offer__body > .commerce-bundle-offer__choice) > .commerce-bundle-offer__thumb {
+        grid-row: 1 / span 2;
+    }
+    html.commerce-site .commerce-bundle-offer__item:has(> .commerce-bundle-offer__body > .commerce-bundle-offer__choice) :is(.commerce-bundle-offer__name, .commerce-bundle-offer__worth) {
+        grid-column: 2;
+        align-self: start;
+    }
+    html.commerce-site .commerce-bundle-offer__item:has(> .commerce-bundle-offer__body > .commerce-bundle-offer__choice) .commerce-bundle-offer__name {
+        grid-row: 1;
+    }
+    html.commerce-site .commerce-bundle-offer__item:has(> .commerce-bundle-offer__body > .commerce-bundle-offer__choice) .commerce-bundle-offer__worth {
+        grid-row: 2;
+    }
+    html.commerce-site .commerce-bundle-offer__choice {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        margin-top: 6px;
+    }
     html.commerce-site .commerce-bundle-offer__choice select {
-        max-width: none;
+        zoom: .875;
+        min-height: calc(44px / .875);
+        padding: 0 calc(30px / .875) 0 calc(10px / .875);
+        background-position: right calc(10px / .875) center;
     }
 }
 

@@ -11610,7 +11610,26 @@ html.commerce-site .commerce-bundle-contents__items {
 /* Cart (Commerce >= 0.6.80 starts every cell at the top): the line total sits on the middle of the 48px desktop stepper. */
 @media (width >= 48rem) {
     html.commerce-site .commerce-cart__lines {
-        --commerce-cart-control-height: 48px;
+        --commerce-cart-control-height: 40px;
+    }
+
+    /* A compact stepper on the cart page: 40px tall, quiet next to the product name (was 48px). */
+    html.commerce-site .commerce-cart__lines .commerce-stepper {
+        border-radius: 999px;
+    }
+
+    html.commerce-site .commerce-cart__lines .commerce-stepper :is(button, .commerce-stepper__button) {
+        width: 34px;
+        height: 38px;
+        min-height: 38px;
+        font-size: 16px;
+    }
+
+    html.commerce-site .commerce-cart__lines .commerce-stepper input {
+        width: calc(3ch + 8px) !important;
+        min-height: 38px !important;
+        height: 38px;
+        font-size: 15px;
     }
 }
 @media (max-width: 63.98rem) {
@@ -11778,4 +11797,17 @@ html.commerce-site .commerce-tiers__next {
     .fs-mega .commerce-mega__columns--flat {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+}
+
+/* Steppers: quick taps on − / + (or a double click) select the glyphs or the number, which the store's
+   dark ::selection painted as a black block. The buttons never select; the number selects in a light tint. */
+.commerce-site .commerce-stepper :is(button, .commerce-stepper__button) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.commerce-site .commerce-stepper input::selection {
+    background: rgb(22 20 18 / 12%);
+    color: var(--commerce-ink);
 }

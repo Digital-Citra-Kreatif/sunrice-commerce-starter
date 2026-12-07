@@ -11607,6 +11607,12 @@ html.commerce-site .commerce-bundle-contents summary {
 html.commerce-site .commerce-bundle-contents__items {
     color: var(--commerce-muted);
 }
+/* Cart (Commerce >= 0.6.80 starts every cell at the top): the line total sits on the middle of the 48px desktop stepper. */
+@media (width >= 48rem) {
+    html.commerce-site .commerce-cart__lines {
+        --commerce-cart-control-height: 48px;
+    }
+}
 @media (max-width: 63.98rem) {
     html.commerce-site .commerce-bundle-offer__choice select {
         max-width: none;

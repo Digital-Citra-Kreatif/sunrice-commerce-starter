@@ -6757,6 +6757,10 @@ html.js .fs-catalog-toolbar__sort-submit {
 .commerce-product-row__aside .commerce-price__compare { order: 1; font-size: 12.5px; font-weight: 400; color: #b3a99d; }
 .commerce-product-row__actions .commerce-button--primary:is(a) { background: #fff; border-color: #dbd4c9; color: #161412; }
 @media (hover: hover) { .commerce-product-row__actions .commerce-button--primary:is(a):hover { background: #f4f1ea; border-color: #161412; } }
+@media (width < 48rem) {
+    /* Phones: the row's action is a full-width 44px button (the store's button rule would make it 40px). */
+    html.commerce-site .commerce-product-row__actions .commerce-button { min-height: 44px; }
+}
 @media (width >= 48rem) {
     .commerce-product-table { --commerce-row-gap: 24px; }
     .commerce-product-row__aside .commerce-price { flex-direction: column; align-items: flex-end; }

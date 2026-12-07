@@ -11811,3 +11811,44 @@ html.commerce-site .commerce-tiers__next {
     background: rgb(22 20 18 / 12%);
     color: var(--commerce-ink);
 }
+
+/* Home, desktop: the see-through header turns white while the mega menu or search is open, so the
+   header and its panel read as one sheet. The mega menu opens after Commerce's hover delay
+   (--commerce-mega-open-delay), so passing the mouse over the bar doesn't flash it white. */
+@media (min-width: 64rem) {
+    .fs-is-home .fs-header {
+        transition: background-color .18s ease, border-color .18s ease;
+    }
+
+    .fs-is-home .fs-header__bar :is(.fs-logo, .commerce-mega__link, .commerce-mega__trigger, .commerce-mega__toggle, .fs-icon-btn) {
+        transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+    }
+
+    .fs-is-home .fs-header:has(.commerce-mega__item.is-open, .commerce-mega:not(.is-ready) .commerce-mega__item:is(:hover, :focus-within), .fs-search-drawer:not([hidden])) {
+        background: #fff;
+        border-color: var(--commerce-line);
+    }
+
+    .fs-is-home .fs-header:has(.commerce-mega__item.is-open, .commerce-mega:not(.is-ready) .commerce-mega__item:is(:hover, :focus-within), .fs-search-drawer:not([hidden])) .fs-header__bar :is(.fs-logo, .commerce-mega__link, .commerce-mega__trigger, .commerce-mega__toggle, .fs-icon-btn) {
+        color: var(--commerce-ink);
+    }
+
+    .fs-is-home .fs-header:has(.commerce-mega__item.is-open, .commerce-mega:not(.is-ready) .commerce-mega__item:is(:hover, :focus-within), .fs-search-drawer:not([hidden])) .fs-header__bar .fs-icon-btn {
+        border-color: var(--commerce-line);
+    }
+
+    .fs-is-home .fs-header:has(.commerce-mega__item.is-open, .commerce-mega:not(.is-ready) .commerce-mega__item:is(:hover, :focus-within), .fs-search-drawer:not([hidden])) .fs-header__bar .fs-icon-btn:hover {
+        background: var(--commerce-surface, #f4f1ea);
+    }
+
+    .fs-is-home .fs-header:has(.commerce-mega__item.is-open, .commerce-mega:not(.is-ready) .commerce-mega__item:is(:hover, :focus-within), .fs-search-drawer:not([hidden])) .fs-header__bar :focus-visible {
+        outline-color: var(--commerce-ink);
+    }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
+    .fs-is-home .fs-header,
+    .fs-is-home .fs-header__bar :is(.fs-logo, .commerce-mega__link, .commerce-mega__trigger, .commerce-mega__toggle, .fs-icon-btn) {
+        transition: none;
+    }
+}

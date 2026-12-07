@@ -6740,7 +6740,7 @@ html.js .fs-catalog-toolbar__sort-submit {
     box-shadow: 0 1px 2px rgb(0 0 0 / .08);
 }
 
-/* List view (?view=table): Commerce's calm rows (.commerce-product-row; 0.6.93: action left under the text, no heart,
+/* List view (?view=table): Commerce's calm rows (.commerce-product-row; 0.6.94: action left under the text, no heart,
    "From" prices), in Furnishop's type, pills and quiet actions. "Choose options" stays an outlined pill (one per row;
    filled black x12 is too loud), Add to cart filled. */
 .commerce-product-table { --commerce-row-gap: 14px; }

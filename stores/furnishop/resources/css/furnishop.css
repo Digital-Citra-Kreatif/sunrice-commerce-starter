@@ -3861,10 +3861,15 @@ html.commerce-site .commerce-dialog__close {
     margin-bottom: 24px;
 }
 
-.commerce-site .commerce-points__card {
-    border-radius: 18px;
+/* My Account → Points (Commerce 0.6.121): the summary card in the account menu's warm tint. */
+.commerce-site .commerce-points__summary {
     background: #f4f1ea;
-    border: 1px solid #e8e2d7;
+    border-color: #e8e2d7;
+}
+
+.commerce-site .commerce-points__gift-row .commerce-button {
+    min-height: 44px;
+    padding-inline: 28px;
 }
 
 /* ==========================================================================
@@ -11142,7 +11147,6 @@ html.commerce-site .commerce-points-use__rules li::before {
 }
 html.commerce-site .commerce-points__how h2 { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 html.commerce-site .commerce-points__rules { color: #4a4844; font-size: 14px; line-height: 1.55; }
-html.commerce-site .commerce-points__card { border-radius: var(--commerce-radius); border: 0; }
 
 /* Flash sales (Commerce 0.6.43) ----------------------------------------------
    Quiet urgency in the store's one accent, the Sale badge's terracotta: the countdown's digits, a thin

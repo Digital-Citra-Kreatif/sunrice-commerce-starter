@@ -3249,11 +3249,7 @@ html.commerce-site .commerce-dialog__close {
 }
 
 .commerce-site .commerce-order__hero {
-    border-radius: 20px;
-    background: #f4f1ea;
-    border: 1px solid #e8e2d7;
-    padding: clamp(32px, 5vw, 52px) 24px;
-    margin-bottom: 36px;
+    margin-bottom: clamp(24px, 3vw, 32px);
 }
 
 .commerce-site .commerce-order__check {
@@ -3266,13 +3262,12 @@ html.commerce-site .commerce-dialog__close {
 }
 
 .commerce-site .commerce-order__title {
-    font-weight: 300;
-    font-size: clamp(22px, 4.4vw, 38px);
+    font-weight: 400;
+    font-size: clamp(22px, 3vw, 30px);
     line-height: 1.15;
     text-transform: none;
     letter-spacing: -0.02em;
-    margin: 10px 0 8px;
-    text-wrap: balance;
+    margin: 0;
 }
 
 .commerce-site .commerce-order__thanks {
@@ -3280,11 +3275,6 @@ html.commerce-site .commerce-dialog__close {
     color: #161412;
 }
 
-.commerce-site .commerce-order__hero .commerce-muted {
-    margin: 6px auto 0;
-    max-width: 44ch;
-    color: #5b5954;
-}
 
 .commerce-site .commerce-order__main h2,
 .commerce-site .commerce-order__side h2 {
@@ -5334,43 +5324,108 @@ html.commerce-site .commerce-dialog__close {
     margin-bottom: 1.5rem;
 }
 
-.commerce-order-page {
-    max-width: 772px;
+/* Order page (Commerce ≥ 0.6.110): the standard container like cart and checkout (the old 772px column is gone),
+   main column + a summary aside as wide as checkout's, the aside styled like checkout's summary. */
+@media (min-width: 64rem) {
+    .commerce-site .commerce-order__layout {
+        grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 440px);
+        column-gap: clamp(2rem, 5vw, 3rem);
+    }
 }
 
-.commerce-site .commerce-order-page .commerce-order__hero {
-    text-align: start;
-    align-items: flex-start;
-    padding: 0;
-    border: 0;
-    background: none;
+.commerce-site .commerce-order__check {
+    width: 26px;
+    height: 26px;
 }
 
-.commerce-site .commerce-order-page .commerce-order__hero .commerce-muted {
-    margin-inline: 0;
+.commerce-site .commerce-order__meta {
+    color: #6d6059;
 }
 
-.commerce-site .commerce-order-page .commerce-order__title {
-    font-size: clamp(1.375rem, 4vw, 1.625rem);
+.commerce-site .commerce-order__thanks {
+    margin-top: 10px;
+    font-size: 15px;
     font-weight: 500;
-    text-wrap: pretty;
 }
 
-.commerce-site .commerce-order-page .commerce-order__layout {
-    grid-template-columns: minmax(0, 1fr);
+.commerce-site .commerce-order__intro {
+    margin: 4px 0 0;
+    color: #5b5954;
 }
 
-.commerce-site .commerce-order-page .commerce-order__side {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    align-items: start;
-    gap: 1.5rem;
-    padding: 1.5rem 0;
-    border: 0;
-    border-block: 1px solid var(--commerce-line);
-    border-radius: 0;
-    background: none;
+.commerce-site .commerce-order__summary {
+    border-radius: 18px;
+    border: 1px solid #e8e2d7;
+    background: #f4f1ea;
+    padding: clamp(20px, 3vw, 28px);
+}
+
+.commerce-site .commerce-order__card {
+    border-radius: 18px;
+    border-color: var(--commerce-line);
+    background: #ffffff;
+    padding: clamp(20px, 3vw, 26px);
+}
+
+.commerce-site :is(.commerce-order__aside, .commerce-order__card) h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #6d6059;
+    margin: 0 0 14px;
+}
+
+.commerce-site .commerce-order__progress {
+    padding: clamp(18px, 3vw, 24px) clamp(12px, 3vw, 24px);
+    border-radius: 18px;
+    border: 1px solid var(--commerce-line);
+}
+
+.commerce-site .commerce-progress__step:is(.commerce-progress__step--done, .commerce-progress__step--current)::before,
+.commerce-site .commerce-progress__step--done .commerce-progress__dot,
+.commerce-site .commerce-progress__step--current .commerce-progress__dot {
+    border-color: #161412;
+    background: #161412;
+}
+
+.commerce-site .commerce-progress__step + .commerce-progress__step::before {
+    background: #e8e2d7;
+}
+
+.commerce-site .commerce-progress__dot {
+    border-color: #dbd4c9;
+}
+
+.commerce-site .commerce-order-line__thumb {
+    border-radius: 10px;
+    background: #f5f0e8;
+}
+
+.commerce-site .commerce-order-lines {
+    border-top: 0;
+}
+
+.commerce-site .commerce-order-line:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
+}
+
+.commerce-site .commerce-order__action {
+    border-color: var(--commerce-line);
+    font-size: 13.5px;
+}
+
+.commerce-site .commerce-order__continue a {
+    color: #161412;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+/* Pay and payment confirmation start at the container's edge like the order page; the form keeps 680px. */
+.fs-flow-page.fs-narrow-flow {
+    margin-inline: 0;
 }
 
 .commerce-site .commerce-order__actions:empty {
@@ -5378,9 +5433,9 @@ html.commerce-site .commerce-dialog__close {
 }
 
 .commerce-site .commerce-order-page .commerce-order__box {
-    border: 0;
-    border-radius: var(--commerce-radius);
-    background: var(--commerce-surface);
+    border: 1px solid var(--commerce-line);
+    border-radius: 18px;
+    background: #ffffff;
 }
 
 .commerce-site .fs-editorial-account {
@@ -6122,7 +6177,7 @@ a.fs-pdp-brand:hover {
         padding-inline: 1rem;
     }
 
-    .commerce-order-page :is(.commerce-order__side, .commerce-order__main, .commerce-order__items td) {
+    .commerce-order-page :is(.commerce-order__side, .commerce-order__main, .commerce-order__aside, .commerce-order__items td) {
         min-width: 0;
         overflow-wrap: anywhere;
     }

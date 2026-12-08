@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Sunrice\Account\Auth\Actions\AssignDefaultRoles;
+use Sunrice\Account\Facades\Account;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Admin\Actions\Media\SaveMediaFolder;
 use Sunrice\Admin\Actions\Media\UploadMedia;
@@ -295,6 +296,11 @@ class FurnishopSeeder extends Seeder
         foreach (['cart', 'checkout', 'orders', 'wishlist', 'compare', 'reviews', 'vouchers', 'variants', 'accounts', 'bundles'] as $feature) {
             app(ToggleFeature::class)->handle($feature, true);
         }
+
+        // Registering with an email that already has an account says so, with Sign in and reset links, instead of
+        // "check your email" (Settings → Accounts; Sunrice Account ≥ 0.3.7, ignored before). A shop's choice: anyone
+        // can then tell whether an email shops here.
+        Account::settings()->fill(['revealExistingEmail' => true])->save();
 
         $save->handle('catalog', [
             ...$settings->section('catalog'),

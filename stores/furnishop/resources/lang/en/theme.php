@@ -19,7 +19,6 @@ return [
     'whatsapp_ask' => 'Ask about this piece on WhatsApp',
     'account_welcome' => 'Welcome back',
     'address_default' => 'Default',
-    'address_delete_confirm' => 'Delete this address?',
     'addresses_empty_text' => 'Save an address once and choose it at checkout next time.',
     'back_to_cart' => 'Back to cart',
     'back_home' => 'Back to the home page',

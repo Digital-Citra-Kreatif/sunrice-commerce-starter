@@ -19,7 +19,6 @@ return [
     'whatsapp_ask' => 'Tanya produk ini lewat WhatsApp',
     'account_welcome' => 'Selamat datang kembali',
     'address_default' => 'Utama',
-    'address_delete_confirm' => 'Hapus alamat ini?',
     'addresses_empty_text' => 'Simpan alamat sekali, lalu tinggal pilih saat checkout berikutnya.',
     'back_to_cart' => 'Kembali ke keranjang',
     'back_home' => 'Kembali ke beranda',

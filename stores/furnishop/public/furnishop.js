@@ -289,11 +289,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const item = current.parentElement;
         tabs.scrollLeft = Math.max(0, item.offsetLeft - (tabs.clientWidth - item.offsetWidth) / 2);
     });
-    // Forms that ask before doing something final (deleting a saved address).
-    document.addEventListener('submit', (event) => {
-        const form = event.target.closest?.('form[data-fs-confirm]');
-        if (form && !window.confirm(form.dataset.fsConfirm)) event.preventDefault();
-    });
     // My Account: Sign out (beside the greeting on every tab) asks first in a small sheet.
     document.querySelectorAll('[data-fs-signout]').forEach((form) => {
         const dialog = form.parentElement.querySelector('[data-fs-signout-dialog]');

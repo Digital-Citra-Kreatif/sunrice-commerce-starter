@@ -11898,3 +11898,42 @@ html.commerce-site .fs-pdp-media .commerce-gallery__video--wide img {
         --commerce-gallery-player-bottom: 24px;
     }
 }
+
+/* Commerce's confirm dialog (decline a quote, delete an address; also the cart's remove): the same look as the
+   sign-out sheet above — soft corners, pill buttons, the sheet on phones. */
+html.commerce-site .commerce-cart__remove-dialog {
+    border: 0;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgb(22 20 18 / .2);
+}
+
+html.commerce-site .commerce-cart__remove-dialog::backdrop {
+    background: rgb(22 20 18 / .45);
+}
+
+html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions > * {
+    min-height: 46px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions > .commerce-link {
+    border: 1px solid var(--commerce-line, #e5e5e3);
+    background: #fff;
+    color: var(--commerce-ink, #161412);
+    text-decoration: none;
+}
+
+html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions > .commerce-button {
+    border: 0;
+    background: var(--commerce-ink, #161412);
+    color: #fff;
+}
+
+@media (width < 600px) {
+    html.commerce-site .commerce-cart__remove-dialog[open] {
+        border-radius: 20px 20px 0 0;
+    }
+}

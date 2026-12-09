@@ -11919,11 +11919,39 @@ html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions 
     font-weight: 600;
 }
 
+/* Titles: the same sentence-case heading as the cart drawer and popup titles (no eyebrow caps). */
+html.commerce-site .commerce-cart__remove-dialog :is(h2, h3) {
+    font-size: var(--commerce-dialog-title-size, 18px);
+    font-weight: var(--commerce-dialog-title-weight, 600);
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #161412;
+}
+
+/* Cancel: a minimalist text button (no border, pill or fill), as tall as the primary one. */
 html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions > .commerce-link {
-    border: 1px solid var(--commerce-line, #e5e5e3);
-    background: #fff;
+    min-width: 0;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
     color: var(--commerce-ink, #161412);
     text-decoration: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions > .commerce-link:hover {
+    background: rgb(22 20 18 / .06);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions > .commerce-link:focus-visible {
+    outline: 2px solid var(--commerce-ink, #161412);
+    outline-offset: 2px;
+    background: rgb(22 20 18 / .06);
 }
 
 html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions > .commerce-button {

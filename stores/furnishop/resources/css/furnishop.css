@@ -3287,6 +3287,14 @@ html.commerce-site .commerce-dialog__close {
     font-weight: 500;
 }
 
+/* Furnishop lists have no markers: line the rules up with the summary. */
+.commerce-site .commerce-points-use__how ul {
+    display: grid;
+    gap: 2px;
+    padding-inline-start: 0;
+    list-style: none;
+}
+
 .commerce-site .commerce-checkout__summary {
     border-radius: 18px;
     border: 1px solid #e8e2d7;

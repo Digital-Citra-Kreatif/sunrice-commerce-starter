@@ -3218,6 +3218,75 @@ html.commerce-site .commerce-dialog__close {
     min-width: 0;
 }
 
+/* Loyalty points at checkout (Commerce 0.6.122 checkout.points): the same card as the voucher card below it,
+   a dark switch like the selected radios, the field shaped like the voucher code field. */
+.commerce-site .commerce-points-use__card {
+    gap: 12px;
+    border-radius: 16px;
+    border: 1px solid #e8e2d7;
+    background: #f4f1ea;
+    padding: clamp(16px, 3vw, 22px);
+}
+
+.commerce-site .commerce-points-use__balance strong {
+    font-size: 15px;
+    font-weight: 600;
+    color: #161412;
+}
+
+.commerce-site .commerce-points-use__balance span,
+.commerce-site .commerce-points-use__label,
+.commerce-site .commerce-points-use__note,
+.commerce-site .commerce-points-use__unit,
+.commerce-site .commerce-points-use__how ul {
+    color: #6d6059;
+}
+
+.commerce-site .commerce-switch {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #161412;
+}
+
+.commerce-site .commerce-switch__input {
+    background: #cfc7ba;
+}
+
+.commerce-site .commerce-switch__input:checked {
+    background: #161412;
+}
+
+.commerce-site .commerce-points-use__field input {
+    min-height: 44px;
+    padding: 10px 64px 10px 14px;
+    border: 1px solid #dbd4c9;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 14.5px;
+    color: #161412;
+}
+
+.commerce-site .commerce-points-use__field input:focus {
+    outline: none;
+    border-color: #161412;
+}
+
+.commerce-site .commerce-points-use__max {
+    font-size: 13px;
+    font-weight: 600;
+    color: #161412;
+    text-underline-offset: 5px;
+}
+
+.commerce-site .commerce-points-use__saving {
+    color: #1f7a4d;
+}
+
+.commerce-site .commerce-points-use__how > summary {
+    color: #161412;
+    font-weight: 500;
+}
+
 .commerce-site .commerce-checkout__summary {
     border-radius: 18px;
     border: 1px solid #e8e2d7;
@@ -11122,29 +11191,6 @@ html.commerce-site .commerce-totals__points-earn {
     line-height: 1.45;
 }
 html.commerce-site .commerce-totals__points-earn a { margin: 0; color: var(--commerce-ink); text-underline-offset: 4px; }
-html.commerce-site .commerce-points-use #checkout-points-balance { margin: 0 0 10px; font-size: 14px; }
-html.commerce-site .commerce-points-use__amount { max-width: 280px; margin-top: 14px; }
-html.commerce-site .commerce-points-use__max,
-html.commerce-site .commerce-points-use__blocked { font-size: 12.5px; color: var(--commerce-muted); }
-html.commerce-site .commerce-points-use__rules {
-    margin: 12px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--commerce-muted);
-}
-html.commerce-site .commerce-points-use__rules li { position: relative; padding-left: 14px; }
-html.commerce-site .commerce-points-use__rules li::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: .62em;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: currentColor;
-}
 html.commerce-site .commerce-points__how h2 { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 html.commerce-site .commerce-points__rules { color: #4a4844; font-size: 14px; line-height: 1.55; }
 

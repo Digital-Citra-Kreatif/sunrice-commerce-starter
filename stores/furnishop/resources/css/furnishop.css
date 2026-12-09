@@ -11937,3 +11937,29 @@ html.commerce-site .commerce-cart__remove-dialog .commerce-cart__remove-actions 
         border-radius: 20px 20px 0 0;
     }
 }
+
+/* Cart drawer: the same compact pill stepper and trash button as the cart page (108x40 pill, 34x38 buttons, 15px
+   number, 44px trash with a 20px icon), instead of the larger default stepper. Keep in step with the
+   ".commerce-cart__lines .commerce-stepper" rules above. */
+html.commerce-site .commerce-drawer__line .commerce-stepper {
+    border-radius: 999px;
+}
+
+html.commerce-site .commerce-drawer__line .commerce-stepper :is(button, .commerce-stepper__button) {
+    width: 34px;
+    height: 38px;
+    min-height: 38px;
+    font-size: 16px;
+}
+
+html.commerce-site .commerce-drawer__line .commerce-stepper input {
+    width: calc(3ch + 8px) !important;
+    min-height: 38px !important;
+    height: 38px;
+    font-size: 15px;
+}
+
+html.commerce-site .commerce-drawer__line .commerce-drawer__remove {
+    width: 44px;
+    height: 44px;
+}

@@ -456,12 +456,17 @@ class FurnishopStorefrontTest extends TestCase
             ->assertSee('data-commerce-free-shipping', false)
             ->assertSee('id="cart-voucher-code"', false);
 
-        $this->actingAs($user, CurrentCustomer::guard())
+        $checkout = $this->actingAs($user, CurrentCustomer::guard())
             ->get('/checkout')
             ->assertOk()
             ->assertSee('Checkout')
             ->assertSee('Senja Sofa')
             ->assertSee('data-commerce-checkout', false);
+
+        // Order notes start open (still a <details> the shopper can collapse).
+        $notes = HTMLDocument::createFromString($checkout->getContent(), LIBXML_NOERROR)->querySelector('details#order-notes');
+        $this->assertNotNull($notes);
+        $this->assertTrue($notes->hasAttribute('open'));
     }
 
     /** Item 60: one or two failing fields show only their own friendly, linked messages; no summary box. */

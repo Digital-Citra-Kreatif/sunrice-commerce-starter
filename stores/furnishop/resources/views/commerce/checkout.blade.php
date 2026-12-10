@@ -65,7 +65,7 @@
                     <x-commerce::slot name="checkout.after_payment" :state="$state" />
                 @endif
 
-                @include($L::view('checkout.notes'))
+                @include($L::view('checkout.notes'), ['notesOpen' => true])
             </div>
 
             <div class="commerce-checkout__side">

@@ -34,7 +34,7 @@ repo_state="$(php -r '
     $locked = array_column($read("composer.lock")["packages"], null, "name");
     foreach (["sunrice/commerce" => "0\\.6", "sunrice/account" => "0\\.3"] as $package => $minor) {
         $matches = static fn (?string $version): bool => $version !== null && preg_match("/^v?$minor\\.(\\d+)\$/", $version, $m) === 1
-            && ($package !== "sunrice/commerce" || (int) $m[1] >= 126);
+            && ($package !== "sunrice/commerce" || (int) $m[1] >= 136);
         $installed = \Composer\InstalledVersions::isInstalled($package) ? \Composer\InstalledVersions::getPrettyVersion($package) : null;
         if (! $matches($installed) || ! $matches($locked[$package]["version"] ?? null)) {
             fwrite(STDERR, "This app must already install and lock sunrice/commerce 0.6.136 or later 0.6 and sunrice/account 0.3. No packages were changed.\n");
